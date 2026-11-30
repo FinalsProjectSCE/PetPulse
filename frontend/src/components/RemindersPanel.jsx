@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { apiFetch, errorText } from "../api";
 import { showDate, showDateTime } from "../petAge";
 import { KINDS, REPEATS, announceDueChanged } from "../reminders";
+import RecordSection from "./RecordSection";
 import ReminderForm from "./ReminderForm";
 
 const FILTERS = [
@@ -22,7 +23,6 @@ export default function RemindersPanel({ pet }) {
   const [busy, setBusy] = useState(false);
   const dialogRef = useRef(null);
   const cancelRef = useRef(null);
-  const headingRef = useRef(null);
   const listUrl = `/pets/${pet.id}/reminders/`;
 
   // AC5: upcoming soonest first, or done latest first; the server sorts and filters.
@@ -46,7 +46,7 @@ export default function RemindersPanel({ pet }) {
   }
 
   // The button just used goes away with its card or form; keep keyboard users in this section.
-  const focusSection = () => headingRef.current?.focus();
+  const focusSection = () => document.querySelector("#reminders-title button")?.focus();
 
   // AC7: mark it done; a repeating reminder comes back, so say when.
   async function markDone(reminder) {
@@ -90,15 +90,17 @@ export default function RemindersPanel({ pet }) {
     : `No upcoming reminders. Add one so you don’t miss ${pet.name}’s next vaccine, treatment or visit.`;
 
   return (
-    <section className="med-section" aria-labelledby="reminders-title">
-      <div className="med-head">
-        <h3 id="reminders-title" className="pet-records-title" ref={headingRef} tabIndex={-1}>Reminders</h3>
-        {!editing && (
+    <RecordSection
+      id="reminders"
+      title="Reminders"
+      action={
+        !editing && (
           <button type="button" className="btn-line btn-small" onClick={() => openForm("new")}>
             Add reminder
           </button>
-        )}
-      </div>
+        )
+      }
+    >
 
       {loadError && <div className="error-alert" role="alert">{loadError}</div>}
 
@@ -196,6 +198,6 @@ export default function RemindersPanel({ pet }) {
           </button>
         </div>
       </dialog>
-    </section>
+    </RecordSection>
   );
 }

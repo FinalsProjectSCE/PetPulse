@@ -60,6 +60,8 @@ INSTALLED_APPS = [
     "medications",
     "symptoms",
     "reminders",
+    "care",
+    "medical_file",
 ]
 
 MIDDLEWARE = [

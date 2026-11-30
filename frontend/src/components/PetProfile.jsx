@@ -2,6 +2,8 @@ import React, { Suspense, lazy, useMemo, useRef, useState } from "react";
 import { apiFetch } from "../api";
 import { petTag } from "../fx3d";
 import { petAge, showDate } from "../petAge";
+import CarePanel from "./CarePanel";
+import MedicalFilePanel from "./MedicalFilePanel";
 import MedicationsPanel from "./MedicationsPanel";
 import RemindersPanel from "./RemindersPanel";
 import SymptomsPanel from "./SymptomsPanel";
@@ -11,7 +13,7 @@ import { PetAvatar, SPECIES } from "./PetList";
 const CollarTag3D = lazy(() => import("./CollarTag3D").catch(() => ({ default: () => null })));
 
 // PET-1 AC6: the profile is the entry point to these records; each arrives in its own user story.
-const RECORDS = ["the medical file", "treatments", "documents"];
+const RECORDS = ["vet visits", "documents"];
 
 /** The hero's one fact line: "Labrador · 4 yrs · 28.4 kg · born 02/03/2022" ("about" for an estimated birth). */
 function facts(pet) {
@@ -80,11 +82,16 @@ export default function PetProfile({ pet, onBack, onEdit, onDeleted }) {
       </header>
 
       <nav className="pet-jump" aria-label={`${pet.name}’s records`}>
-        <a href="#meds-title">Medications</a>
-        <a href="#symptoms-title">Symptoms</a>
-        <a href="#reminders-title">Reminders</a>
+        {/* #<id>-section opens that RecordSection and scrolls to it */}
+        <a href="#file-section">Medical file</a>
+        <a href="#care-section">Vaccinations</a>
+        <a href="#meds-section">Medications</a>
+        <a href="#symptoms-section">Symptoms</a>
+        <a href="#reminders-section">Reminders</a>
       </nav>
 
+      <MedicalFilePanel pet={pet} />
+      <CarePanel pet={pet} />
       <MedicationsPanel pet={pet} />
       <SymptomsPanel pet={pet} />
       <RemindersPanel pet={pet} />

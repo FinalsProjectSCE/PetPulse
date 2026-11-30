@@ -85,6 +85,8 @@ urlpatterns = [
     path("api/pets/<int:pet_id>/reminders/", include("reminders.urls")),
     path("api/reminders/", AllRemindersView.as_view(), name="all-reminders"),
     path("api/medications/due-doses/", DueDosesView.as_view(), name="due-doses"),
+    path("api/pets/<int:pet_id>/care/", include("care.urls")),
+    path("api/pets/<int:pet_id>/medical-file/", include("medical_file.urls")),
 
     #anything starting with api/pets/ -> chop that part off and continue looking in pets/urls.py.
     path("api/pets/", include("pets.urls")),

@@ -157,7 +157,7 @@ completed_work:
       - PET-15 (US-15): Registration, JWT login, logout, /api/auth/me/, change password
       - PET-23 (US-23): PET_OWNER vs VETERINARIAN roles and role-based dashboard routing
       - PET-22 (US-22): Forgot/reset password (1-hour links; console email backend until SMTP is set in .env). Docs in docs/PET-22-password-reset/
-  - GitHub Actions CI/CD (.github/workflows/CICD.yml) with backend-ci, frontend-ci and dora-metrics (deploy job removed with Render)
+  - GitHub Actions CI/CD (.github/workflows/CICD.yml) with backend-ci, frontend-ci and dora-metrics; runs only on push to main, i.e. merged PRs (deploy job removed with Render)
   - Jira Gantt timeline structured into 5 Milestone Epics (PET-24 to PET-28) wrapping PET-1 to PET-23
   - Figma Design code layer + FigJam screens flow diagram
   - Landing redesign (3D collar tag, 3D record stack) and unified sage/ink/cobalt theme across all screens

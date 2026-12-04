@@ -419,3 +419,88 @@ class US5AllRemindersTests(ReminderApiTestCase):
         self.assertEqual(self.client.get(ALL_URL).status_code, 403)
         self.client.force_authenticate(None)
         self.assertEqual(self.client.get(ALL_URL).status_code, 401)
+
+
+class US18TreatmentTrackingTests(ReminderApiTestCase):
+    """PET-18 (US-18): mark done records the real time, who and a note; "already done" says who and when."""
+
+    def mark(self, reminder, **body):
+        return self.client.post(done_url(self.pet.pk, reminder.pk), body, format="json")
+
+    def test_ac2_ac4_note_and_earlier_time_are_saved(self):
+        reminder = self.make_reminder(self.pet, repeat="NONE", due_at=in_days(-1))
+        given = (timezone.now() - timedelta(hours=1)).replace(microsecond=0)
+
+        res = self.mark(reminder, done_at=given.isoformat(), note=" Gave it with food ")
+
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertEqual(res.json()["done"]["done_notes"], "Gave it with food")
+        reminder.refresh_from_db()
+        self.assertEqual((reminder.done_at, reminder.done_notes, reminder.done_by), (given, "Gave it with food", self.owner))
+
+    def test_empty_body_keeps_pet5_behaviour(self):
+        reminder = self.make_reminder(self.pet, repeat="NONE", due_at=in_days(-1))
+        self.assertEqual(self.client.post(done_url(self.pet.pk, reminder.pk)).status_code, 200)
+        reminder.refresh_from_db()
+        self.assertLess(abs(timezone.now() - reminder.done_at), timedelta(seconds=30))
+        self.assertEqual(reminder.done_notes, "")
+
+    def test_small_clock_slack_is_allowed_but_future_is_refused(self):
+        slack = self.make_reminder(self.pet, repeat="NONE", due_at=in_days(-1))
+        self.assertEqual(self.mark(slack, done_at=(timezone.now() + timedelta(minutes=2)).isoformat()).status_code, 200)
+
+        future = self.make_reminder(self.pet, repeat="NONE", due_at=in_days(-1))
+        res = self.mark(future, done_at=(timezone.now() + timedelta(hours=1)).isoformat())
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(res.json()["done_at"], ["The time it was done can't be in the future."])
+        future.refresh_from_db()
+        self.assertIsNone(future.done_at)
+
+    def test_time_before_the_pet_was_born_is_refused(self):
+        """A typo like year 0026 or 1900 must not be saved as the time it was done."""
+        for typo in ("1900-12-04T07:14:00Z", "0026-12-04T07:14:00Z"):
+            with self.subTest(typo=typo):
+                reminder = self.make_reminder(self.pet, repeat="NONE", due_at=in_days(-1))
+                res = self.mark(reminder, done_at=typo)
+                self.assertEqual(res.status_code, 400, res.content)
+                self.assertEqual(res.json()["done_at"], ["The time it was done can't be before Milo was born."])
+                reminder.refresh_from_db()
+                self.assertIsNone(reminder.done_at)
+
+    def test_note_over_300_is_refused(self):
+        reminder = self.make_reminder(self.pet, repeat="NONE", due_at=in_days(-1))
+        res = self.mark(reminder, note="x" * 301)
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("note", res.json())
+        reminder.refresh_from_db()
+        self.assertIsNone(reminder.done_at)
+
+    def test_repeat_still_follows_due_at(self):
+        due = local(2026, 3, 1, 9, 0)
+        reminder = self.make_reminder(self.pet, repeat="MONTHLY", due_at=due)
+        res = self.mark(reminder, done_at=local(2026, 2, 28, 18, 0).isoformat())
+
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertEqual(Reminder.objects.get(pk=res.json()["next"]["id"]).due_at, local(2026, 4, 1, 9, 0))
+
+    def test_ac7_already_done_names_who_and_when(self):
+        self.owner.first_name = "Noa"
+        self.owner.save()
+        reminder = self.make_reminder(self.pet, repeat="NONE", due_at=local(2026, 11, 20, 9, 0))
+        # 23:30 UTC on 30 Nov is 01:30 on 1 Dec in Israel: the message shows local time.
+        self.mark(reminder, done_at="2026-11-30T23:30:00Z")
+
+        res = self.mark(reminder)
+
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(res.json()["detail"], "Noa already marked this done on 01/12/2026 at 01:30.")
+
+    def test_done_notes_cannot_be_set_on_create_or_edit(self):
+        created = self.client.post(list_url(self.pet.pk), reminder_payload(done_notes="sneaky"), format="json")
+        self.assertEqual(created.status_code, 201, created.content)
+        self.assertEqual(Reminder.objects.get(pk=created.json()["id"]).done_notes, "")
+
+        reminder = self.make_reminder(self.pet)
+        self.client.patch(detail_url(self.pet.pk, reminder.pk), {"done_notes": "sneaky"}, format="json")
+        reminder.refresh_from_db()
+        self.assertEqual(reminder.done_notes, "")

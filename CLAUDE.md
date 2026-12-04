@@ -100,12 +100,12 @@ repository_structure:
       views.py: MedicalFileView, GET /api/pets/<pet_id>/medical-file/ (read-only, via accessible_pets)
       tests.py: PET-2 (US-2) sources, order, history, access tests
     reminders/:
-      models.py: Reminder (pet FK, kind MEDICATION/VACCINATION/TREATMENT/VET_VISIT, title, due_at, repeat NONE/WEEKLY/MONTHLY/YEARLY, optional medication FK, notes, done_at/done_by); can_be_marked_done (from its due day), mark_done (creates the next repeat)
+      models.py: Reminder (pet FK, kind MEDICATION/VACCINATION/TREATMENT/VET_VISIT, title, due_at, repeat NONE/WEEKLY/MONTHLY/YEARLY, optional medication FK, notes, done_at/done_by/done_notes); can_be_marked_done (from its due day), mark_done(user, done_at, note) (creates the next repeat from due_at)
       recurrence.py: next_due(due_at, repeat) — pure date step in local wall-clock time, month-end clamp
-      serializers.py: ReminderSerializer (medication limited to the URL's pet; done reminders locked; is_due, can_mark_done, medication_name)
-      views.py: ReminderViewSet nested under a pet (?status=open|done; done/ action with a row lock) + AllRemindersView (/api/reminders/, ?due=1)
+      serializers.py: ReminderSerializer (medication limited to the URL's pet; done reminders locked; is_due, can_mark_done, medication_name, done_notes read-only) + MarkDoneSerializer (done_at ≤ now + 5 min, note ≤ 300)
+      views.py: ReminderViewSet nested under a pet (?status=open|done; done/ action with a row lock, optional done_at + note, "already done" names who and when) + AllRemindersView (/api/reminders/, ?due=1)
       urls.py: /api/pets/<pet_id>/reminders/ (CRUD) + /<id>/done/ (POST)
-      tests.py: PET-5 (US-5) CRUD, validation, ordering, done + repeat, due-day rule, medicine link, all-pets list, access tests
+      tests.py: PET-5 (US-5) CRUD, validation, ordering, done + repeat, due-day rule, medicine link, all-pets list, access tests + PET-18 done time/note/who tests
   frontend/:
     vite.config.js: Dev server on :5173, proxies /api and /media -> 127.0.0.1:8000
     src/App.jsx: Auth state check (/api/auth/me/) + Landing / Auth / Role Dashboard routing
@@ -115,7 +115,7 @@ repository_structure:
     src/careNames.js: Vaccine/treatment name suggestions per species and category; tested in careNames.test.js
     src/petAge.js: Pet age + local-date helpers (localToday, showDate) from YYYY-MM-DD strings (no UTC shift); tested in petAge.test.js
     src/account.js: Account details form helpers (editableFields, formFrom, changedFields, needsPassword, clearError); tested in account.test.js
-    src/reminders.js: Reminder type/repeat labels, defaultDueAt, the petpulse:due-changed event; tested in reminders.test.js
+    src/reminders.js: Reminder type/repeat labels, defaultDueAt, reminderStatus, doneBody, the petpulse:due-changed event; tested in reminders.test.js
     src/dueAlerts.js: Pure alert helpers (reminder/dose alert keys + kind, what's new, notification text); tested in dueAlerts.test.js
     src/dashboard.js: Owner dashboard rules (greeting, relativeDay, petStatus, nextUp); tested in dashboard.test.js
     src/fx3d.js: Pure 3D helpers (tiltAt for pet-card tilt, petTag maps a pet to its CollarTag3D); tested in fx3d.test.js
@@ -144,7 +144,7 @@ repository_structure:
       FileEventDetails.jsx: One timeline event's full details, fetched from the record's own endpoint (care, medications, symptoms + photos/video)
       CarePanel.jsx: Pet's vaccinations & treatments: coming up (due status, record next dose) + history with category filter
       CareForm.jsx: Add/edit vaccination or treatment form (name suggestions from careNames.js)
-      RemindersPanel.jsx: Pet's reminders (Upcoming / Done), mark done, edit, delete dialog
+      RemindersPanel.jsx: Pet's reminders (Upcoming / History), Pending/Overdue/Done badges, mark-done dialog (when + note), edit, delete dialog
       ReminderForm.jsx: Add/edit reminder form (type, title, date+time, repeat, linked medicine for Medication)
       RemindersOverview.jsx: All-pets Reminders tab (Doses due / Overdue / Upcoming, enable notifications)
       ReminderBell.jsx: Top-bar bell with the due count
@@ -171,13 +171,14 @@ completed_work:
       - PET-3 (US-3): Vaccinations and periodic treatments with due status (reminders in PET-5, vet access in PET-21). Docs in docs/PET-3-vaccinations-treatments/
       - PET-2 (US-2): Medical file timeline over care, medications and symptoms (vet visits, documents and vet access in later stories). Docs in docs/PET-2-medical-file/
       - PET-5 (US-5): Reminders (4 types, repeat, mark done from the due day, medicine link), all-pets tab, bell + browser notifications incl. due medicine doses (US-4 AC3). Docs in docs/PET-5-reminders/
+      - PET-18 (US-18): Tracking done treatments on reminders: real done time, who, note, History tab, status badges, "already done by … at …". Docs in docs/PET-18-treatment-tracking/
       - PET-19 (US-19): Chronological history on the medical file: event details in a dialog, newest/oldest dropdown, all type filters, live reload (visits, documents, vet access in later stories). Docs in docs/PET-19-chronological-history/
   - Owner dashboard + pet page refresh (Today strip, richer pet cards, pet hero, jump links, press/hover motion). Docs in docs/UI-owner-redesign/
   - Each user story's spec.md, plan.md and todo.md live in docs/PET-<n>-<slug>/
 
 roadmap_milestones:
   - PET-24 (Milestone 1): Registration & Account Management (PET-15, PET-23, PET-22, PET-20 done)
-  - PET-25 (Milestone 2): Pet Profile & Full Medical Management (PET-1, PET-4, PET-6, PET-3, PET-2, PET-5, PET-19 done; PET-17, 12, 18)
+  - PET-25 (Milestone 2): Pet Profile & Full Medical Management (PET-1, PET-4, PET-6, PET-3, PET-2, PET-5, PET-19, PET-18 done; PET-17, 12)
   - PET-26 (Milestone 3): Sharing Pet Info, Access Control & Summary Export (PET-21, 16, 9)
   - PET-27 (Milestone 4): Veterinarian Collaboration & Consultations (PET-10, 11, 14)
   - PET-28 (Milestone 5): Medical Documents, AI OCR & Nearby Clinics/Parks Map (PET-7, 8, 13)

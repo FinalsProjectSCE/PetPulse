@@ -62,4 +62,5 @@ FRONTEND_URL=http://localhost:5173   # where reset links point
 - [ ] AI medical document extraction & PDF export
 - [ ] Nearby clinics & dog parks map
 
+
 s

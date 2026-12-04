@@ -8,36 +8,43 @@ Commits: none by Claude; the user reviews and commits (`PET-10: …`).
 ## Task 1: `summary` app
 
 **Acceptance criteria:**
-- [ ] Active medicines, care overdue or due within 30 days (not replaced), open symptoms, newest 5 events
-- [ ] Owner and vets with access 200; no access / revoked 404; signed out 401; read-only
-- [ ] `summary` in INSTALLED_APPS, CI test list and CLAUDE.md commands
+- [x] Active medicines, care overdue or due within 30 days (not replaced), open symptoms, newest 5 events
+- [x] Owner and vets with access 200; no access / revoked 404; signed out 401; read-only
+- [x] `summary` in INSTALLED_APPS, CI test list and CLAUDE.md commands
 
 **Verification:**
-- [ ] `test summary` and the full backend suite pass
+- [x] `test summary` and the full backend suite pass
 
 **Files:** `backend/summary/*`, `backend/petpulse_core/{settings,urls}.py`, `.github/workflows/CICD.yml`, `CLAUDE.md`
 
 ## Task 2: `glance.js`
 
-- [ ] `medLine`, `careLine`, `symptomLine` with tests; `npm test` passes
+- [x] `medLine`, `careLine`, `symptomLine` with tests; `npm test` passes
 
 **Files:** `frontend/src/glance.js`, `frontend/src/glance.test.js`
 
 ## Task 3: Patient page in the vet portal
 
 **Acceptance criteria:**
-- [ ] Shared patients cards open the patient; Back to patients returns
-- [ ] At a glance: four blocks with headings, text empty states, overdue in words, reloads after changes
-- [ ] The owner's sections below, buttons by level
+- [x] Shared patients cards open the patient; Back to patients returns
+- [x] At a glance: four blocks with headings, text empty states, overdue in words, reloads after changes
+- [x] The owner's sections below, buttons by level
 
 **Verification:**
-- [ ] `npm test` and `npm run build` pass
+- [x] `npm test` and `npm run build` pass
 - [ ] Checked by hand in the browser (left to the user)
 
 **Files:** `AtAGlance.jsx`, `PetProfile.jsx`, `SharedPatients.jsx`, `VetDashboard.jsx`, `styles.css`
 
 ## Task 4: Finish
 
-- [ ] All tests, check, build and `makemigrations --check` pass
-- [ ] `CLAUDE.md` updated (PET-10 done)
-- [ ] spec.md Success Criteria 1–5 checked; changes left uncommitted
+- [x] All tests, check, build and `makemigrations --check` pass
+- [x] `CLAUDE.md` updated (PET-10 done)
+- [x] spec.md Success Criteria 1–5 checked; changes left uncommitted
+
+## Final review fixes
+
+- [x] The medical file's event dialog says "Open in …" instead of "Edit in …" for people who can't edit
+- [x] If the owner removes access while the patient is open, the vet goes back to the list with a message
+- [x] At a glance is a section of the pet page, not a card inside a card
+- [x] Test for the 30-day window edges (due today and in 30 days count, 31 doesn't)

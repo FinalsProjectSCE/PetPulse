@@ -112,6 +112,10 @@ repository_structure:
       views.py: AccessViewSet nested under a pet, owner only (others with access 403, no access 404); lookup action; create + lookup throttled ("share_lookup", 100/hour per user)
       urls.py: /api/pets/<pet_id>/access/ (GET, POST) + /<id>/ (PATCH, DELETE) + /lookup/?email= (GET)
       tests.py: PET-16 (US-16) grant/list/change/revoke, lookup, owner-only, throttle, access rule, enforcement on every pet endpoint; PET-21 (US-21) caregivers, record-care level, shared pets in due lists, revoke
+    summary/:
+      summary.py: build_summary(pet, today) — PET-10 "At a glance": active medicines, care overdue/due within 30 days (not replaced), open symptoms, newest 5 timeline events; reuses care/status, Medication.is_active_on, build_timeline (PET-9 can reuse it)
+      views.py: SummaryView, GET /api/pets/<pet_id>/summary/ (read-only, via accessible_pets)
+      tests.py: PET-10 (US-10) each block's rule and access tests
   frontend/:
     vite.config.js: Dev server on :5173, proxies /api and /media -> 127.0.0.1:8000
     src/App.jsx: Auth state check (/api/auth/me/) + Landing / Auth / Role Dashboard routing
@@ -122,6 +126,7 @@ repository_structure:
     src/petAge.js: Pet age + local-date helpers (localToday, showDate) from YYYY-MM-DD strings (no UTC shift); tested in petAge.test.js
     src/account.js: Account details form helpers (editableFields, formFrom, changedFields, needsPassword, clearError); tested in account.test.js
     src/sharing.js: Sharing labels and rules (LEVELS, levelLabel, personLabel, roleLabel, isOwner, canEdit, canRecordCare, canChange, sharedBy, splitPets); tested in sharing.test.js
+    src/glance.js: At a glance lines (medLine, careLine with overdue in words, symptomLine); tested in glance.test.js
     src/reminders.js: Reminder type/repeat labels, defaultDueAt, reminderStatus, doneBody, the petpulse:due-changed event; tested in reminders.test.js
     src/dueAlerts.js: Pure alert helpers (reminder/dose alert keys + kind, what's new, notification text); tested in dueAlerts.test.js
     src/dashboard.js: Owner dashboard rules (greeting, relativeDay, petStatus, nextUp); tested in dashboard.test.js
@@ -140,7 +145,7 @@ repository_structure:
       PetList.jsx: Pet cards (species band, "Shared by …" on others' pets, status line: overdue / next reminder), empty state, PetAvatar, SPECIES labels
       TodaySummary.jsx: Dashboard Today strip (doses due, overdue reminders, next up)
       PetForm.jsx: Shared add/edit pet form with photo picker
-      PetProfile.jsx: Pet page (species hero with one fact line and the pet's lazy 3D collar tag, edit + delete dialog + Sharing for the owner, "Shared by … · level" for others, medical file/care/medications/symptoms/reminders sections)
+      PetProfile.jsx: Pet page (backLabel + children slot for the vet portal, PET-10; species hero with one fact line and the pet's lazy 3D collar tag, edit + delete dialog + Sharing for the owner, "Shared by … · level" for others, medical file/care/medications/symptoms/reminders sections)
       RecordSection.jsx: Pet-page section that opens/closes from its title (arrow; closed at first), or from a #<id>-section link (the details dialog's "Edit in" link); onOpen callback; wraps every pet-page panel
       MedicationsPanel.jsx: Pet's medications list + today's doses (mark / undo)
       MedicationForm.jsx: Add/edit medication form
@@ -155,8 +160,9 @@ repository_structure:
       ReminderForm.jsx: Add/edit reminder form (type, title, date+time, repeat, linked medicine for Medication)
       RemindersOverview.jsx: All-pets Reminders tab (Doses due / Overdue / Upcoming, enable notifications)
       ReminderBell.jsx: Top-bar bell with the due count
-      VetDashboard.jsx: Veterinarian portal shell (home: welcome card + Shared patients)
-      SharedPatients.jsx: Vet portal list of pets shared with the vet (owner name, level badge); opening a file comes in PET-10
+      VetDashboard.jsx: Veterinarian portal (home: welcome card + Shared patients, or the open patient: PetProfile with "Back to patients" + AtAGlance; Account settings)
+      SharedPatients.jsx: Vet portal list of pets shared with the vet (owner name, level badge); a card opens the patient (PET-10)
+      AtAGlance.jsx: The vet's At a glance card for a patient (four blocks with headings and empty texts, links to sections, reloads on recordsChanged)
       SharingPanel.jsx: Pet page Sharing section (owner only): everyone with access (role tag), change level, remove with a confirm dialog
       ShareForm.jsx: Share a pet: exact email → Find shows name + role (+ clinic) → level → Share
       UserProfileMenu.jsx: Top-right profile dropdown menu
@@ -186,6 +192,8 @@ completed_work:
   - Milestone 3:
       - PET-16 (US-16): Vet access per pet (grant by exact email with confirmation, VIEW/EDIT, change, revoke at once), enforced on every pet endpoint; vet portal Shared patients. Docs in docs/PET-16-vet-access/
       - PET-21 (US-21): Sharing with family and caregivers (any account by email, VIEW / RECORD "record care" / EDIT, one Sharing section, Shared with me on the dashboard, buttons follow the level). Docs in docs/PET-21-family-sharing/
+  - Milestone 4:
+      - PET-10 (US-10): Vet opens a shared patient: At a glance (summary endpoint) + the owner's sections with buttons by level. Documents join with PET-7. Docs in docs/PET-10-vet-medical-file/
   - Owner dashboard + pet page refresh (Today strip, richer pet cards, pet hero, jump links, press/hover motion). Docs in docs/UI-owner-redesign/
   - Each user story's spec.md, plan.md and todo.md live in docs/PET-<n>-<slug>/
 
@@ -193,13 +201,13 @@ roadmap_milestones:
   - PET-24 (Milestone 1): Registration & Account Management (PET-15, PET-23, PET-22, PET-20 done)
   - PET-25 (Milestone 2): Pet Profile & Full Medical Management (PET-1, PET-4, PET-6, PET-3, PET-2, PET-5, PET-19, PET-18 done; PET-17, 12)
   - PET-26 (Milestone 3): Sharing Pet Info, Access Control & Summary Export (PET-16, PET-21 done; PET-9)
-  - PET-27 (Milestone 4): Veterinarian Collaboration & Consultations (PET-10, 11, 14)
+  - PET-27 (Milestone 4): Veterinarian Collaboration & Consultations (PET-10 done; PET-11, 14)
   - PET-28 (Milestone 5): Medical Documents, AI OCR & Nearby Clinics/Parks Map (PET-7, 8, 13)
 
 instructions_for_claude:
   commands:
-    backend_tests: ".venv/bin/python backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights sharing --verbosity=1"
-    backend_coverage: ".venv/bin/coverage run --rcfile=.coveragerc backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights sharing && .venv/bin/coverage report --rcfile=.coveragerc"
+    backend_tests: ".venv/bin/python backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights sharing summary --verbosity=1"
+    backend_coverage: ".venv/bin/coverage run --rcfile=.coveragerc backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights sharing summary && .venv/bin/coverage report --rcfile=.coveragerc"
     backend_check: ".venv/bin/python backend/manage.py check"
     frontend_tests: "cd frontend && npm test"
     frontend_build: "cd frontend && npm run build"

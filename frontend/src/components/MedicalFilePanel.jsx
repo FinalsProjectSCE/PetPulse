@@ -3,6 +3,7 @@ import { apiFetch } from "../api";
 import { groupByMonth } from "../medicalFile";
 import { showDate } from "../petAge";
 import { onRecordsChanged } from "../recordsChanged";
+import { sectionLinkLabel } from "../sharing";
 import FileEventDetails from "./FileEventDetails";
 import RecordSection from "./RecordSection";
 
@@ -141,7 +142,7 @@ export default function MedicalFilePanel({ pet }) {
             <div className="form-actions">
               <a className="btn-line file-edit-link" href={`#${selected.section}-section`}
                 onClick={() => dialogRef.current.close()}>
-                Edit in {SECTION_NAME[selected.section]}
+                {sectionLinkLabel(pet, SECTION_NAME[selected.section])}
               </a>
               <button type="button" className="btn-line" onClick={() => dialogRef.current.close()}>
                 Close

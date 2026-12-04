@@ -1,6 +1,6 @@
 # Spec: Vet Access to the Medical File (PET-10) — V1
 
-Status: approved (2026-12-04)
+Status: implemented (2026-12-04)
 Jira: PET-10 (US-10, FR11), Milestone 4 (PET-27)
 Branch: `PET-10-US-10-גישה-לתיק-הרפואי-עבור-וטרינר-צוות-מרפאה`
 Builds on: PET-16/PET-21 (sharing, levels, `accessible_pets`, pet page buttons by level), PET-2/19 (timeline), PET-3 (due status), PET-4 (active medicines), PET-6 (symptoms).

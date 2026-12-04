@@ -20,6 +20,7 @@ class MedicationViewSet(viewsets.ModelViewSet):
 
     serializer_class = MedicationSerializer
     permission_classes = [permissions.IsAuthenticated, CanUsePetRecords]
+    care_actions = ("mark_dose", "undo_dose")  # PET-21: allowed with "record care" access
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_pet(self):

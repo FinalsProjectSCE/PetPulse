@@ -3,6 +3,7 @@ import { apiFetch } from "../api";
 import { CATEGORY } from "../careNames";
 import { showDate } from "../petAge";
 import { notifyRecordsChanged } from "../recordsChanged";
+import { canEdit } from "../sharing";
 import CareForm from "./CareForm";
 import RecordSection from "./RecordSection";
 
@@ -67,7 +68,7 @@ export default function CarePanel({ pet }) {
       id="care"
       title="Vaccinations & treatments"
       action={
-        !editing && (
+        !editing && canEdit(pet) && (
           <button type="button" className="btn-line btn-small" onClick={() => setEditing({})}>
             Add
           </button>
@@ -107,12 +108,14 @@ export default function CarePanel({ pet }) {
                         </span>
                         <small>Last given {showDate(record.given_on)}</small>
                       </div>
-                      <div className="med-card-actions">
-                        <button type="button" className="btn-line btn-small" onClick={() => setEditing({ nextDoseOf: record })}
-                          aria-label={`Record next dose of ${record.name}`}>
-                          Record next dose
-                        </button>
-                      </div>
+                      {canEdit(pet) && (
+                        <div className="med-card-actions">
+                          <button type="button" className="btn-line btn-small" onClick={() => setEditing({ nextDoseOf: record })}
+                            aria-label={`Record next dose of ${record.name}`}>
+                            Record next dose
+                          </button>
+                        </div>
+                      )}
                     </li>
                   );
                 })}
@@ -150,7 +153,7 @@ export default function CarePanel({ pet }) {
                     {record.next_due && <span>Next due {showDate(record.next_due)}</span>}
                     {record.notes && <small className="sym-notes">{record.notes}</small>}
                   </div>
-                  {record.mine && (
+                  {canEdit(pet) && record.mine && (
                     <div className="med-card-actions">
                       <button type="button" className="btn-line btn-small" onClick={() => setEditing({ record })}
                         aria-label={`Edit ${record.name} on ${showDate(record.given_on)}`}>

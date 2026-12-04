@@ -17,6 +17,7 @@ class ReminderViewSet(viewsets.ModelViewSet):
 
     serializer_class = ReminderSerializer
     permission_classes = [permissions.IsAuthenticated, CanUsePetRecords]
+    care_actions = ("mark_done",)  # PET-21: allowed with "record care" access
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_pet(self):

@@ -244,7 +244,8 @@ class US5MarkDoneTests(ReminderApiTestCase):
     def test_ac7_repeating_reminder_creates_the_next_one_from_the_old_due_time(self):
         due = local(2026, 3, 1, 9, 0)  # marked done late: the next one still keys off 1 March
         reminder = self.make_reminder(
-            self.pet, kind="TREATMENT", title="Flea drops", due_at=due, repeat="MONTHLY", notes="Back of the neck"
+            self.pet, kind="TREATMENT", title="Flea drops", due_at=due, repeat="MONTHLY", notes="Back of the neck",
+            created_by=self.owner,
         )
         res = self.client.post(done_url(self.pet.pk, reminder.pk))
 

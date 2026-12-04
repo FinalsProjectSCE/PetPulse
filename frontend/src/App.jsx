@@ -99,6 +99,7 @@ export default function App() {
     return (
       <VetDashboard
         user={user}
+        onUserChanged={setUser}
         onLogout={() => {
           setUser(null);
           setUnauthView("landing");
@@ -110,6 +111,7 @@ export default function App() {
   return (
     <OwnerDashboard
       user={user}
+      onUserChanged={setUser}
       onLogout={() => {
         setUser(null);
         setUnauthView("landing");

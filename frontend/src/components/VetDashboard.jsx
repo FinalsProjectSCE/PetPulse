@@ -1,9 +1,10 @@
 import React, { useState } from "react";
+import AccountDetailsCard from "./AccountDetailsCard";
 import ChangePasswordCard from "./ChangePasswordCard";
 import ThreeLayerShell, { PulseMark } from "./ThreeLayerShell";
 import UserProfileMenu from "./UserProfileMenu";
 
-export default function VetDashboard({ user, onLogout }) {
+export default function VetDashboard({ user, onLogout, onUserChanged }) {
   const [activeTab, setActiveTab] = useState("home"); // "home" | "settings"
 
   return (
@@ -55,7 +56,7 @@ export default function VetDashboard({ user, onLogout }) {
               </h2>
               <p className="welcome-body">
                 Patient files and consultations arrive in a later release. Until then you can
-                check your clinic details below, or change your password in Account settings.
+                check your clinic details below, or update your details and password in Account settings.
               </p>
 
               <div className="user-info-grid">
@@ -80,7 +81,10 @@ export default function VetDashboard({ user, onLogout }) {
               </div>
             </div>
           ) : (
-            <ChangePasswordCard />
+            <>
+              <AccountDetailsCard user={user} onUserChanged={onUserChanged} />
+              <ChangePasswordCard />
+            </>
           )}
         </section>
 

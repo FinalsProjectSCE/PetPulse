@@ -334,3 +334,120 @@ class US22PasswordResetTests(TestCase):
                 self.assertEqual(res.status_code, 400)
                 self.assertIn(field, res.data)
         self.assertEqual(self.login("OldPassword123!"), 200)
+
+
+ME_URL = "/api/auth/me/"
+
+
+class US20ProfileUpdateTests(TestCase):
+    """PET-20 (US-20): view and update your own account details."""
+
+    password = "StrongPassword123!"
+
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            username="noa", email="noa@example.com", password=self.password, first_name="Noa", phone_number="050-1111111"
+        )
+        self.vet = User.objects.create_user(
+            username="dr_levi", email="levi@example.com", password=self.password,
+            role=User.Role.VETERINARIAN, license_number="VET-123",
+        )
+        User.objects.create_user(username="dana", email="dana@example.com", password=self.password)
+        self.client = APIClient()
+        self.client.force_authenticate(self.owner)
+
+    def patch(self, data):
+        return self.client.patch(ME_URL, data, format="json")
+
+    def test_ac1_view_details(self):
+        res = self.client.get(ME_URL)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual((res.json()["email"], res.json()["phone_number"]), ("noa@example.com", "050-1111111"))
+
+    def test_ac2_ac4_owner_updates_name_and_phone(self):
+        res = self.patch({"first_name": " Noa ", "last_name": "Cohen", "phone_number": "+972 50-123-4567"})
+
+        self.assertEqual(res.status_code, 200, res.content)
+        body = res.json()
+        self.assertEqual((body["first_name"], body["last_name"], body["phone_number"]), ("Noa", "Cohen", "+972 50-123-4567"))
+        self.assertIn("dashboard_route", body)  # same shape as GET
+        self.owner.refresh_from_db()
+        self.assertEqual((self.owner.last_name, self.owner.phone_number), ("Cohen", "+972 50-123-4567"))
+
+    def test_ac3_invalid_fields_rejected_and_nothing_saved(self):
+        cases = [
+            ({"email": "not-an-email", "current_password": self.password}, "email"),
+            ({"email": "DANA@example.com", "current_password": self.password}, "email"),
+            ({"phone_number": "abc"}, "phone_number"),
+            ({"phone_number": "123"}, "phone_number"),
+            ({"phone_number": "-------"}, "phone_number"),  # allowed characters, but no digits
+            ({"phone_number": "(050) 12"}, "phone_number"),  # only 5 digits
+            ({"first_name": "x" * 151}, "first_name"),
+        ]
+        for data, field in cases:
+            with self.subTest(data=data):
+                res = self.patch(data)
+                self.assertEqual(res.status_code, 400, res.content)
+                self.assertIn(field, res.json())
+        self.owner.refresh_from_db()
+        self.assertEqual((self.owner.email, self.owner.phone_number, self.owner.first_name), ("noa@example.com", "050-1111111", "Noa"))
+
+    def test_email_messages_match_the_spec(self):
+        """The card sends an empty password box as "", and a taken email may match exactly."""
+        empty = self.patch({"email": "noa.new@example.com", "current_password": ""})
+        self.assertEqual(empty.status_code, 400)
+        self.assertEqual(empty.json()["current_password"], ["Enter your current password to change your email."])
+
+        taken = self.patch({"email": "dana@example.com", "current_password": self.password})
+        self.assertEqual(taken.status_code, 400)
+        self.assertEqual(taken.json()["email"], ["Another account already uses this email."])
+
+    def test_clearing_phone_is_allowed(self):
+        res = self.patch({"phone_number": ""})
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertEqual(res.json()["phone_number"], "")
+
+    def test_email_change_needs_current_password(self):
+        missing = self.patch({"email": "noa.new@example.com"})
+        self.assertEqual(missing.status_code, 400)
+        self.assertIn("current_password", missing.json())
+        wrong = self.patch({"email": "noa.new@example.com", "current_password": "nope"})
+        self.assertEqual(wrong.status_code, 400)
+        self.assertIn("current_password", wrong.json())
+
+        ok = self.patch({"email": "noa.new@example.com", "current_password": self.password})
+        self.assertEqual(ok.status_code, 200, ok.content)
+        self.assertEqual(ok.json()["email"], "noa.new@example.com")
+        login = APIClient().post("/api/auth/login/", {"email": "noa.new@example.com", "password": self.password}, format="json")
+        self.assertEqual(login.status_code, 200)
+
+    def test_same_email_needs_no_password_but_case_change_does(self):
+        self.assertEqual(self.patch({"email": "noa@example.com"}).status_code, 200)
+        case_only = self.patch({"email": "NOA@example.com"})
+        self.assertEqual(case_only.status_code, 400)
+        self.assertIn("current_password", case_only.json())
+        res = self.patch({"email": "NOA@example.com", "current_password": self.password})
+        self.assertEqual(res.status_code, 200, res.content)  # its own address is not "already used"
+
+    def test_vet_updates_clinic_without_password_and_cannot_blank_license(self):
+        self.client.force_authenticate(self.vet)
+        res = self.patch({"clinic_name": " Haifa Vet "})
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertEqual((res.json()["clinic_name"], res.json()["license_number"]), ("Haifa Vet", "VET-123"))
+
+        blank = self.patch({"license_number": "  "})
+        self.assertEqual(blank.status_code, 400)
+        self.assertIn("license_number", blank.json())
+
+    def test_ac5_role_username_and_vet_fields_are_read_only(self):
+        res = self.patch({"role": "VETERINARIAN", "username": "hacker", "license_number": "X", "clinic_name": "Y", "id": 999})
+        self.assertEqual(res.status_code, 200, res.content)
+        self.owner.refresh_from_db()
+        self.assertEqual(
+            (self.owner.role, self.owner.username, self.owner.license_number, self.owner.clinic_name, self.owner.pk != 999),
+            (User.Role.PET_OWNER, "noa", "", "", True),
+        )
+
+    def test_ac5_signed_out_gets_401(self):
+        self.client.force_authenticate(None)
+        self.assertEqual(self.patch({"first_name": "X"}).status_code, 401)

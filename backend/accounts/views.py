@@ -17,6 +17,7 @@ from .serializers import (
     ChangePasswordSerializer,
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
+    ProfileUpdateSerializer,
     RegisterSerializer,
     UserSerializer,
 )
@@ -124,6 +125,16 @@ class CurrentUserView(APIView):
         Returns the signed-in user;
         the frontend calls it on load to check the saved token.
         """
+        return Response(UserSerializer(request.user).data, status=status.HTTP_200_OK)
+
+    def patch(self, request):
+        """
+        US-20: updates the signed-in user's own details (there is no user id to point at someone else).
+        Answers with the saved user, in the same shape as GET.
+        """
+        serializer = ProfileUpdateSerializer(request.user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
         return Response(UserSerializer(request.user).data, status=status.HTTP_200_OK)
 
 

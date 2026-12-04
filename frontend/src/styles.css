@@ -279,6 +279,13 @@ label {
   color: var(--due);
   font-size: 0.875rem;
 }
+/* PET-20: account details form (same width as the password form) */
+.account-form {
+  max-width: 460px;
+}
+.account-form .field-hint {
+  margin: 0 0 0.5rem;
+}
 .forgot-link {
   display: block;
   margin: -0.5rem 0 1.25rem auto;

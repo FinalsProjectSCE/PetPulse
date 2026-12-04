@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
@@ -128,18 +128,58 @@ function buildTag(pet) {
   return group;
 }
 
-export default function CollarTag3D({ pet }) {
+function TagFallback2D({ pet, flipped }) {
+  const hex = `#${pet.enamel.toString(16).padStart(6, "0")}`;
+  const isRound = pet.tagShape === "round";
+  return (
+    <div className="pp-tag-fallback" role="img" aria-label={`Collar tag for ${pet.name}, ${flipped ? "back QR side" : "front engraved side"}`}>
+      <svg viewBox="0 0 240 160" width="220" height="146" aria-hidden="true">
+        {isRound ? (
+          <circle cx="120" cy="84" r="64" fill={hex} stroke="#c9a44c" strokeWidth="6" />
+        ) : (
+          <rect x="28" y="34" width="184" height="96" rx="44" fill={hex} stroke="#c9a44c" strokeWidth="6" />
+        )}
+        {flipped ? (
+          <g fill="#f6f1df">
+            <rect x="74" y="58" width="44" height="44" rx="4" fill="none" stroke="#f6f1df" strokeWidth="4" />
+            <rect x="82" y="66" width="12" height="12" />
+            <rect x="98" y="66" width="12" height="12" />
+            <rect x="82" y="82" width="12" height="12" />
+            <rect x="100" y="84" width="10" height="10" />
+            <text x="130" y="78" fontSize="13" fontWeight="600" fontFamily="Inter, sans-serif">Scan for</text>
+            <text x="130" y="96" fontSize="13" fontWeight="600" fontFamily="Inter, sans-serif">medical file</text>
+          </g>
+        ) : (
+          <g fill="#f6f1df" textAnchor="middle">
+            <text x="120" y="84" fontSize="30" fontWeight="600" fontFamily="Calistoga, Fraunces, Georgia, serif">{pet.name}</text>
+            <text x="120" y="108" fontSize="12" opacity="0.82" fontFamily="JetBrains Mono, monospace">{pet.tagLine}</text>
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+export default function CollarTag3D({ pet, flipped, onFaceChange }) {
   const hostRef = useRef(null);
   const apiRef = useRef(null);
+  const onFaceChangeRef = useRef(onFaceChange);
+  const [noWebGL, setNoWebGL] = useState(false);
+
+  useEffect(() => {
+    onFaceChangeRef.current = onFaceChange;
+  }, [onFaceChange]);
 
   useEffect(() => {
     const host = hostRef.current;
+    if (!host) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     } catch {
-      return; // No WebGL (disabled or blocked GPU): leave the empty placeholder, keep the page.
+      setNoWebGL(true);
+      return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -159,22 +199,79 @@ export default function CollarTag3D({ pet }) {
     const pivot = new THREE.Group();
     scene.add(pivot);
 
-    // Spin state: drag sets velocity, friction settles it, a soft spring pulls toward the nearest face.
-    const st = { rotY: 0, velY: 0, tiltX: 0, targetTiltX: 0, dragging: false, lastX: 0, t: 0, tag: null };
+    // Spin state: drag sets velocity, friction settles it, a soft spring pulls toward the nearest face or target face.
+    const st = {
+      rotY: 0,
+      velY: 0,
+      targetY: null,
+      tiltX: 0,
+      targetTiltX: 0,
+      dragging: false,
+      lastX: 0,
+      t: 0,
+      tag: null,
+      showingBack: false,
+    };
 
-    function setPet(p, flip) {
+    function isBackAngle(rad) {
+      return Math.cos(rad) < 0;
+    }
+
+    function setPet(p, flipSpin) {
       if (st.tag) {
         pivot.remove(st.tag);
         st.tag.userData.dispose();
       }
       st.tag = buildTag(p);
       pivot.add(st.tag);
-      if (flip && !reduceMotion) st.velY += 0.32;
+      if (flipSpin && !reduceMotion) {
+        st.targetY = null;
+        st.velY += 0.28;
+      }
     }
-    apiRef.current = { setPet, nudge: (v) => (st.velY += v) };
+
+    function setFlipped(wantBack) {
+      if (st.dragging) return;
+      if (isBackAngle(st.rotY) === wantBack && st.targetY === null && Math.abs(st.velY) < 0.02) {
+        st.showingBack = wantBack;
+        return;
+      }
+      const currentTurns = Math.round(st.rotY / (Math.PI * 2));
+      const base = currentTurns * Math.PI * 2;
+      const desired = wantBack ? base + Math.PI : base;
+      // Pick closest equivalent angle
+      const candidates = [desired - Math.PI * 2, desired, desired + Math.PI * 2];
+      let best = desired;
+      let bestDist = Infinity;
+      for (const c of candidates) {
+        const d = Math.abs(c - st.rotY);
+        if (d < bestDist) {
+          bestDist = d;
+          best = c;
+        }
+      }
+      st.velY = 0;
+      if (reduceMotion) {
+        st.rotY = best;
+        st.targetY = null;
+      } else {
+        st.targetY = best;
+      }
+      st.showingBack = wantBack;
+    }
+
+    apiRef.current = {
+      setPet,
+      setFlipped,
+      nudge: (v) => {
+        st.targetY = null;
+        st.velY += v;
+      },
+    };
 
     function resize() {
       const { width, height } = host.getBoundingClientRect();
+      if (!width || !height) return;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
@@ -186,6 +283,7 @@ export default function CollarTag3D({ pet }) {
     const el = renderer.domElement;
     const down = (e) => {
       st.dragging = true;
+      st.targetY = null;
       st.lastX = e.clientX;
       el.setPointerCapture(e.pointerId);
     };
@@ -215,14 +313,28 @@ export default function CollarTag3D({ pet }) {
       if (!visible) return;
       st.t += 1 / 60;
       if (!st.dragging) {
-        st.rotY += st.velY;
-        st.velY *= 0.95;
-        const nearest = Math.round(st.rotY / Math.PI) * Math.PI;
-        if (Math.abs(st.velY) < 0.02) st.rotY += (nearest - st.rotY) * 0.06;
+        if (st.targetY !== null) {
+          const diff = st.targetY - st.rotY;
+          st.rotY += diff * 0.14;
+          if (Math.abs(diff) < 0.005) {
+            st.rotY = st.targetY;
+            st.targetY = null;
+          }
+        } else {
+          st.rotY += st.velY;
+          st.velY *= 0.95;
+          const nearest = Math.round(st.rotY / Math.PI) * Math.PI;
+          if (Math.abs(st.velY) < 0.02) st.rotY += (nearest - st.rotY) * 0.06;
+        }
+      }
+      const backNow = isBackAngle(st.rotY);
+      if (backNow !== st.showingBack) {
+        st.showingBack = backNow;
+        onFaceChangeRef.current?.(backNow);
       }
       st.tiltX += (st.targetTiltX - st.tiltX) * 0.08;
-      const sway = reduceMotion ? 0 : Math.sin(st.t * 1.3) * 0.05;
-      pivot.rotation.set(st.tiltX, st.rotY + sway, sway * 0.6);
+      const sway = reduceMotion ? 0 : Math.sin(st.t * 1.3) * 0.045;
+      pivot.rotation.set(st.tiltX, st.rotY + sway, sway * 0.5);
       pivot.position.y = reduceMotion ? 0 : Math.sin(st.t * 1.3 + 1) * 0.04;
       renderer.render(scene, camera);
     }
@@ -249,9 +361,19 @@ export default function CollarTag3D({ pet }) {
     document.fonts?.ready.then(() => apiRef.current?.setPet(pet, false));
   }, [pet]);
 
+  useEffect(() => {
+    if (typeof flipped === "boolean") {
+      apiRef.current?.setFlipped(flipped);
+    }
+  }, [flipped]);
+
   function onKeyDown(e) {
-    if (e.key === "ArrowLeft") apiRef.current?.nudge(-0.15);
-    if (e.key === "ArrowRight") apiRef.current?.nudge(0.15);
+    if (e.key === "ArrowLeft") apiRef.current?.nudge(-0.18);
+    if (e.key === "ArrowRight") apiRef.current?.nudge(0.18);
+  }
+
+  if (noWebGL) {
+    return <TagFallback2D pet={pet} flipped={Boolean(flipped)} />;
   }
 
   return (
@@ -261,7 +383,7 @@ export default function CollarTag3D({ pet }) {
       role="img"
       tabIndex={0}
       onKeyDown={onKeyDown}
-      aria-label={`3D collar tag engraved "${pet.name}". Drag, or use the arrow keys, to turn it over.`}
+      aria-label={`3D collar tag engraved "${pet.name}". Drag, press the flip button, or use the arrow keys to turn it over.`}
     />
   );
 }

@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -23,9 +25,9 @@ class ReminderSerializer(serializers.ModelSerializer):
         model = Reminder
         fields = [
             "id", "pet", "pet_name", "kind", "title", "due_at", "repeat", "medication", "medication_name",
-            "notes", "is_due", "can_mark_done", "done_at", "done_by", "created_at", "updated_at",
+            "notes", "is_due", "can_mark_done", "done_at", "done_by", "done_notes", "created_at", "updated_at",
         ]
-        read_only_fields = ["id", "pet", "done_at", "created_at", "updated_at"]
+        read_only_fields = ["id", "pet", "done_at", "done_notes", "created_at", "updated_at"]
 
     def __init__(self, *args, **kwargs):
         """AC6: only the medicines of the pet in the URL can be linked. Another pet's medicine
@@ -52,7 +54,32 @@ class ReminderSerializer(serializers.ModelSerializer):
 
     def get_done_by(self, reminder: Reminder) -> str | None:
         """Who marked it done: first name, else username; None while it's open."""
-        if reminder.done_at is None:
-            return None
-        user = reminder.done_by
-        return (user.first_name or user.username) if user else "A deleted account"
+        return done_by_name(reminder) if reminder.done_at else None
+
+
+def done_by_name(reminder: Reminder) -> str:
+    """The name shown for who marked it done: first name, else username."""
+    user = reminder.done_by
+    return (user.first_name or user.username) if user else "A deleted account"
+
+
+# A browser clock a little ahead of the server must not get its own "now" refused.
+CLOCK_SLACK = timedelta(minutes=5)
+
+
+class MarkDoneSerializer(serializers.Serializer):
+    """PET-18: the optional body of "Mark done" — when it was really done and a note about it.
+    The view puts the `pet` in the context: the time can't be before it was born."""
+
+    done_at = serializers.DateTimeField(required=False)
+    note = serializers.CharField(required=False, allow_blank=True, max_length=300, default="")
+
+    def validate_done_at(self, value):
+        """Can be earlier than now (given before it was logged), but never in the future,
+        and never before the pet was born (catches typos like year 0026)."""
+        if value > timezone.now() + CLOCK_SLACK:
+            raise serializers.ValidationError("The time it was done can't be in the future.")
+        pet = self.context["pet"]
+        if value.date() < pet.birth_date:
+            raise serializers.ValidationError(f"The time it was done can't be before {pet.name} was born.")
+        return value

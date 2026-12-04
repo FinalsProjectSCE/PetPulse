@@ -35,6 +35,7 @@ class Reminder(models.Model):
     notes = models.CharField(max_length=300, blank=True)
     done_at = models.DateTimeField(null=True, blank=True)  # AC7: null = still open
     done_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    done_notes = models.CharField(max_length=300, blank=True)  # PET-18 (AC4): a note about doing it
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
     )
@@ -53,12 +54,14 @@ class Reminder(models.Model):
         clicks can't run through the reminders that each tick creates."""
         return self.done_at is None and timezone.localdate(self.due_at) <= timezone.localdate()
 
-    def mark_done(self, user) -> "Reminder | None":
-        """AC7: closes this reminder as done by `user`, and for a repeating one opens the next,
-        one step after this one's due time. Returns the next reminder, or None. Call inside a transaction."""
-        self.done_at = timezone.now()
+    def mark_done(self, user, done_at=None, note: str = "") -> "Reminder | None":
+        """AC7: closes this reminder as done by `user` at `done_at` (default now) with an optional note (PET-18),
+        and for a repeating one opens the next, one step after this one's due time (not after `done_at`).
+        Returns the next reminder, or None. Call inside a transaction."""
+        self.done_at = done_at or timezone.now()
         self.done_by = user
-        self.save(update_fields=["done_at", "done_by", "updated_at"])
+        self.done_notes = note
+        self.save(update_fields=["done_at", "done_by", "done_notes", "updated_at"])
         due = next_due(self.due_at, self.repeat)
         if due is None:
             return None

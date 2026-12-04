@@ -9,7 +9,7 @@ from pets.access import accessible_pets
 from pets.permissions import IsPetOwner
 
 from .models import Reminder
-from .serializers import ReminderSerializer
+from .serializers import MarkDoneSerializer, ReminderSerializer, done_by_name
 
 
 class ReminderViewSet(viewsets.ModelViewSet):
@@ -45,21 +45,30 @@ class ReminderViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"], url_path="done")
     def mark_done(self, request, pet_id=None, pk=None):
-        """AC7: mark the reminder done; a repeating one comes back as a new reminder."""
+        """AC7: mark the reminder done; a repeating one comes back as a new reminder.
+        PET-18: the body may say when it was really done (`done_at`) and add a `note`."""
+        body = MarkDoneSerializer(data=request.data, context={"pet": self.get_pet()})
+        body.is_valid(raise_exception=True)
         with transaction.atomic():
             # Row lock: two clicks at once can't both pass the check and create two next reminders.
             # of=("self",): lock only the reminder; Postgres can't lock the nullable done_by join.
             reminder = get_object_or_404(self.get_queryset().select_for_update(of=("self",)), pk=pk)
             if reminder.done_at is not None:
-                raise exceptions.ValidationError("This reminder is already done.")
+                raise exceptions.ValidationError({"detail": already_done_message(reminder)})
             if not reminder.can_be_marked_done():
                 raise exceptions.ValidationError("This reminder isn't due yet. It can be marked done from its day.")
-            nxt = reminder.mark_done(request.user)
+            nxt = reminder.mark_done(request.user, body.validated_data.get("done_at"), body.validated_data["note"])
         context = self.get_serializer_context()
         return Response({
             "done": ReminderSerializer(reminder, context=context).data,
             "next": ReminderSerializer(nxt, context=context).data if nxt else None,
         })
+
+
+def already_done_message(reminder: Reminder) -> str:
+    """PET-18 (AC7): tell a second caregiver who already did it and when (local time), so it isn't done twice."""
+    moment = timezone.localtime(reminder.done_at)
+    return f"{done_by_name(reminder)} already marked this done on {moment:%d/%m/%Y} at {moment:%H:%M}."
 
 
 class AllRemindersView(generics.ListAPIView):

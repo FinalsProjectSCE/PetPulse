@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { apiFetch, errorText } from "../api";
 import { showDateTime } from "../petAge";
+import { notifyRecordsChanged } from "../recordsChanged";
 import AttachmentView from "./AttachmentView";
 import RecordSection from "./RecordSection";
 import SymptomForm, { SEVERITY } from "./SymptomForm";
@@ -48,6 +49,7 @@ export default function SymptomsPanel({ pet }) {
       setError(errorText(err));
     }
     await load();
+    notifyRecordsChanged(pet.id); // PET-19: the open medical file reloads
     setBusy(false);
   }
 
@@ -63,6 +65,7 @@ export default function SymptomsPanel({ pet }) {
       await apiFetch(`${listUrl}${toDelete.id}/`, { method: "DELETE" });
       dialogRef.current.close();
       await load();
+      notifyRecordsChanged(pet.id); // PET-19: the open medical file reloads
     } catch (err) {
       setDeleteError(err.message);
     }
@@ -93,10 +96,12 @@ export default function SymptomsPanel({ pet }) {
           record={editing === "new" ? null : editing}
           onCancel={async () => {
             await load(); // a cancelled form may already have saved the record (e.g. a file upload failed)
+            notifyRecordsChanged(pet.id); // PET-19: the open medical file reloads
             setEditing(null);
           }}
           onSaved={async () => {
             await load();
+            notifyRecordsChanged(pet.id); // PET-19: the open medical file reloads
             setEditing(null);
           }}
         />

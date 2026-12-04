@@ -1871,3 +1871,13 @@ button.file-event {
   align-items: center;
   gap: 0.9rem;
 }
+/* PET-21: pets shared with me */
+.shared-pets {
+  margin-top: 2rem;
+}
+.pet-card-shared,
+.pet-shared-line {
+  color: var(--ink-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+}

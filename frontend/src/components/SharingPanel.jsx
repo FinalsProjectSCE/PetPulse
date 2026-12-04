@@ -1,14 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { apiFetch } from "../api";
-import { LEVELS, levelLabel, vetLabel } from "../vetAccess";
+import { LEVELS, levelLabel, personLabel, roleLabel } from "../sharing";
 import RecordSection from "./RecordSection";
-import VetAccessForm from "./VetAccessForm";
+import ShareForm from "./ShareForm";
 
 /**
- * PET-16 (US-16): the owner's Vet access section on a pet's page.
- * Lists the vets who can open this pet's records, changes their level, removes them, and gives a new vet access.
+ * PET-16 / PET-21: the owner's Sharing section on a pet's page.
+ * Lists everyone who can open this pet's records (vets, family, caregivers), changes their level,
+ * removes them, and shares with someone new.
  */
-export default function VetAccessPanel({ pet }) {
+export default function SharingPanel({ pet }) {
   const [rows, setRows] = useState(null); // null while loading
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -16,6 +17,7 @@ export default function VetAccessPanel({ pet }) {
   const [toRemove, setToRemove] = useState(null);
   const [removeError, setRemoveError] = useState("");
   const [saving, setSaving] = useState(null); // id of the row whose level or removal is being saved
+  const [picked, setPicked] = useState({}); // row id → level chosen in its list but not saved yet
   const dialogRef = useRef(null);
   const cancelRef = useRef(null);
   const base = `/pets/${pet.id}/access/`;
@@ -39,11 +41,12 @@ export default function VetAccessPanel({ pet }) {
     setSaving(row.id);
     try {
       await apiFetch(`${base}${row.id}/`, { method: "PATCH", body: JSON.stringify({ level }) });
-      setNotice(`${row.vet_name} now has “${levelLabel(level)}” access.`);
+      setNotice(`${row.person_name} now has “${levelLabel(level)}” access.`);
     } catch (err) {
       setError(err.message);
     }
     await load();
+    setPicked(({ [row.id]: _, ...rest }) => rest);
     setSaving(null);
   }
 
@@ -59,7 +62,7 @@ export default function VetAccessPanel({ pet }) {
     try {
       await apiFetch(`${base}${toRemove.id}/`, { method: "DELETE" });
       dialogRef.current.close();
-      setNotice(`${toRemove.vet_name} can no longer open ${pet.name}’s records.`);
+      setNotice(`${toRemove.person_name} can no longer open ${pet.name}’s records.`);
       await load();
     } catch (err) {
       setRemoveError(err.message);
@@ -69,12 +72,12 @@ export default function VetAccessPanel({ pet }) {
 
   return (
     <RecordSection
-      id="vet-access"
-      title="Vet access"
+      id="sharing"
+      title="Sharing"
       action={
         !adding && (
           <button type="button" className="btn-line btn-small" onClick={() => { setAdding(true); setNotice(""); }}>
-            Give a vet access
+            Share {pet.name}
           </button>
         )
       }
@@ -83,19 +86,19 @@ export default function VetAccessPanel({ pet }) {
       <div role="status">{notice && <div className="success-alert-3d">{notice}</div>}</div>
 
       {adding && (
-        <VetAccessForm
+        <ShareForm
           pet={pet}
           onCancel={() => setAdding(false)}
-          onGranted={async (row) => {
+          onShared={async (row) => {
             setAdding(false);
-            setNotice(`${row.vet_name} can now open ${pet.name}’s records (${levelLabel(row.level).toLowerCase()}).`);
+            setNotice(`${row.person_name} can now open ${pet.name}’s records (${levelLabel(row.level).toLowerCase()}).`);
             await load();
           }}
         />
       )}
 
       {rows && rows.length === 0 && !adding && (
-        <p className="med-empty">Only you can see {pet.name}’s records. Give a vet access to share them.</p>
+        <p className="med-empty">Only you can see {pet.name}’s records. Share them with your vet or family.</p>
       )}
 
       {rows && rows.length > 0 && (
@@ -103,21 +106,30 @@ export default function VetAccessPanel({ pet }) {
           {rows.map((row) => (
             <li key={row.id} className="med-card">
               <div className="med-card-main">
-                <strong>{vetLabel(row)}</strong>
-                <small>{row.vet_email}</small>
+                <strong>{personLabel(row)}</strong>
+                <small>
+                  <span className="sym-badge access-badge">{roleLabel(row.role)}</span> {row.person_email}
+                </small>
               </div>
               <div className="med-card-actions">
                 <label className="visually-hidden" htmlFor={`access-level-${row.id}`}>
-                  Access for {row.vet_name}
+                  Access for {row.person_name}
                 </label>
-                <select id={`access-level-${row.id}`} className="layer-3-input access-select" value={row.level}
-                  onChange={(e) => changeLevel(row, e.target.value)} disabled={saving === row.id}>
+                {/* Choosing a level doesn't save it: arrowing through the list would save every step on the way. */}
+                <select id={`access-level-${row.id}`} className="layer-3-input access-select"
+                  value={picked[row.id] ?? row.level} onChange={(e) => setPicked({ ...picked, [row.id]: e.target.value })}>
                   {LEVELS.map((option) => (
                     <option key={option.value} value={option.value}>{option.label}</option>
                   ))}
                 </select>
+                {picked[row.id] && picked[row.id] !== row.level && (
+                  <button type="button" className="btn-3d btn-inline btn-small" onClick={() => changeLevel(row, picked[row.id])}
+                    disabled={saving === row.id} aria-label={`Save ${row.person_name}’s access`}>
+                    {saving === row.id ? "Saving…" : "Save"}
+                  </button>
+                )}
                 <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToRemove(row)}
-                  aria-label={`Remove ${row.vet_name}’s access`}>
+                  aria-label={`Remove ${row.person_name}’s access`}>
                   Remove
                 </button>
               </div>
@@ -127,7 +139,7 @@ export default function VetAccessPanel({ pet }) {
       )}
 
       <dialog ref={dialogRef} className="pet-dialog" aria-labelledby="access-remove-title">
-        <h3 id="access-remove-title">Remove {toRemove?.vet_name}’s access to {pet.name}?</h3>
+        <h3 id="access-remove-title">Remove {toRemove?.person_name}’s access to {pet.name}?</h3>
         <p>They won’t be able to open {pet.name}’s records any more. You can give access again later.</p>
         {removeError && <div className="error-alert" role="alert">{removeError}</div>}
         <div className="form-actions">

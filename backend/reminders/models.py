@@ -67,5 +67,6 @@ class Reminder(models.Model):
             return None
         return Reminder.objects.create(
             pet=self.pet, kind=self.kind, title=self.title, due_at=due, repeat=self.repeat,
-            medication=self.medication, notes=self.notes, created_by=user,
+            # The series stays with whoever planned it (PET-21): marking it done doesn't make it yours.
+            medication=self.medication, notes=self.notes, created_by=self.created_by,
         )

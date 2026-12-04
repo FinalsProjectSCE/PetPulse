@@ -8,25 +8,25 @@ from rest_framework.throttling import ScopedRateThrottle
 
 from pets.access import OWNER, accessible_pets
 
-from .serializers import AccessSerializer, LookupSerializer, VetCardSerializer, already_has_access
+from .serializers import AccessSerializer, LookupSerializer, PersonCardSerializer, already_has_access
 
-# Both reveal whether an email belongs to a vet, so both are rate-limited (settings: "vet_lookup").
+# Both reveal whether an email belongs to an account, so both are rate-limited (settings: "share_lookup").
 THROTTLED_ACTIONS = ("create", "lookup")
 
 
 class AccessViewSet(viewsets.ModelViewSet):
     """
-    PET-16 (US-16): the owner manages who can reach one pet's records (/api/pets/<pet_id>/access/).
+    PET-16 / PET-21: the owner manages who (vets, family, caregivers) can reach one pet's records (/api/pets/<pet_id>/access/).
     No access to the pet → 404; access without being the owner → 403.
     """
 
     serializer_class = AccessSerializer
     permission_classes = [permissions.IsAuthenticated]
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
-    throttle_scope = "vet_lookup"
+    throttle_scope = "share_lookup"
 
     def get_throttles(self):
-        """Only finding a vet and granting are limited; listing, changing and revoking aren't."""
+        """Only finding a person and granting are limited; listing, changing and revoking aren't."""
         return [ScopedRateThrottle()] if self.action in THROTTLED_ACTIONS else []
 
     def throttled(self, request, wait):
@@ -55,17 +55,17 @@ class AccessViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         """Saves the grant; a second click racing the first gets the same "already has access" answer."""
-        vet = serializer.validated_data["email"]
+        person = serializer.validated_data["email"]
         try:
             with transaction.atomic():  # a failed insert must not break an outer transaction
                 serializer.save(pet=self.get_pet(), granted_by=self.request.user)
         except IntegrityError:
-            raise serializers.ValidationError({"email": [already_has_access(vet, self.get_pet())]})
+            raise serializers.ValidationError({"email": [already_has_access(person, self.get_pet())]})
 
     @action(detail=False, methods=["get"])
     def lookup(self, request, pet_id=None):
-        """AC1: the vet with this email (`?email=`), so the owner sees who it is before granting."""
+        """AC1: the account with this email (`?email=`), so the owner sees who it is before sharing."""
         self.get_pet()
-        query = LookupSerializer(data={"email": request.query_params.get("email", "")})
+        query = LookupSerializer(data={"email": request.query_params.get("email", "")}, context={"request": request})
         query.is_valid(raise_exception=True)
-        return Response(VetCardSerializer(query.validated_data["email"]).data)
+        return Response(PersonCardSerializer(query.validated_data["email"]).data)

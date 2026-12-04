@@ -51,14 +51,19 @@ class MedicationSerializer(serializers.ModelSerializer):
     dose_times = serializers.ListField(child=serializers.CharField(), required=False)
     is_active = serializers.SerializerMethodField()
     today = serializers.SerializerMethodField()
+    mine = serializers.SerializerMethodField()
 
     class Meta:
         model = Medication
         fields = [
             "id", "name", "dosage", "frequency", "dose_times", "start_date", "end_date",
-            "notes", "is_active", "today", "created_at", "updated_at",
+            "notes", "is_active", "today", "mine", "created_at", "updated_at",
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
+
+    def get_mine(self, med: Medication) -> bool:
+        """True if the signed-in user added it; with owner-or-author (PET-16) the screen shows Edit and Delete."""
+        return med.created_by_id == self.context["request"].user.id
 
     def get_is_active(self, med: Medication) -> bool:
         """Whether the course covers today (shown as "Not active today" when false)."""

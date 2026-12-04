@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { apiFetch } from "../api";
-import { levelLabel } from "../vetAccess";
+import { levelLabel } from "../sharing";
 import { PetAvatar, SPECIES } from "./PetList";
 
 /**

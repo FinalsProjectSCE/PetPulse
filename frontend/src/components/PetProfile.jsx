@@ -12,9 +12,6 @@ import { PetAvatar, SPECIES } from "./PetList";
 // The landing page's three.js collar tag, loaded only when a pet page opens; without WebGL it renders nothing.
 const CollarTag3D = lazy(() => import("./CollarTag3D").catch(() => ({ default: () => null })));
 
-// PET-1 AC6: the profile is the entry point to these records; each arrives in its own user story.
-const RECORDS = ["vet visits", "documents"];
-
 /** The hero's one fact line: "Labrador · 4 yrs · 28.4 kg · born 02/03/2022" ("about" for an estimated birth). */
 function facts(pet) {
   return [
@@ -81,22 +78,11 @@ export default function PetProfile({ pet, onBack, onEdit, onDeleted }) {
         </div>
       </header>
 
-      <nav className="pet-jump" aria-label={`${pet.name}’s records`}>
-        {/* #<id>-section opens that RecordSection and scrolls to it */}
-        <a href="#file-section">Medical file</a>
-        <a href="#care-section">Vaccinations</a>
-        <a href="#meds-section">Medications</a>
-        <a href="#symptoms-section">Symptoms</a>
-        <a href="#reminders-section">Reminders</a>
-      </nav>
-
       <MedicalFilePanel pet={pet} />
       <CarePanel pet={pet} />
       <MedicationsPanel pet={pet} />
       <SymptomsPanel pet={pet} />
       <RemindersPanel pet={pet} />
-
-      <p className="pet-coming">Coming soon: {RECORDS.join(", ")}.</p>
 
       <dialog ref={dialogRef} className="pet-dialog" aria-labelledby="delete-title" onClose={() => setError("")}>
         <h3 id="delete-title">Delete {pet.name}?</h3>

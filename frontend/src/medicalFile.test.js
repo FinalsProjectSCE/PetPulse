@@ -22,3 +22,14 @@ test("groups events by month and keeps their order", () => {
 test("no events, no groups", () => {
   assert.deepEqual(groupByMonth([]), []);
 });
+
+test("oldest first: the same groups in the other order (PET-19)", () => {
+  const events = [
+    { id: "a", date: "2026-11-22" },
+    { id: "b", date: "2026-11-01" },
+    { id: "c", date: "2026-09-30" },
+  ];
+  const groups = groupByMonth([...events].reverse());
+  assert.deepEqual(groups.map((g) => g.label), ["September 2026", "November 2026"]);
+  assert.deepEqual(groups[1].events.map((e) => e.id), ["b", "a"]);
+});

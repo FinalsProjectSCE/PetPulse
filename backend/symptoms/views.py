@@ -6,7 +6,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from pets.access import accessible_pets
-from pets.permissions import IsPetOwner
+from pets.permissions import CanUsePetRecords
 from pets.views import PayloadTooLarge
 
 from .media import MAX_VIDEO_BYTES, read_attachment
@@ -22,7 +22,7 @@ class SymptomViewSet(viewsets.ModelViewSet):
     """PET-6 (US-6): the symptom history of one pet (/api/pets/<pet_id>/symptoms/)."""
 
     serializer_class = SymptomSerializer
-    permission_classes = [permissions.IsAuthenticated, IsPetOwner]
+    permission_classes = [permissions.IsAuthenticated, CanUsePetRecords]
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def initial(self, request, *args, **kwargs):
@@ -89,7 +89,7 @@ class SymptomViewSet(viewsets.ModelViewSet):
             return Response(status=status.HTTP_204_NO_CONTENT)
         response = HttpResponse(bytes(attachment.data), content_type=attachment.content_type)
         response["X-Content-Type-Options"] = "nosniff"  # never let the browser guess a different type
-        response["Cache-Control"] = "private, max-age=3600"
+        response["Cache-Control"] = "private, no-cache"  # PET-16: ask each time, so revoked access is never served from cache
         return response
 
     def check_author(self, record: SymptomLog):

@@ -10,6 +10,7 @@ from rest_framework import serializers
 
 from weights.models import WeightEntry, validate_weight
 
+from .access import OWNER
 from .models import Pet
 
 MAX_AGE = timedelta(days=round(50 * 365.25)) #Max age of 50 years.
@@ -81,16 +82,23 @@ class PetSerializer(serializers.ModelSerializer):
     # The latest measurement (annotated by accessible_pets). Sent only when adding a pet: it becomes the first one.
     weight_kg = serializers.DecimalField(max_digits=5, decimal_places=2, required=False, allow_null=True)
     remove_photo = serializers.BooleanField(write_only=True, required=False, default=False)
+    # PET-16: OWNER, EDIT or VIEW (annotated by accessible_pets), and whose pet it is (shown to vets).
+    my_access = serializers.CharField(read_only=True)
+    owner_name = serializers.SerializerMethodField()
 
     class Meta:
         model = Pet
         fields = [
             "id", "name", "species", "breed", "birth_date", "birth_date_is_estimate",
-            "weight_kg", "photo", "remove_photo", "created_at", "updated_at",
+            "weight_kg", "photo", "remove_photo", "my_access", "owner_name", "created_at", "updated_at",
         ]
 
         #can't be changed by client
         read_only_fields = ["id", "created_at", "updated_at"]
+
+    def get_owner_name(self, pet: Pet) -> str:
+        """The owner's full name, or their username when they haven't set one."""
+        return pet.owner.get_full_name() or pet.owner.username
 
     def save(self, **kwargs):
         """Handles the "remove photo" checkbox by clearing the stored photo."""
@@ -134,4 +142,5 @@ class PetSerializer(serializers.ModelSerializer):
                 pet=pet, measured_on=timezone.localdate(), weight_kg=weight, created_by=pet.owner
             )
         pet.weight_kg = weight
+        pet.my_access = OWNER  # the creator owns it (accessible_pets would say the same)
         return pet

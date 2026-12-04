@@ -20,4 +20,4 @@ Spec: `spec.md` · Plan: `plan.md`
 
 ## Phase 3: Finish
 - [x] CLAUDE.md: repository structure + completed work
-- [x] All success criteria checked (AC6 vet access waits for PET-21)
+- [x] All success criteria checked (AC6 vet access waits for PET-16)

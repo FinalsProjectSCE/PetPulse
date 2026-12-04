@@ -5,7 +5,7 @@ Task list: `todo.md`. Jira tracks the story as a whole (PET-3).
 
 ## Overview
 
-Owners add vaccinations and periodic treatments to a pet (category, name, date given, next due, given by, notes), see the history with a category filter, and a "Coming up" list with Overdue / Due soon / Up to date. Built as one vertical slice: model + API + status rule, then the pet-page section. Reminders come with US-5, vet access with PET-21.
+Owners add vaccinations and periodic treatments to a pet (category, name, date given, next due, given by, notes), see the history with a category filter, and a "Coming up" list with Overdue / Due soon / Up to date. Built as one vertical slice: model + API + status rule, then the pet-page section. Reminders come with US-5, vet access with PET-16.
 
 ## Dependency Graph
 

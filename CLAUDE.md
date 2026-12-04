@@ -70,10 +70,10 @@ repository_structure:
       tests.py: US-15, US-23, US-22 & US-20 registration, login, role routing, token, password-reset and profile-update tests
     pets/:
       models.py: Pet (owner FK, name, species, breed, birth_date + is_estimate, weight_kg, photo as JPEG bytes)
-      serializers.py: PetSerializer validation + process_photo (JPEG/PNG/WebP ≤5 MB → upright, ≤512 px JPEG, EXIF stripped)
-      access.py: accessible_pets(user) — the one access rule for pets and their records (PET-21 will add vet sharing)
-      permissions.py: IsPetOwner (vets get 403)
-      views.py: PetViewSet, queryset = accessible_pets(request.user) (other owners' pets → 404)
+      serializers.py: PetSerializer validation + process_photo (JPEG/PNG/WebP ≤5 MB → upright, ≤512 px JPEG, EXIF stripped); read-only my_access + owner_name
+      access.py: accessible_pets(user) — the one access rule: own pets + pets shared with the user (PET-16), annotated with my_access OWNER/EDIT/VIEW; can_edit(pet); owner_or_author (medicines + reminders: owner changes any, others only their own)
+      permissions.py: CanUsePetRecords (any access reads, writes need owner/EDIT), PetProfilePermission (only owners add; only the owner edits/deletes), IsPetOwner (owner-only all-pets lists)
+      views.py: PetViewSet, queryset = accessible_pets(request.user) (pets the user can't reach → 404)
       urls.py: /api/pets/ (GET, POST) and /api/pets/<id>/ (GET, PATCH, DELETE)
       tests.py: PET-1 (US-1) create/list/edit/delete, isolation, roles, validation, photo tests
     medications/:
@@ -106,6 +106,12 @@ repository_structure:
       views.py: ReminderViewSet nested under a pet (?status=open|done; done/ action with a row lock, optional done_at + note, "already done" names who and when) + AllRemindersView (/api/reminders/, ?due=1)
       urls.py: /api/pets/<pet_id>/reminders/ (CRUD) + /<id>/done/ (POST)
       tests.py: PET-5 (US-5) CRUD, validation, ordering, done + repeat, due-day rule, medicine link, all-pets list, access tests + PET-18 done time/note/who tests
+    sharing/:
+      models.py: PetAccess (pet FK, user FK, level VIEW/EDIT, granted_by, granted_at; one per pet and user) — PET-21 caregivers reuse it
+      serializers.py: find_vet (exact email, any case; owner accounts and unknown emails get the same error), AccessSerializer (create by email, then only level changes), VetCardSerializer
+      views.py: AccessViewSet nested under a pet, owner only (others with access 403, no access 404); lookup action; create + lookup throttled ("vet_lookup", 100/hour per user)
+      urls.py: /api/pets/<pet_id>/access/ (GET, POST) + /<id>/ (PATCH, DELETE) + /lookup/?email= (GET)
+      tests.py: PET-16 (US-16) grant/list/change/revoke, lookup, owner-only, throttle, access rule, and enforcement on every pet endpoint (VIEW/EDIT/none, revoke and downgrade on the next request)
   frontend/:
     vite.config.js: Dev server on :5173, proxies /api and /media -> 127.0.0.1:8000
     src/App.jsx: Auth state check (/api/auth/me/) + Landing / Auth / Role Dashboard routing
@@ -115,6 +121,7 @@ repository_structure:
     src/careNames.js: Vaccine/treatment name suggestions per species and category; tested in careNames.test.js
     src/petAge.js: Pet age + local-date helpers (localToday, showDate) from YYYY-MM-DD strings (no UTC shift); tested in petAge.test.js
     src/account.js: Account details form helpers (editableFields, formFrom, changedFields, needsPassword, clearError); tested in account.test.js
+    src/vetAccess.js: Access level labels (LEVELS, levelLabel) and vetLabel; tested in vetAccess.test.js
     src/reminders.js: Reminder type/repeat labels, defaultDueAt, reminderStatus, doneBody, the petpulse:due-changed event; tested in reminders.test.js
     src/dueAlerts.js: Pure alert helpers (reminder/dose alert keys + kind, what's new, notification text); tested in dueAlerts.test.js
     src/dashboard.js: Owner dashboard rules (greeting, relativeDay, petStatus, nextUp); tested in dashboard.test.js
@@ -148,7 +155,10 @@ repository_structure:
       ReminderForm.jsx: Add/edit reminder form (type, title, date+time, repeat, linked medicine for Medication)
       RemindersOverview.jsx: All-pets Reminders tab (Doses due / Overdue / Upcoming, enable notifications)
       ReminderBell.jsx: Top-bar bell with the due count
-      VetDashboard.jsx: Veterinarian portal shell
+      VetDashboard.jsx: Veterinarian portal shell (home: welcome card + Shared patients)
+      SharedPatients.jsx: Vet portal list of pets shared with the vet (owner name, level badge); opening a file comes in PET-10
+      VetAccessPanel.jsx: Pet page Vet access section (owner only): vets with access, change level, remove with a confirm dialog
+      VetAccessForm.jsx: Give a vet access: exact email → Find shows name + clinic → level → Give access
       UserProfileMenu.jsx: Top-right profile dropdown menu
       AccountDetailsCard.jsx: Your details card in Account settings (owners and vets): view, edit, field errors, password for email change (PET-20)
       ChangePasswordCard.jsx: Password update card
@@ -167,26 +177,28 @@ completed_work:
   - Milestone 2:
       - PET-1 (US-1): Pet profiles (create, list, edit, delete, photo). Docs in docs/PET-1-pet-profiles/
       - PET-4 (US-4): Medications and daily dose tracking. Docs in docs/PET-4-medications/
-      - PET-6 (US-6): Symptom log with photos/video (vet access waits for PET-21). Docs in docs/PET-6-symptoms/
-      - PET-3 (US-3): Vaccinations and periodic treatments with due status (reminders in PET-5, vet access in PET-21). Docs in docs/PET-3-vaccinations-treatments/
+      - PET-6 (US-6): Symptom log with photos/video (vet access via PET-16). Docs in docs/PET-6-symptoms/
+      - PET-3 (US-3): Vaccinations and periodic treatments with due status (reminders in PET-5, vet access via PET-16). Docs in docs/PET-3-vaccinations-treatments/
       - PET-2 (US-2): Medical file timeline over care, medications and symptoms (vet visits, documents and vet access in later stories). Docs in docs/PET-2-medical-file/
       - PET-5 (US-5): Reminders (4 types, repeat, mark done from the due day, medicine link), all-pets tab, bell + browser notifications incl. due medicine doses (US-4 AC3). Docs in docs/PET-5-reminders/
       - PET-18 (US-18): Tracking done treatments on reminders: real done time, who, note, History tab, status badges, "already done by … at …". Docs in docs/PET-18-treatment-tracking/
       - PET-19 (US-19): Chronological history on the medical file: event details in a dialog, newest/oldest dropdown, all type filters, live reload (visits, documents, vet access in later stories). Docs in docs/PET-19-chronological-history/
+  - Milestone 3:
+      - PET-16 (US-16): Vet access per pet (grant by exact email with confirmation, VIEW/EDIT, change, revoke at once), enforced on every pet endpoint; vet portal Shared patients. Docs in docs/PET-16-vet-access/
   - Owner dashboard + pet page refresh (Today strip, richer pet cards, pet hero, jump links, press/hover motion). Docs in docs/UI-owner-redesign/
   - Each user story's spec.md, plan.md and todo.md live in docs/PET-<n>-<slug>/
 
 roadmap_milestones:
   - PET-24 (Milestone 1): Registration & Account Management (PET-15, PET-23, PET-22, PET-20 done)
   - PET-25 (Milestone 2): Pet Profile & Full Medical Management (PET-1, PET-4, PET-6, PET-3, PET-2, PET-5, PET-19, PET-18 done; PET-17, 12)
-  - PET-26 (Milestone 3): Sharing Pet Info, Access Control & Summary Export (PET-21, 16, 9)
+  - PET-26 (Milestone 3): Sharing Pet Info, Access Control & Summary Export (PET-16 done; PET-21, 9)
   - PET-27 (Milestone 4): Veterinarian Collaboration & Consultations (PET-10, 11, 14)
   - PET-28 (Milestone 5): Medical Documents, AI OCR & Nearby Clinics/Parks Map (PET-7, 8, 13)
 
 instructions_for_claude:
   commands:
-    backend_tests: ".venv/bin/python backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights --verbosity=1"
-    backend_coverage: ".venv/bin/coverage run --rcfile=.coveragerc backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights && .venv/bin/coverage report --rcfile=.coveragerc"
+    backend_tests: ".venv/bin/python backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights sharing --verbosity=1"
+    backend_coverage: ".venv/bin/coverage run --rcfile=.coveragerc backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights sharing && .venv/bin/coverage report --rcfile=.coveragerc"
     backend_check: ".venv/bin/python backend/manage.py check"
     frontend_tests: "cd frontend && npm test"
     frontend_build: "cd frontend && npm run build"

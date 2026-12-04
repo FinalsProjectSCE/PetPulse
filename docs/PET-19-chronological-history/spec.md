@@ -4,7 +4,7 @@ Status: approved (2026-12-01)
 Jira: PET-19 (US-19), Milestone 2 (PET-25)
 Branch: `PET-19-US-19-צפייה-בהיסטוריה-רפואית-כרונולוגית`
 Builds on: PET-2 (medical file timeline, `/api/pets/<id>/medical-file/`), PET-3, PET-4, PET-6 (the record endpoints).
-Related: vet visits (own story) and PET-7 (documents) add event sources; PET-21 (sharing) opens the history to vets.
+Related: vet visits (own story) and PET-7 (documents) add event sources; PET-16 (sharing) opens the history to vets.
 
 ## Objective
 
@@ -19,7 +19,7 @@ User story (US-19): As a pet owner or an authorised vet, I want to see the pet's
 | AC3 | Each event shows basic info: type, date, description | Done in PET-2: type badge, date (and time), title and one detail line |
 | AC4 | Open an event to see more details | **New:** clicking an event (card or its arrow) opens a details dialog with all its details (below), plus a link to edit it in its section |
 | AC5 | The history updates when new medical information is added | **New:** saving, deleting or resolving a record in any section reloads the open file at once |
-| AC6 | Access follows the user's permissions | Every request loads the pet through `accessible_pets(user)`. **Vets: PET-21**; until then vets get 403 |
+| AC6 | Access follows the user's permissions | Every request loads the pet through `accessible_pets(user)`. **Vets: PET-16**; until then vets get 403 |
 
 ## Event details (AC4)
 
@@ -90,7 +90,7 @@ frontend/src/styles.css                      dialog, dropdown and badge styles
 ## Out of Scope (Deferred)
 
 - **Vet visits and documents** as events: their own story and PET-7.
-- **Vet access** (AC6): PET-21.
+- **Vet access** (AC6): PET-16.
 - **Search or date-range filter.**
 - **Editing inside the file:** editing stays in each section.
 
@@ -99,4 +99,4 @@ frontend/src/styles.css                      dialog, dropdown and badge styles
 1. Details: first expanded in place, then (owner request, 2026-12-04) a dialog; fetched from the record's own endpoint.
 2. Order: newest-first / oldest-first dropdown.
 3. Updates: live, through a browser event between sections.
-4. Vet access: PET-21.
+4. Vet access: PET-16.

@@ -4,7 +4,7 @@ Status: approved (2026-11-27)
 Jira: PET-2 (US-2), Milestone 2 (PET-25)
 Branch: `PET-2-US-2-ניהול-התיק-הרפואי-של-חיית-המחמד`
 Depends on: PET-3 (vaccinations and treatments), PET-4 (medications), PET-6 (symptoms), all through `accessible_pets`.
-Related: vet visits (their own story) and PET-7 (documents) add event types later; PET-9 (summary export) can reuse the same timeline; PET-21 (sharing) opens it to vets.
+Related: vet visits (their own story) and PET-7 (documents) add event types later; PET-9 (summary export) can reuse the same timeline; PET-16 (sharing) opens it to vets.
 
 ## Objective
 
@@ -19,7 +19,7 @@ User story (US-2): As a pet owner, I want to manage a digital medical file for m
 | AC3 | Add and update medical information, by permission | Through the existing sections (each already has add / edit / delete, author-only). Clicking an event in the file opens its section |
 | AC4 | Shown organised by event type and event date | One timeline, newest first, grouped by month; each event has a type badge; filter All / Vaccines / Treatments / Medications / Symptoms |
 | AC5 | Keeps the pet's medical history over time | Every record stays in the file until its author deletes it; replaced vaccine doses and ended medications stay as history |
-| AC6 | Vets and clinic staff view and update, by permission | **Depends on PET-21 (sharing).** The endpoint loads the pet through `accessible_pets(user)`; in V1 vets get 403 |
+| AC6 | Vets and clinic staff view and update, by permission | **Depends on PET-16 (sharing).** The endpoint loads the pet through `accessible_pets(user)`; in V1 vets get 403 |
 
 ## Data Model
 
@@ -57,7 +57,7 @@ Daily doses given are **not** events: a twice-a-day medicine for a month would a
 |--------|------|---------|
 | GET | `/api/pets/<pet_id>/medical-file/` | the timeline, newest first |
 
-Signed-in pet owner only. A pet the caller can't access answers 404, vets get 403 (until PET-21), signed-out users 401. Read-only: adding and editing stay on each record's own endpoint.
+Signed-in pet owner only. A pet the caller can't access answers 404, vets get 403 (until PET-16), signed-out users 401. Read-only: adding and editing stay on each record's own endpoint.
 
 Response:
 
@@ -142,7 +142,7 @@ Django `TestCase` in `backend/medical_file/tests.py`:
 
 - **Vet visits:** their own story; adds a `VISIT` event source.
 - **Medical documents:** PET-7; adds a `DOCUMENT` event source.
-- **Vet and clinic access** (AC6): PET-21.
+- **Vet and clinic access** (AC6): PET-16.
 - **Export or print the file:** PET-9.
 - **Daily doses on the timeline.**
 
@@ -152,4 +152,4 @@ Django `TestCase` in `backend/medical_file/tests.py`:
 2. Organisation: one timeline grouped by month, type badge, type filter.
 3. Medications: STARTED and ENDED events; no daily doses.
 4. Built on the server: one read-only endpoint in a new `medical_file` app.
-5. Vet access: PET-21.
+5. Vet access: PET-16.

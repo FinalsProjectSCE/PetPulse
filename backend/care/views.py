@@ -3,7 +3,7 @@ from django.utils import timezone
 from rest_framework import exceptions, permissions, viewsets
 
 from pets.access import accessible_pets
-from pets.permissions import IsPetOwner
+from pets.permissions import CanUsePetRecords
 
 from .models import CareRecord
 from .serializers import CareSerializer
@@ -14,7 +14,7 @@ class CareViewSet(viewsets.ModelViewSet):
     """PET-3 (US-3): a pet's vaccinations and periodic treatments (/api/pets/<pet_id>/care/)."""
 
     serializer_class = CareSerializer
-    permission_classes = [permissions.IsAuthenticated, IsPetOwner]
+    permission_classes = [permissions.IsAuthenticated, CanUsePetRecords]
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_pet(self):

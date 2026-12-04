@@ -51,7 +51,7 @@ Ordering: open reminders by `due_at` ascending (soonest first); the Done list by
 
 ## API
 
-All endpoints need a signed-in pet owner. A pet the caller can't access answers 404, vets get 403 (until PET-21), signed-out users 401.
+All endpoints need a signed-in pet owner. A pet the caller can't access answers 404, vets get 403 (until PET-16), signed-out users 401.
 
 | Method | Path | Purpose |
 |--------|------|---------|
@@ -170,7 +170,7 @@ Frontend: unit tests for the alert helpers (`dueAlerts.test.js`) and the default
 - **Reminder rows for medicine dose times:** due doses are read live from PET-4's schedule instead (no copies to keep in sync). As-needed medicines have no times, so no alerts.
 - **Marking a dose given from the bell or the Reminders tab:** done on the pet page, as in PET-4.
 - **Undo "Mark done"**; marking done does **not** log a PET-4 dose.
-- **Vet access:** PET-21 extends `accessible_pets`.
+- **Vet access:** PET-16 extends `accessible_pets`.
 
 ## Resolved Questions
 

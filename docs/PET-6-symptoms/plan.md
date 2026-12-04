@@ -5,7 +5,7 @@ Task list: `todo.md`. Jira tracks the story as a whole (PET-6).
 
 ## Overview
 
-Owners add symptom records to a pet (date and time, description, severity, status, notes) and attach up to 3 photos or one short video; the pet page shows the history with a filter. Built in two vertical slices: "records" (model + API + screens), then "files" (attachment model + API + upload and viewing). Vet access comes with PET-21.
+Owners add symptom records to a pet (date and time, description, severity, status, notes) and attach up to 3 photos or one short video; the pet page shows the history with a filter. Built in two vertical slices: "records" (model + API + screens), then "files" (attachment model + API + upload and viewing). Vet access comes with PET-16.
 
 ## Dependency Graph
 
@@ -20,7 +20,7 @@ pets.access.accessible_pets(user)
 
 ## Architecture Decisions
 
-- **New app `symptoms`.** Same pattern as `medications`: nested under the pet, the pet loaded through `accessible_pets`, so PET-21 opens it to vets by changing one function.
+- **New app `symptoms`.** Same pattern as `medications`: nested under the pet, the pet loaded through `accessible_pets`, so PET-16 opens it to vets by changing one function.
 - **Files in the database (`BinaryField`), in their own table.** Render's free disk is wiped on deploy. A separate table keeps the list query light (it never loads the bytes: `defer("data")`) and allows several files per record.
 - **One file per request.** Keeps each request ≤ 10 MB, lets the form show progress per file, and a failed upload doesn't lose the record. The form saves the record first, then uploads new files and deletes removed ones.
 - **Download endpoint + blob URL** instead of data URLs (the pet photo's approach). Data URLs inside the list would make a history with videos huge; the endpoint is fetched only when a file is shown.

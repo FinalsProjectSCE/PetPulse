@@ -2,7 +2,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework import exceptions, permissions, viewsets
 
 from pets.access import accessible_pets
-from pets.permissions import IsPetOwner
+from pets.permissions import CanUsePetRecords
 
 from .models import WeightEntry
 from .serializers import WeightSerializer
@@ -12,7 +12,7 @@ class WeightViewSet(viewsets.ModelViewSet):
     """A pet's weight history (/api/pets/<pet_id>/weights/), newest first."""
 
     serializer_class = WeightSerializer
-    permission_classes = [permissions.IsAuthenticated, IsPetOwner]
+    permission_classes = [permissions.IsAuthenticated, CanUsePetRecords]
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_pet(self):

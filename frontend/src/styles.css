@@ -1838,3 +1838,36 @@ button.file-event {
     gap: 0.1rem;
   }
 }
+/* PET-16: vet access (reuses the .med-* cards, form and fieldset) */
+.access-find {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.access-find .layer-3-input {
+  flex: 1;
+}
+.access-found {
+  margin: 0 0 1rem;
+  font-weight: 600;
+  color: var(--ok);
+}
+.access-level {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px; /* comfortable touch target (NFR07) */
+  font-weight: 500;
+}
+.access-select {
+  width: auto;
+  margin: 0;
+}
+.access-badge {
+  background: var(--cobalt-tint);
+  color: var(--cobalt-ink);
+}
+.shared-patient {
+  align-items: center;
+  gap: 0.9rem;
+}

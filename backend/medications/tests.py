@@ -150,9 +150,9 @@ class US4ManageMedicationsTests(MedicationApiTestCase):
         self.assertEqual(self.client.patch(detail_url(self.pet.pk, med.pk), {"name": "x"}, format="json").status_code, 404)
         self.assertEqual(self.client.delete(detail_url(self.pet.pk, med.pk)).status_code, 404)
 
-        self.client.force_authenticate(self.vet)
-        self.assertEqual(self.client.get(list_url(self.pet.pk)).status_code, 403)
-        self.assertEqual(self.client.post(list_url(self.pet.pk), med_payload(), format="json").status_code, 403)
+        self.client.force_authenticate(self.vet)  # no access granted (PET-16)
+        self.assertEqual(self.client.get(list_url(self.pet.pk)).status_code, 404)
+        self.assertEqual(self.client.post(list_url(self.pet.pk), med_payload(), format="json").status_code, 404)
 
         self.client.force_authenticate(None)
         self.assertEqual(self.client.get(list_url(self.pet.pk)).status_code, 401)
@@ -242,13 +242,13 @@ class US4DoseTrackingTests(MedicationApiTestCase):
         slots = self.today_slots(self.med)
         self.assertEqual([(s["time"], s["dose"] is not None) for s in slots], [("09:00", False), ("20:00", True)])
 
-    def test_other_owners_and_vets_cannot_mark_or_undo(self):
+    def test_other_owners_and_vets_without_access_cannot_mark_or_undo(self):
         dose_id = self.mark(self.med).json()["id"]
         self.client.force_authenticate(self.other_owner)
         self.assertEqual(self.mark(self.med, "20:00").status_code, 404)
         self.assertEqual(self.client.delete(doses_url(self.pet.pk, self.med.pk, dose_id)).status_code, 404)
-        self.client.force_authenticate(self.vet)
-        self.assertEqual(self.mark(self.med, "20:00").status_code, 403)
+        self.client.force_authenticate(self.vet)  # no access granted (PET-16)
+        self.assertEqual(self.mark(self.med, "20:00").status_code, 404)
         self.assertEqual(DoseLog.objects.count(), 1)
 
     def test_switching_as_needed_to_daily_keeps_the_list_working(self):

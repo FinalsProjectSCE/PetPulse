@@ -18,7 +18,7 @@ User story (US-4): As a pet owner, I want to manage my pet's medications and tra
 | AC4 | Mark a dose as given | A tick per scheduled dose for **today**; "Log a dose" for as-needed medicines |
 | AC5 | Store when the action was done and by whom | Each dose stores the server time it was marked and the user who marked it |
 | AC6 | View dose history | **Deferred to a separate history story.** V1 stores every dose (AC5) and shows today's doses with who gave them, so the history screen can be built on this data later |
-| AC7 | Vets and clinic staff can add and update medicines, by permission | **Depends on PET-21 (sharing).** All access goes through one function, `accessible_pets(user)`, which PET-21 extends to vets the owner shared the pet with. In V1 vets get 403 |
+| AC7 | Vets and clinic staff can add and update medicines, by permission | **Depends on PET-16 (sharing).** All access goes through one function, `accessible_pets(user)`, which PET-16 extends to vets the owner shared the pet with. In V1 vets get 403 |
 
 ## Data Model
 
@@ -65,7 +65,7 @@ A `DAILY` dose slot (medication + date + time) can be marked only once: a unique
 
 ## API
 
-All endpoints need a signed-in pet owner. A pet the caller can't access answers 404, and vets get 403 (until PET-21).
+All endpoints need a signed-in pet owner. A pet the caller can't access answers 404, and vets get 403 (until PET-16).
 
 | Method | Path | Purpose |
 |--------|------|---------|
@@ -123,7 +123,7 @@ CI: add `medications` to the test step in `.github/workflows/CICD.yml`.
 
 ```
 backend/medications/                     new app: models, serializers, views, urls, admin, tests, migration
-backend/pets/access.py                   accessible_pets(user) — the one place PET-21 extends for vets
+backend/pets/access.py                   accessible_pets(user) — the one place PET-16 extends for vets
 backend/petpulse_core/{settings,urls}.py register the app and its routes
 frontend/src/components/MedicationsPanel.jsx   today's doses + medication list (on the pet page)
 frontend/src/components/MedicationForm.jsx     add / edit
@@ -136,7 +136,7 @@ Same as the `pets` app: an owner-scoped queryset (so other owners' data answers 
 
 ```python
 def accessible_pets(user):
-    """Pets this user may manage. PET-21 adds pets shared with a vet."""
+    """Pets this user may manage. PET-16 adds pets shared with a vet."""
     return Pet.objects.filter(owner=user)
 ```
 
@@ -145,7 +145,7 @@ def accessible_pets(user):
 Django `TestCase` in `backend/medications/tests.py`:
 - Create, list, edit and delete a medication, including validation: missing fields, a bad time, 0 or 7 times, times given for as-needed, end before start.
 - Mark a dose: the server records today's date, the time and the user (AC5); a slot can't be marked twice; a medicine not active today can't be marked; only real dose times; unlimited as-needed doses.
-- Undo: allowed for your own mark; another owner gets 404; a shared-pet case is covered once PET-21 adds it.
+- Undo: allowed for your own mark; another owner gets 404; a shared-pet case is covered once PET-16 adds it.
 - `today` slots, for active, ended and not-yet-started medicines.
 - Access: other owners get 404, vets 403, anonymous 401.
 
@@ -171,7 +171,7 @@ The browser flow is checked by hand at desktop and 390 px. Any date logic in the
 ## Out of Scope (Deferred)
 
 - **Reminders and notifications** (AC3, second half): a separate story.
-- **Vet and clinic access** (AC7): PET-21 extends `accessible_pets`.
+- **Vet and clinic access** (AC7): PET-16 extends `accessible_pets`.
 - **Dose history screen** (AC6): a separate story; the data is stored from V1.
 - **Ticking missed doses from earlier days.**
 - **Schedules every N days or weekly:** only daily times and as-needed in V1.
@@ -181,7 +181,7 @@ The browser flow is checked by hand at desktop and 390 px. Any date logic in the
 
 ## Resolved Questions
 
-1. Vet access: deferred to PET-21, through `accessible_pets`.
+1. Vet access: deferred to PET-16, through `accessible_pets`.
 2. Schedules: daily at set times, or as needed.
 3. Undo: the user who marked a dose can undo it.
 4. Missed doses: only today's doses can be ticked in V1.

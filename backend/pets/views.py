@@ -1,7 +1,7 @@
 from rest_framework import exceptions, permissions, viewsets
 
 from .access import accessible_pets
-from .permissions import IsPetOwner
+from .permissions import PetProfilePermission
 from .serializers import MAX_UPLOAD_BYTES, PetSerializer
 
 # Room for the photo (5MB) plus the text fields and multipart boundaries.
@@ -18,13 +18,16 @@ class PayloadTooLarge(exceptions.APIException):
 
 #ModelViewSet is like ModelSerializer but for views: contains 'list','create','retrieve','update'...
 class PetViewSet(viewsets.ModelViewSet):
-    """PET-1 (US-1): pet owners create and manage profiles for their own pets."""
+    """
+    PET-1 (US-1): pet owners create and manage profiles for their own pets.
+    PET-16: vets with access read the pets shared with them; only the owner changes them.
+    """
 
     #which serializer to use.
     serializer_class = PetSerializer
 
     #checks that ALL must pass, in order.
-    permission_classes = [permissions.IsAuthenticated, IsPetOwner]
+    permission_classes = [permissions.IsAuthenticated, PetProfilePermission]
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def initial(self, request, *args, **kwargs):
@@ -45,7 +48,7 @@ class PetViewSet(viewsets.ModelViewSet):
         The pets this user may see; anyone else's pet answers 404.
         not 403 because that tells the attacker that a pet with this id exists its just not yours.
         """
-        return accessible_pets(self.request.user)  # other owners' pets → 404
+        return accessible_pets(self.request.user)  # pets the user can't reach → 404
 
     
     def perform_create(self, serializer):

@@ -47,6 +47,11 @@ export default function OwnerDashboard({ user, onLogout }) {
     openPet(pet.id);
   }
 
+  /** A change made on the pet page (e.g. a new weight): update the pet without leaving the page. */
+  function handlePetChanged(pet) {
+    setPets((prev) => prev.map((p) => (p.id === pet.id ? pet : p)));
+  }
+
   function handleDeleted(id) {
     setPets((prev) => prev.filter((p) => p.id !== id));
     setView("list");
@@ -105,6 +110,7 @@ export default function OwnerDashboard({ user, onLogout }) {
               onBack={() => setView("list")}
               onEdit={() => setView("edit")}
               onDeleted={handleDeleted}
+              onPetChanged={handlePetChanged}
             />
           )}
 

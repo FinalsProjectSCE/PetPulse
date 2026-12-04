@@ -1704,6 +1704,58 @@ button.today-tile:active,
   background: var(--due-tint);
   color: var(--due);
 }
+.file-weight {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+/* ---------- Weight section ---------- */
+.weight-summary {
+  margin: 0 0 1rem;
+  color: var(--ink-2);
+}
+.weight-summary strong {
+  font: 600 1.25rem var(--display);
+  color: var(--ink);
+}
+.weight-chart {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 0.9rem 0.5rem;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+.weight-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.weight-chart polyline {
+  fill: none;
+  stroke: var(--cobalt);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.weight-chart circle {
+  fill: var(--sheet);
+  stroke: var(--cobalt-ink);
+  stroke-width: 2.5;
+}
+.weight-chart figcaption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+.weight-readonly-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.35rem;
+}
 @media (max-width: 640px) {
   .file-event {
     grid-template-columns: 1fr;

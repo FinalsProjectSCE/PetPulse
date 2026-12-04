@@ -9,6 +9,7 @@ const TYPES = {
   TREATMENT: ["Treatment", "file-treatment"],
   MEDICATION: ["Medication", "file-medication"],
   SYMPTOM: ["Symptom", "file-symptom"],
+  WEIGHT: ["Weight", "file-weight"],
 };
 
 const FILTERS = [
@@ -17,9 +18,10 @@ const FILTERS = [
   ["TREATMENT", "Treatments"],
   ["MEDICATION", "Medications"],
   ["SYMPTOM", "Symptoms"],
+  ["WEIGHT", "Weight"],
 ];
 
-const WHAT = { GIVEN: "Given", STARTED: "Started", ENDED: "Ended", NOTED: "Noted" };
+const WHAT = { GIVEN: "Given", STARTED: "Started", ENDED: "Ended", NOTED: "Noted", WEIGHED: "Weighed" };
 
 /** PET-2 (US-2): the pet's medical file — every medical event on one timeline, by month, filterable by type. */
 export default function MedicalFilePanel({ pet }) {

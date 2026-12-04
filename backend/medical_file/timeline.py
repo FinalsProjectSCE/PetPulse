@@ -1,6 +1,6 @@
 """PET-2 (US-2): a pet's medical file as one timeline, built from the records other apps own.
 
-Each source has its own small function; vet visits and documents will each add one.
+Each source has its own small function (care, medications, symptoms, weight); vet visits and documents will each add one.
 """
 
 from datetime import date
@@ -75,6 +75,15 @@ def symptom_events(pet: Pet) -> list[dict]:
     return events
 
 
+def weight_events(pet: Pet) -> list[dict]:
+    """One WEIGHED per weight measurement, e.g. "31.2 kg", with its note as the detail."""
+    return [
+        event("weight", entry.id, "WEIGHT", "WEIGHED", entry.measured_on,
+              f"{entry.weight_kg.normalize():f} kg", entry.notes)
+        for entry in pet.weights.all()
+    ]
+
+
 def sort_key(item: dict) -> tuple:
     """Newest first when sorted in reverse: date, then time (events with a time before those without), then id."""
     return item["date"], item["time"] or "", item["id"]
@@ -83,5 +92,5 @@ def sort_key(item: dict) -> tuple:
 def build_timeline(pet: Pet, today: date | None = None) -> list[dict]:
     """Every medical event of the pet, newest first."""
     today = today or timezone.localdate()
-    events = care_events(pet) + medication_events(pet, today) + symptom_events(pet)
+    events = care_events(pet) + medication_events(pet, today) + symptom_events(pet) + weight_events(pet)
     return sorted(events, key=sort_key, reverse=True)

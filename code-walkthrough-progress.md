@@ -8,7 +8,7 @@ The user is learning the codebase lesson by lesson. Each lesson goes through the
 3. ✅ Views, URLs, permissions — `pets/views.py`, `pets/urls.py`, `permissions.py`, `access.py`, `admin.py`, core `urls.py`
 4. ✅ Authentication — `accounts/views.py`, `accounts/urls.py`, password reset/change serializers, JWT settings (taught; questions not answered yet)
 5. ⏭ Medications & dose logs (PET-4) — `medications/*`
-6. Settings, deployment, CI/CD — `settings.py`, `render.yaml`, `build.sh`, `.github/workflows/CICD.yml`
+6. Settings, deployment, CI/CD — `settings.py`, `.github/workflows/CICD.yml`
 7. Frontend basics — `main.jsx`, `App.jsx`, `api.js`
 8. Frontend screens — AuthPage, OwnerDashboard, PetForm, PetProfile, MedicationsPanel, MedicationForm, VetDashboard, password pages, `petAge.js`
 9. Tests — the `tests.py` files, `petAge.test.js`

@@ -33,7 +33,7 @@ class Pet(models.Model):
     birth_date = models.DateField()
     birth_date_is_estimate = models.BooleanField(default=False)
 
-    weight_kg = models.DecimalField(max_digits=5, decimal_places=2)
+    # The weight is not stored here: it is the latest WeightEntry (weights app), added by accessible_pets.
 
     #store photo in database, can be empty.
     photo = models.BinaryField(null=True, blank=True, editable=False)  # JPEG bytes, ≤512 px

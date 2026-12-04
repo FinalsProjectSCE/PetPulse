@@ -9,7 +9,6 @@ project:
     medications, symptom logs, reminders, multi-owner/caregiver sharing,
     a dedicated Veterinarian Portal, AI medical document extraction (OCR),
     and a nearby clinics & dog parks map.
-  live_url: https://petpulse-web.onrender.com
   requirements_doc: >
     "docs/פרוייקט גמר.docx" (Hebrew) is the source of truth for the course: background, market research
     (11Pets, VitusVet, PetDesk), user groups, US-1..US-23 with acceptance criteria, FR01–FR22, NFR01–NFR07,
@@ -36,7 +35,7 @@ tech_stack:
   backend:
     framework: Django + Django REST Framework (DRF) + SimpleJWT
     python_env: .venv/bin/python
-    database: DATABASE_URL wins (PostgreSQL on Render); else DB_ENGINE=sqlite (default, backend/db.sqlite3) | postgres | mssql
+    database: DATABASE_URL wins (any PostgreSQL URL); else DB_ENGINE=sqlite (default, backend/db.sqlite3) | postgres | mssql
     static_serving: WhiteNoise + Gunicorn (serves compiled React SPA from frontend/dist)
   frontend:
     framework: React 18 + Vite 6 (frontend/)
@@ -45,7 +44,7 @@ tech_stack:
       Instrument Sans body. Tokens live in :root in frontend/src/styles.css and are shared by every page.
       Landing adds a three.js collar tag (CollarTag3D.jsx) and a CSS-3D record stack (landing.css).
   deployment_and_ci:
-    hosting: Render.com (render.yaml + build.sh)
+    hosting: none for now (runs locally; Render.com config was removed)
     ci_cd: .github/workflows/CICD.yml
     tracked_metrics:
       - Lead Time for Changes
@@ -152,12 +151,11 @@ repository_structure:
 
 completed_work:
   - Backend foundation, health/metrics endpoints (/api/health/, /api/metrics/), and unified SPA serving
-  - Render.com deployment config (render.yaml, build.sh)
   - Milestone 1 auth & roles:
       - PET-15 (US-15): Registration, JWT login, logout, /api/auth/me/, change password
       - PET-23 (US-23): PET_OWNER vs VETERINARIAN roles and role-based dashboard routing
       - PET-22 (US-22): Forgot/reset password (1-hour links; console email backend until SMTP is set in .env). Docs in docs/PET-22-password-reset/
-  - GitHub Actions CI/CD (.github/workflows/CICD.yml) with backend-ci, frontend-ci, dora-metrics, and deploy-production
+  - GitHub Actions CI/CD (.github/workflows/CICD.yml) with backend-ci, frontend-ci and dora-metrics (deploy job removed with Render)
   - Jira Gantt timeline structured into 5 Milestone Epics (PET-24 to PET-28) wrapping PET-1 to PET-23
   - Figma Design code layer + FigJam screens flow diagram
   - Landing redesign (3D collar tag, 3D record stack) and unified sage/ink/cobalt theme across all screens
@@ -180,8 +178,8 @@ roadmap_milestones:
 
 instructions_for_claude:
   commands:
-    backend_tests: ".venv/bin/python backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders --verbosity=1"
-    backend_coverage: ".venv/bin/coverage run --rcfile=.coveragerc backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders && .venv/bin/coverage report --rcfile=.coveragerc"
+    backend_tests: ".venv/bin/python backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights --verbosity=1"
+    backend_coverage: ".venv/bin/coverage run --rcfile=.coveragerc backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights && .venv/bin/coverage report --rcfile=.coveragerc"
     backend_check: ".venv/bin/python backend/manage.py check"
     frontend_tests: "cd frontend && npm test"
     frontend_build: "cd frontend && npm run build"

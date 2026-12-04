@@ -4,10 +4,12 @@ from datetime import date, timedelta
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
+from django.utils import timezone
 from PIL import Image
 from rest_framework.test import APIClient
 
 from accounts.models import User
+from weights.models import WeightEntry
 
 from .models import Pet
 
@@ -48,7 +50,10 @@ class PetApiTestCase(TestCase):
     def create_pet(self, owner: User, **fields) -> Pet:
         data = {**pet_payload(), **fields}
         data["birth_date"] = date.fromisoformat(data["birth_date"])
-        return Pet.objects.create(owner=owner, **data)
+        weight = data.pop("weight_kg")
+        pet = Pet.objects.create(owner=owner, **data)
+        WeightEntry.objects.create(pet=pet, measured_on=date(2025, 1, 1), weight_kg=weight, created_by=owner)
+        return pet
 
 
 class US1CreateAndListPetsTests(PetApiTestCase):
@@ -66,6 +71,17 @@ class US1CreateAndListPetsTests(PetApiTestCase):
         self.assertEqual(body["weight_kg"], "28.40")
         self.assertIsNone(body["photo"])
         self.assertEqual(Pet.objects.get(pk=body["id"]).owner, self.owner)
+        # The weight is saved as the pet's first measurement, dated today.
+        entry = WeightEntry.objects.get(pet_id=body["id"])
+        self.assertEqual((str(entry.weight_kg), entry.measured_on, entry.created_by), ("28.40", timezone.localdate(), self.owner))
+
+    def test_create_requires_weight(self):
+        data = pet_payload()
+        del data["weight_kg"]
+        res = self.client.post(LIST_URL, data, format="json")
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("weight_kg", res.json())
+        self.assertEqual(Pet.objects.count(), 0)
 
     def test_ac5_owner_lists_only_own_pets_sorted_by_name(self):
         self.create_pet(self.owner, name="Rocky")
@@ -121,18 +137,25 @@ class US1EditAndDeletePetsTests(PetApiTestCase):
     def test_ac3_patch_updates_only_sent_fields(self):
         pet = self.create_pet(self.owner)
 
-        res = self.client.patch(detail_url(pet.pk), {"weight_kg": "29.10"}, format="json")
+        res = self.client.patch(detail_url(pet.pk), {"breed": "Labrador"}, format="json")
 
         self.assertEqual(res.status_code, 200, res.content)
         pet.refresh_from_db()
-        self.assertEqual(str(pet.weight_kg), "29.10")
-        self.assertEqual(pet.name, "Milo")
+        self.assertEqual((pet.breed, pet.name), ("Labrador", "Milo"))
+        self.assertEqual(res.json()["weight_kg"], "28.40")
+
+    def test_patch_weight_rejected(self):
+        """The weight changes only through a new measurement in the Weight section."""
+        pet = self.create_pet(self.owner)
+        res = self.client.patch(detail_url(pet.pk), {"weight_kg": "29.10"}, format="json")
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("weight_kg", res.json())
 
     def test_patch_runs_the_same_validation_as_create(self):
         pet = self.create_pet(self.owner)
-        res = self.client.patch(detail_url(pet.pk), {"weight_kg": "0"}, format="json")
+        res = self.client.patch(detail_url(pet.pk), {"name": "  "}, format="json")
         self.assertEqual(res.status_code, 400)
-        self.assertIn("weight_kg", res.json())
+        self.assertIn("name", res.json())
 
     def test_delete_removes_pet(self):
         pet = self.create_pet(self.owner)
@@ -249,3 +272,28 @@ class US1PetPhotoTests(PetApiTestCase):
         res = self.client.patch(detail_url(pet.pk), {"photo": big()}, format="multipart")
         self.assertEqual(res.status_code, 413)
         self.assertEqual(Pet.objects.count(), 1)
+
+
+class WeightFromHistoryTests(PetApiTestCase):
+    """The pet's weight is its latest measurement."""
+
+    def add(self, pet: Pet, kg: str, day: date) -> WeightEntry:
+        return WeightEntry.objects.create(pet=pet, measured_on=day, weight_kg=kg, created_by=self.owner)
+
+    def test_weight_is_latest_entry(self):
+        pet = self.create_pet(self.owner)  # 28.40 on 2025-01-01
+        early = self.add(pet, "30.00", date(2026, 1, 10))
+        self.add(pet, "31.00", date(2026, 3, 1))
+
+        self.assertEqual(self.client.get(detail_url(pet.pk)).json()["weight_kg"], "31.00")
+        self.assertEqual(self.client.get(LIST_URL).json()[0]["weight_kg"], "31.00")
+
+        early.measured_on = date(2026, 4, 1)
+        early.save()
+        self.assertEqual(self.client.get(detail_url(pet.pk)).json()["weight_kg"], "30.00")
+
+    def test_pet_without_entries_has_null_weight(self):
+        pet = Pet.objects.create(owner=self.owner, name="Kiwi", species="BIRD", birth_date=date(2024, 1, 1))
+        res = self.client.get(detail_url(pet.pk))
+        self.assertEqual(res.status_code, 200)
+        self.assertIsNone(res.json()["weight_kg"])

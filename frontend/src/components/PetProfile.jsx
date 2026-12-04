@@ -7,6 +7,7 @@ import MedicalFilePanel from "./MedicalFilePanel";
 import MedicationsPanel from "./MedicationsPanel";
 import RemindersPanel from "./RemindersPanel";
 import SymptomsPanel from "./SymptomsPanel";
+import WeightPanel from "./WeightPanel";
 import { PetAvatar, SPECIES } from "./PetList";
 
 // The landing page's three.js collar tag, loaded only when a pet page opens; without WebGL it renders nothing.
@@ -20,12 +21,12 @@ function facts(pet) {
   return [
     pet.breed || SPECIES[pet.species],
     petAge(pet.birth_date, pet.birth_date_is_estimate),
-    `${Number(pet.weight_kg)}\u00a0kg`, // keep the number and unit together
+    pet.weight_kg != null && `${Number(pet.weight_kg)}\u00a0kg`, // keep the number and unit together
     `born ${pet.birth_date_is_estimate ? "about " : ""}${showDate(pet.birth_date)}`,
-  ];
+  ].filter(Boolean);
 }
 
-export default function PetProfile({ pet, onBack, onEdit, onDeleted }) {
+export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChanged }) {
   // Rebuilt only when what's engraved changes; a new object every render would make the tag spin.
   const tag = useMemo(() => petTag(pet), [pet.id, pet.name, pet.species]);
   const dialogRef = useRef(null);
@@ -84,6 +85,7 @@ export default function PetProfile({ pet, onBack, onEdit, onDeleted }) {
       <nav className="pet-jump" aria-label={`${pet.name}’s records`}>
         {/* #<id>-section opens that RecordSection and scrolls to it */}
         <a href="#file-section">Medical file</a>
+        <a href="#weight-section">Weight</a>
         <a href="#care-section">Vaccinations</a>
         <a href="#meds-section">Medications</a>
         <a href="#symptoms-section">Symptoms</a>
@@ -91,6 +93,7 @@ export default function PetProfile({ pet, onBack, onEdit, onDeleted }) {
       </nav>
 
       <MedicalFilePanel pet={pet} />
+      <WeightPanel pet={pet} onWeightChanged={(weight_kg) => onPetChanged({ ...pet, weight_kg })} />
       <CarePanel pet={pet} />
       <MedicationsPanel pet={pet} />
       <SymptomsPanel pet={pet} />

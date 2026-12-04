@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "medical_file",
     "weights",
     "sharing",
+    "summary",
 ]
 
 MIDDLEWARE = [

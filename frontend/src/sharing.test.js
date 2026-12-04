@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LEVELS, canEdit, canRecordCare, isOwner, levelLabel, personLabel, roleLabel, sharedBy, splitPets, canChange } from "./sharing.js";
+import { LEVELS, canEdit, canRecordCare, isOwner, levelLabel, personLabel, roleLabel, sharedBy, splitPets, canChange, sectionLinkLabel } from "./sharing.js";
 
 test("three access levels, from least to most", () => {
   assert.deepEqual(LEVELS.map((l) => l.value), ["VIEW", "RECORD", "EDIT"]);
@@ -52,4 +52,11 @@ test("medicines and reminders: the owner changes any, others with edit access on
   assert.equal(canChange({ my_access: "EDIT" }, { mine: true }), true);
   assert.equal(canChange({ my_access: "EDIT" }, { mine: false }), false);
   assert.equal(canChange({ my_access: "RECORD" }, { mine: true }), false); // lost edit access: own items are locked too
+});
+
+test("the medical file's link only says Edit when the person can edit", () => {
+  assert.equal(sectionLinkLabel({ my_access: "OWNER" }, "Medications"), "Edit in Medications");
+  assert.equal(sectionLinkLabel({ my_access: "EDIT" }, "Medications"), "Edit in Medications");
+  assert.equal(sectionLinkLabel({ my_access: "RECORD" }, "Medications"), "Open in Medications");
+  assert.equal(sectionLinkLabel({ my_access: "VIEW" }, "Weight"), "Open in Weight");
 });

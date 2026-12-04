@@ -54,3 +54,8 @@ export function splitPets(pets) {
   const all = pets ?? [];
   return { mine: all.filter(isOwner), shared: all.filter((pet) => !isOwner(pet)) };
 }
+
+/** The medical file's link to a record's section: "Edit in Medications" only for people who can edit (PET-10). */
+export function sectionLinkLabel(pet, sectionName) {
+  return `${canEdit(pet) ? "Edit" : "Open"} in ${sectionName}`;
+}

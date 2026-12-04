@@ -25,7 +25,8 @@ function facts(pet) {
   ].filter(Boolean);
 }
 
-export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChanged }) {
+/** `backLabel` names where Back goes; `children` (e.g. the vet's At a glance, PET-10) sit between the hero and the sections. */
+export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChanged, backLabel = "Back to my pets", children }) {
   // Rebuilt only when what's engraved changes; a new object every render would make the tag spin.
   const tag = useMemo(() => petTag(pet), [pet.id, pet.name, pet.species]);
   const dialogRef = useRef(null);
@@ -54,7 +55,7 @@ export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChange
   return (
     <div className="layer-3-card pet-profile">
       <button type="button" className="back-to-home-btn" onClick={onBack}>
-        Back to my pets
+        {backLabel}
       </button>
 
       <header className={`pet-hero pet-tone-${pet.species.toLowerCase()}`}>
@@ -85,6 +86,7 @@ export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChange
         </div>
       </header>
 
+      {children}
       <MedicalFilePanel pet={pet} />
       <WeightPanel pet={pet} onWeightChanged={(weight_kg) => onPetChanged({ ...pet, weight_kg })} />
       <CarePanel pet={pet} />

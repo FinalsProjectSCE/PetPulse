@@ -63,11 +63,11 @@ repository_structure:
       tests.py: Health, metrics, and SPA root route tests
     accounts/:
       models.py: Custom User model with roles (PET_OWNER, VETERINARIAN) & clinic/license fields
-      serializers.py: Registration, login, user profile, change-password, and password-reset serializers
-      views.py: RegisterView, LoginView, LogoutView, ChangePasswordView, CurrentUserView, PasswordResetRequestView (throttled), PasswordResetConfirmView
+      serializers.py: Registration, login, user profile, profile update (ProfileUpdateSerializer: email change needs current password, vet-only fields), change-password, and password-reset serializers
+      views.py: RegisterView, LoginView, LogoutView, ChangePasswordView, CurrentUserView (GET + PATCH own details, PET-20), PasswordResetRequestView (throttled), PasswordResetConfirmView
       urls.py: /api/auth/{register,login,logout,change-password,me,password-reset,password-reset/confirm}/
       admin.py: UserAdmin configuration
-      tests.py: US-15, US-23 & US-22 registration, login, role routing, token, and password-reset tests
+      tests.py: US-15, US-23, US-22 & US-20 registration, login, role routing, token, password-reset and profile-update tests
     pets/:
       models.py: Pet (owner FK, name, species, breed, birth_date + is_estimate, weight_kg, photo as JPEG bytes)
       serializers.py: PetSerializer validation + process_photo (JPEG/PNG/WebP ≤5 MB → upright, ≤512 px JPEG, EXIF stripped)
@@ -114,6 +114,7 @@ repository_structure:
     src/medicalFile.js: Medical file month grouping (groupByMonth, monthLabel); tested in medicalFile.test.js
     src/careNames.js: Vaccine/treatment name suggestions per species and category; tested in careNames.test.js
     src/petAge.js: Pet age + local-date helpers (localToday, showDate) from YYYY-MM-DD strings (no UTC shift); tested in petAge.test.js
+    src/account.js: Account details form helpers (editableFields, formFrom, changedFields, needsPassword, clearError); tested in account.test.js
     src/reminders.js: Reminder type/repeat labels, defaultDueAt, the petpulse:due-changed event; tested in reminders.test.js
     src/dueAlerts.js: Pure alert helpers (reminder/dose alert keys + kind, what's new, notification text); tested in dueAlerts.test.js
     src/dashboard.js: Owner dashboard rules (greeting, relativeDay, petStatus, nextUp); tested in dashboard.test.js
@@ -149,6 +150,7 @@ repository_structure:
       ReminderBell.jsx: Top-bar bell with the due count
       VetDashboard.jsx: Veterinarian portal shell
       UserProfileMenu.jsx: Top-right profile dropdown menu
+      AccountDetailsCard.jsx: Your details card in Account settings (owners and vets): view, edit, field errors, password for email change (PET-20)
       ChangePasswordCard.jsx: Password update card
 
 completed_work:
@@ -157,6 +159,7 @@ completed_work:
       - PET-15 (US-15): Registration, JWT login, logout, /api/auth/me/, change password
       - PET-23 (US-23): PET_OWNER vs VETERINARIAN roles and role-based dashboard routing
       - PET-22 (US-22): Forgot/reset password (1-hour links; console email backend until SMTP is set in .env). Docs in docs/PET-22-password-reset/
+      - PET-20 (US-20): View and update own account details (PATCH /api/auth/me/; email change needs the current password; username and role fixed). Docs in docs/PET-20-profile-update/
   - GitHub Actions CI/CD (.github/workflows/CICD.yml) with backend-ci, frontend-ci and dora-metrics; runs only on push to main, i.e. merged PRs (deploy job removed with Render)
   - Jira Gantt timeline structured into 5 Milestone Epics (PET-24 to PET-28) wrapping PET-1 to PET-23
   - Figma Design code layer + FigJam screens flow diagram
@@ -173,7 +176,7 @@ completed_work:
   - Each user story's spec.md, plan.md and todo.md live in docs/PET-<n>-<slug>/
 
 roadmap_milestones:
-  - PET-24 (Milestone 1): Registration & Account Management (PET-15, PET-23, PET-22 done; next -> PET-20 US-20 profile update)
+  - PET-24 (Milestone 1): Registration & Account Management (PET-15, PET-23, PET-22, PET-20 done)
   - PET-25 (Milestone 2): Pet Profile & Full Medical Management (PET-1, PET-4, PET-6, PET-3, PET-2, PET-5, PET-19 done; PET-17, 12, 18)
   - PET-26 (Milestone 3): Sharing Pet Info, Access Control & Summary Export (PET-21, 16, 9)
   - PET-27 (Milestone 4): Veterinarian Collaboration & Consultations (PET-10, 11, 14)

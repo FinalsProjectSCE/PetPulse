@@ -1,3 +1,5 @@
+import re
+
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -39,6 +41,64 @@ class UserSerializer(serializers.ModelSerializer):
             return "/vet-dashboard"
         return "/owner-dashboard"
 
+
+
+PHONE_PATTERN = re.compile(r"^[0-9+\-() ]{7,20}$")
+MIN_PHONE_DIGITS = 7
+VET_ONLY_FIELDS = ("license_number", "clinic_name")
+
+
+class ProfileUpdateSerializer(serializers.ModelSerializer):
+    """
+    US-20: what a signed-in user may change about their own account.
+    Role and username never change; vet-only fields are read-only for pet owners.
+    Changing the email needs the current password, because the password-reset link goes to it.
+    """
+
+    # allow_blank: an empty password box arrives as "" and gets the clear message from validate().
+    current_password = serializers.CharField(write_only=True, required=False, allow_blank=True, trim_whitespace=False)
+
+    class Meta:
+        model = User
+        fields = ["first_name", "last_name", "email", "phone_number", *VET_ONLY_FIELDS, "current_password"]
+        # validate_email is the one uniqueness check (ignores case, skips this user, gives the spec's message).
+        extra_kwargs = {"email": {"validators": []}}
+
+    def __init__(self, *args, **kwargs):
+        """Owners can't set the vet fields: DRF then ignores them, like it ignores role."""
+        super().__init__(*args, **kwargs)
+        if self.instance is not None and self.instance.role != User.Role.VETERINARIAN:
+            for name in VET_ONLY_FIELDS:
+                self.fields[name].read_only = True
+
+    def validate_email(self, value: str) -> str:
+        """No other account may use this email, whatever the letter case (sign-in ignores case too)."""
+        if User.objects.filter(email__iexact=value).exclude(pk=self.instance.pk).exists():
+            raise serializers.ValidationError("Another account already uses this email.")
+        return value
+
+    def validate_phone_number(self, value: str) -> str:
+        """Optional; if given, up to 20 characters of digits, spaces and + - ( ), with at least 7 digits."""
+        digits = sum(char.isdigit() for char in value)
+        if value and (not PHONE_PATTERN.match(value) or digits < MIN_PHONE_DIGITS):
+            raise serializers.ValidationError(
+                "Enter a valid phone number: at least 7 digits; spaces and + - ( ) are allowed."
+            )
+        return value
+
+    def validate(self, attrs):
+        """A vet keeps a license number; a new email needs the right current password."""
+        password = attrs.pop("current_password", "")
+        if "license_number" in attrs and not attrs["license_number"]:
+            raise serializers.ValidationError({"license_number": "Veterinarians must provide a license number."})
+        if "email" in attrs and attrs["email"] != self.instance.email:
+            if not password:
+                raise serializers.ValidationError(
+                    {"current_password": "Enter your current password to change your email."}
+                )
+            if not self.instance.check_password(password):
+                raise serializers.ValidationError({"current_password": "Current password is incorrect."})
+        return attrs
 
 
 class RegisterSerializer(serializers.ModelSerializer):

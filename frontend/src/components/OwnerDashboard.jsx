@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { apiFetch } from "../api";
 import { greeting } from "../dashboard";
+import AccountDetailsCard from "./AccountDetailsCard";
 import ChangePasswordCard from "./ChangePasswordCard";
 import PetForm from "./PetForm";
 import PetList from "./PetList";
@@ -13,7 +14,7 @@ import UserProfileMenu from "./UserProfileMenu";
 import useDueAlerts from "../useDueAlerts";
 import useOpenReminders from "../useOpenReminders";
 
-export default function OwnerDashboard({ user, onLogout }) {
+export default function OwnerDashboard({ user, onLogout, onUserChanged }) {
   const [activeTab, setActiveTab] = useState("pets"); // "pets" | "reminders" | "settings"
   const [view, setView] = useState("list"); // "list" | "add" | "pet" | "edit"
   const [petId, setPetId] = useState(null);
@@ -149,29 +150,7 @@ export default function OwnerDashboard({ user, onLogout }) {
 
           {activeTab === "settings" && (
             <>
-              <div className="layer-3-card">
-                <h2 className="welcome-heading">Your details</h2>
-                <div className="user-info-grid">
-                  <div className="info-pill">
-                    <span className="info-label">Name</span>
-                    <strong>
-                      {user.first_name} {user.last_name || "—"}
-                    </strong>
-                  </div>
-                  <div className="info-pill">
-                    <span className="info-label">Username</span>
-                    <strong>@{user.username}</strong>
-                  </div>
-                  <div className="info-pill">
-                    <span className="info-label">Email</span>
-                    <strong>{user.email}</strong>
-                  </div>
-                  <div className="info-pill">
-                    <span className="info-label">Phone</span>
-                    <strong>{user.phone_number || "Not provided"}</strong>
-                  </div>
-                </div>
-              </div>
+              <AccountDetailsCard user={user} onUserChanged={onUserChanged} />
               <ChangePasswordCard />
             </>
           )}

@@ -4,7 +4,11 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from PIL import Image, ImageOps, UnidentifiedImageError #Image Library.
+from django.db import transaction
+from django.utils import timezone
 from rest_framework import serializers
+
+from weights.models import WeightEntry, validate_weight
 
 from .models import Pet
 
@@ -74,6 +78,8 @@ class PetSerializer(serializers.ModelSerializer):
     """Turns a pet into JSON and validates the add/edit form, including the optional photo."""
 
     photo = PhotoField(required=False)
+    # The latest measurement (annotated by accessible_pets). Sent only when adding a pet: it becomes the first one.
+    weight_kg = serializers.DecimalField(max_digits=5, decimal_places=2, required=False, allow_null=True)
     remove_photo = serializers.BooleanField(write_only=True, required=False, default=False)
 
     class Meta:
@@ -106,7 +112,26 @@ class PetSerializer(serializers.ModelSerializer):
         return value
 
     def validate_weight_kg(self, value: Decimal) -> Decimal:
-        """Refuses weights of 0 or less, or over 200 kg."""
-        if not Decimal("0") < value <= Decimal("200"):
-            raise serializers.ValidationError("Weight must be more than 0 and at most 200 kg.")
-        return value
+        """Refuses weights of 0 or less, or over 200 kg (same rule as a measurement)."""
+        return value if value is None else validate_weight(value)
+
+    def validate(self, attrs):
+        """A new pet needs its first weight; an existing pet's weight changes only in the Weight section."""
+        if self.instance is not None and "weight_kg" in attrs:
+            raise serializers.ValidationError(
+                {"weight_kg": "Add a new measurement in the Weight section to change the weight."}
+            )
+        if self.instance is None and attrs.get("weight_kg") is None:
+            raise serializers.ValidationError({"weight_kg": "Enter the pet's weight."})
+        return attrs
+
+    def create(self, validated_data):
+        """Saves the pet and its first weight measurement (dated today) together, or neither."""
+        weight = validated_data.pop("weight_kg")
+        with transaction.atomic():
+            pet = super().create(validated_data)
+            WeightEntry.objects.create(
+                pet=pet, measured_on=timezone.localdate(), weight_kg=weight, created_by=pet.owner
+            )
+        pet.weight_kg = weight
+        return pet

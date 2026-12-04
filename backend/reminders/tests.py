@@ -50,7 +50,7 @@ class ReminderApiTestCase(TestCase):
 
     @staticmethod
     def make_pet(owner: User, name: str) -> Pet:
-        return Pet.objects.create(owner=owner, name=name, species="DOG", birth_date=date(2024, 7, 2), weight_kg="28.40")
+        return Pet.objects.create(owner=owner, name=name, species="DOG", birth_date=date(2024, 7, 2))
 
     def make_reminder(self, pet: Pet, **fields) -> Reminder:
         data = {"kind": "VET_VISIT", "title": "Check-up", "due_at": in_days(3), **fields}

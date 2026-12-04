@@ -14,6 +14,7 @@ const TYPES = {
   VET_VISIT: ["Vet visit", "file-visit"],
   SYMPTOM: ["Symptom", "file-symptom"],
   DOCUMENT: ["Document", "file-document"],
+  WEIGHT: ["Weight", "file-weight"],
 };
 
 const FILTERS = [
@@ -24,11 +25,14 @@ const FILTERS = [
   ["VET_VISIT", "Vet visits"],
   ["SYMPTOM", "Symptoms"],
   ["DOCUMENT", "Documents"],
+  ["WEIGHT", "Weight"],
 ];
 
-const WHAT = { GIVEN: "Given", STARTED: "Started", ENDED: "Ended", NOTED: "Noted", COMPLETED: "Completed", ADDED: "Added" };
+const WHAT = {
+  GIVEN: "Given", STARTED: "Started", ENDED: "Ended", NOTED: "Noted", COMPLETED: "Completed", ADDED: "Added", WEIGHED: "Weighed",
+};
 
-const SECTION_NAME = { care: "Vaccinations & treatments", meds: "Medications", symptoms: "Symptoms" };
+const SECTION_NAME = { care: "Vaccinations & treatments", meds: "Medications", symptoms: "Symptoms", weight: "Weight" };
 
 /**
  * PET-2 (US-2) + PET-19 (US-19): the pet's medical file — every medical event on one timeline, by month,

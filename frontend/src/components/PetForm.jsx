@@ -6,11 +6,13 @@ import { PetAvatar, SPECIES } from "./PetList";
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // same limit as the API
 
 const EMPTY = { name: "", species: "DOG", breed: "", birth_date: "", birth_date_is_estimate: false, weight_kg: "" };
+// Editing never sends the weight: it changes through a new measurement in the pet's Weight section.
+const EDITABLE = Object.keys(EMPTY).filter((key) => key !== "weight_kg");
 
 /** Add-a-pet and edit-pet form. `pet` is null when adding. */
 export default function PetForm({ pet, onSaved, onCancel }) {
   const [form, setForm] = useState(() =>
-    pet ? Object.fromEntries(Object.keys(EMPTY).map((k) => [k, pet[k] ?? EMPTY[k]])) : EMPTY
+    pet ? Object.fromEntries(EDITABLE.map((k) => [k, pet[k] ?? EMPTY[k]])) : EMPTY
   );
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -132,8 +134,19 @@ export default function PetForm({ pet, onSaved, onCancel }) {
           </label>
         </div>
         <div>
-          <label htmlFor="pet-weight">Weight (kg)</label>
-          <input id="pet-weight" type="number" inputMode="decimal" step="0.01" min="0.01" max="200" className="layer-3-input" value={form.weight_kg} onChange={set("weight_kg")} required />
+          {pet ? (
+            <>
+              <span className="weight-readonly-label">Weight</span>
+              <p className="field-hint">
+                {pet.weight_kg != null ? `${Number(pet.weight_kg)} kg. ` : ""}Add a new measurement in {pet.name}’s Weight section to change it.
+              </p>
+            </>
+          ) : (
+            <>
+              <label htmlFor="pet-weight">Weight (kg)</label>
+              <input id="pet-weight" type="number" inputMode="decimal" step="0.01" min="0.01" max="200" className="layer-3-input" value={form.weight_kg} onChange={set("weight_kg")} required />
+            </>
+          )}
         </div>
       </div>
 

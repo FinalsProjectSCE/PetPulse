@@ -6,7 +6,7 @@ import AttachmentView from "./AttachmentView";
 import { SEVERITY } from "./SymptomForm";
 
 // Each timeline section and the endpoint its records come from.
-const ENDPOINT = { care: "care", meds: "medications", symptoms: "symptoms" };
+const ENDPOINT = { care: "care", meds: "medications", symptoms: "symptoms", weight: "weights" };
 
 const DUE = { OVERDUE: "Overdue", DUE_SOON: "Due soon", UP_TO_DATE: "Up to date" };
 
@@ -41,7 +41,15 @@ function symptomRows(r) {
   ];
 }
 
-const ROWS = { care: careRows, meds: medicationRows, symptoms: symptomRows };
+function weightRows(r) {
+  return [
+    ["Weight", `${Number(r.weight_kg)} kg`],
+    ["Date", showDate(r.measured_on)],
+    ["Note", r.notes],
+  ];
+}
+
+const ROWS = { care: careRows, meds: medicationRows, symptoms: symptomRows, weight: weightRows };
 
 /** PET-19 (AC4): loads one event's record from its own endpoint and shows all of its details. */
 export default function FileEventDetails({ petId, item, onGone }) {

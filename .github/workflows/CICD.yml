@@ -11,7 +11,6 @@ permissions:
   contents: read
   actions: read
   pull-requests: read
-  deployments: write
 
 jobs:
   backend-ci:
@@ -44,7 +43,7 @@ jobs:
 
       - name: Run Django tests with Coverage Metrics
         run: |
-          coverage run --rcfile=.coveragerc backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders --verbosity=2
+          coverage run --rcfile=.coveragerc backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights --verbosity=2
           coverage report --rcfile=.coveragerc -m
           coverage xml --rcfile=.coveragerc -o coverage.xml
 
@@ -314,34 +313,3 @@ jobs:
           path: |
             dora_metrics.json
             dora_metrics.md
-
-  deploy-production:
-    name: CD — Deploy to Render (main only, after tests pass)
-    runs-on: ubuntu-latest
-    needs: [backend-ci, frontend-ci]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    environment:
-      name: production
-      url: https://petpulse-web.onrender.com
-
-    steps:
-      - name: Trigger Render Production Deployment
-        env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-        run: |
-          echo "## 🚀 Continuous Deployment (Render.com)" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "- **Branch:** \`${GITHUB_REF_NAME}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- **Commit:** \`${GITHUB_SHA}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- **Trigger:** \`${GITHUB_EVENT_NAME}\`" >> $GITHUB_STEP_SUMMARY
-
-          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
-            echo "::warning::RENDER_DEPLOY_HOOK_URL secret is not set yet. Skipping automatic Render trigger."
-            echo "- **Status:** ⚠️ Skipped (\`RENDER_DEPLOY_HOOK_URL\` secret not configured in GitHub repository settings)" >> $GITHUB_STEP_SUMMARY
-            exit 0
-          fi
-
-          curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_URL"
-          echo ""
-          echo "✅ Render deployment triggered successfully for commit ${GITHUB_SHA}."
-          echo "- **Status:** ✅ Triggered Render Deploy Hook after all Backend & Frontend checks passed" >> $GITHUB_STEP_SUMMARY

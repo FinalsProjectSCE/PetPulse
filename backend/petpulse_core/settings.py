@@ -25,22 +25,15 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
         "DJANGO_ALLOWED_HOSTS",
-        "localhost,127.0.0.1,testserver,.onrender.com",
+        "localhost,127.0.0.1,testserver",
     ).split(",")
     if host.strip()
 ]
 
-render_external_hostname = os.getenv("RENDER_EXTERNAL_HOSTNAME")
-if render_external_hostname and render_external_hostname not in ALLOWED_HOSTS:
-    ALLOWED_HOSTS.append(render_external_hostname)
-
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
-    "https://*.onrender.com",
 ]
-if render_external_hostname:
-    CSRF_TRUSTED_ORIGINS.append(f"https://{render_external_hostname}")
 
 # Application definition
 INSTALLED_APPS = [
@@ -62,6 +55,7 @@ INSTALLED_APPS = [
     "reminders",
     "care",
     "medical_file",
+    "weights",
 ]
 
 MIDDLEWARE = [
@@ -96,7 +90,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "petpulse_core.wsgi.application"
 
 # Database configuration:
-# 1. Uses DATABASE_URL automatically in production (e.g., Render PostgreSQL).
+# 1. Uses DATABASE_URL when it is set (any PostgreSQL connection string).
 # 2. Otherwise uses SQLite (backend/db.sqlite3) by default for local dev & CI,
 #    or can be switched via DB_ENGINE=postgres / DB_ENGINE=mssql in .env.
 DATABASE_URL = os.getenv("DATABASE_URL")

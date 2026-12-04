@@ -11,6 +11,7 @@ from medications.models import Medication
 from pets.models import Pet
 from pets.tests import make_user
 from symptoms.models import SymptomLog
+from weights.models import WeightEntry
 
 LOCAL = ZoneInfo("Asia/Jerusalem")
 
@@ -36,7 +37,7 @@ class MedicalFileTestCase(TestCase):
     @staticmethod
     def make_pet(owner: User, name: str) -> Pet:
         return Pet.objects.create(
-            owner=owner, name=name, species="DOG", birth_date=date(2024, 7, 2), weight_kg="28.40"
+            owner=owner, name=name, species="DOG", birth_date=date(2024, 7, 2)
         )
 
     def care(self, pet=None, **fields) -> CareRecord:
@@ -124,6 +125,19 @@ class US2MedicalFileTests(MedicalFileTestCase):
         self.symptom(pet=other_pet)
 
         self.assertEqual(len(self.timeline()), 2)
+
+    def test_weight_events(self):
+        entry = WeightEntry.objects.create(
+            pet=self.pet, measured_on=date(2026, 3, 1), weight_kg="31.20", notes="After the walk", created_by=self.owner
+        )
+
+        [item] = self.timeline()
+
+        self.assertEqual(item, {
+            "id": f"weight-{entry.pk}-weighed", "type": "WEIGHT", "event": "WEIGHED",
+            "date": "2026-03-01", "time": None, "title": "31.2 kg", "detail": "After the walk",
+            "section": "weight", "record_id": entry.pk,
+        })
 
     def test_empty_file(self):
         self.assertEqual(self.timeline(), [])

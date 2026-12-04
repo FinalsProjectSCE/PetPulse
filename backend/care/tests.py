@@ -74,7 +74,7 @@ class CareApiTestCase(TestCase):
     @staticmethod
     def make_pet(owner: User, name: str) -> Pet:
         return Pet.objects.create(
-            owner=owner, name=name, species="DOG", birth_date=date(2024, 7, 2), weight_kg="28.40"
+            owner=owner, name=name, species="DOG", birth_date=date(2024, 7, 2)
         )
 
     def make_record(self, pet: Pet, created_by: User | None = None, **fields) -> CareRecord:

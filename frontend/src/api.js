@@ -48,6 +48,7 @@ export async function apiFetch(endpoint, options = {}) {
       "Request failed.";
     const error = new Error(message);
     error.fields = data; // per-field messages, for forms that show them under each input
+    error.status = response.status; // e.g. 404 when a record was deleted meanwhile
     throw error;
   }
   return data;

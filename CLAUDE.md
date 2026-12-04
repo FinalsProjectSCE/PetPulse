@@ -110,6 +110,7 @@ repository_structure:
     vite.config.js: Dev server on :5173, proxies /api and /media -> 127.0.0.1:8000
     src/App.jsx: Auth state check (/api/auth/me/) + Landing / Auth / Role Dashboard routing
     src/api.js: Fetch wrapper & JWT token storage helpers (sends FormData as multipart)
+    src/recordsChanged.js: notifyRecordsChanged(petId) / onRecordsChanged(petId, cb) — sections tell the medical file a record changed; tested in recordsChanged.test.js
     src/medicalFile.js: Medical file month grouping (groupByMonth, monthLabel); tested in medicalFile.test.js
     src/careNames.js: Vaccine/treatment name suggestions per species and category; tested in careNames.test.js
     src/petAge.js: Pet age + local-date helpers (localToday, showDate) from YYYY-MM-DD strings (no UTC shift); tested in petAge.test.js
@@ -131,14 +132,15 @@ repository_structure:
       PetList.jsx: Pet cards (species band, status line: overdue / next reminder), empty state, PetAvatar, SPECIES labels
       TodaySummary.jsx: Dashboard Today strip (doses due, overdue reminders, next up)
       PetForm.jsx: Shared add/edit pet form with photo picker
-      PetProfile.jsx: Pet page (species hero with one fact line and the pet's lazy 3D collar tag, jump links, edit, delete dialog, medical file/care/medications/symptoms/reminders sections)
-      RecordSection.jsx: Pet-page section that opens/closes from its title (arrow; closed at first), or from a #<id>-section link; onOpen callback; wraps every pet-page panel
+      PetProfile.jsx: Pet page (species hero with one fact line and the pet's lazy 3D collar tag, edit, delete dialog, medical file/care/medications/symptoms/reminders sections)
+      RecordSection.jsx: Pet-page section that opens/closes from its title (arrow; closed at first), or from a #<id>-section link (the details dialog's "Edit in" link); onOpen callback; wraps every pet-page panel
       MedicationsPanel.jsx: Pet's medications list + today's doses (mark / undo)
       MedicationForm.jsx: Add/edit medication form
       SymptomsPanel.jsx: Pet's symptom history + filter, resolve/reopen, delete, photo/video thumbnails
       SymptomForm.jsx: Add/edit symptom form with photo/video picker (saves the record, then uploads files one by one)
       AttachmentView.jsx: Fetches a symptom file with the token and shows it from a blob URL
-      MedicalFilePanel.jsx: Pet's medical file: one timeline by month, type filter, events link to their section
+      MedicalFilePanel.jsx: Pet's medical file: one timeline by month, type filter (incl. vet visits, documents), newest/oldest dropdown, event details in a dialog (PET-19), reloads on recordsChanged
+      FileEventDetails.jsx: One timeline event's full details, fetched from the record's own endpoint (care, medications, symptoms + photos/video)
       CarePanel.jsx: Pet's vaccinations & treatments: coming up (due status, record next dose) + history with category filter
       CareForm.jsx: Add/edit vaccination or treatment form (name suggestions from careNames.js)
       RemindersPanel.jsx: Pet's reminders (Upcoming / Done), mark done, edit, delete dialog
@@ -166,12 +168,13 @@ completed_work:
       - PET-3 (US-3): Vaccinations and periodic treatments with due status (reminders in PET-5, vet access in PET-21). Docs in docs/PET-3-vaccinations-treatments/
       - PET-2 (US-2): Medical file timeline over care, medications and symptoms (vet visits, documents and vet access in later stories). Docs in docs/PET-2-medical-file/
       - PET-5 (US-5): Reminders (4 types, repeat, mark done from the due day, medicine link), all-pets tab, bell + browser notifications incl. due medicine doses (US-4 AC3). Docs in docs/PET-5-reminders/
+      - PET-19 (US-19): Chronological history on the medical file: event details in a dialog, newest/oldest dropdown, all type filters, live reload (visits, documents, vet access in later stories). Docs in docs/PET-19-chronological-history/
   - Owner dashboard + pet page refresh (Today strip, richer pet cards, pet hero, jump links, press/hover motion). Docs in docs/UI-owner-redesign/
   - Each user story's spec.md, plan.md and todo.md live in docs/PET-<n>-<slug>/
 
 roadmap_milestones:
   - PET-24 (Milestone 1): Registration & Account Management (PET-15, PET-23, PET-22 done; next -> PET-20 US-20 profile update)
-  - PET-25 (Milestone 2): Pet Profile & Full Medical Management (PET-1, PET-4, PET-6, PET-3, PET-2, PET-5 done; PET-17, 12, 19, 18)
+  - PET-25 (Milestone 2): Pet Profile & Full Medical Management (PET-1, PET-4, PET-6, PET-3, PET-2, PET-5, PET-19 done; PET-17, 12, 18)
   - PET-26 (Milestone 3): Sharing Pet Info, Access Control & Summary Export (PET-21, 16, 9)
   - PET-27 (Milestone 4): Veterinarian Collaboration & Consultations (PET-10, 11, 14)
   - PET-28 (Milestone 5): Medical Documents, AI OCR & Nearby Clinics/Parks Map (PET-7, 8, 13)

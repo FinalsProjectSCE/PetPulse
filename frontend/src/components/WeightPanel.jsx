@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { apiFetch } from "../api";
 import { showDate } from "../petAge";
+import { notifyRecordsChanged } from "../recordsChanged";
 import { formatChange, overallChange, sortEntries, withChanges } from "../weights";
 import RecordSection from "./RecordSection";
 import WeightChart from "./WeightChart";
@@ -34,8 +35,9 @@ export default function WeightPanel({ pet, onWeightChanged }) {
     load();
   }, [pet.id]);
 
-  /** After a change: reload, and pass the newest weight up so the pet header follows. */
+  /** After a change: reload, pass the newest weight up so the pet header follows, and refresh the open medical file. */
   async function reload() {
+    notifyRecordsChanged(pet.id); // PET-19: the open medical file reloads
     const data = await load();
     if (data?.length) onWeightChanged(sortEntries(data)[0].weight_kg);
   }

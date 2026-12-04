@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { apiFetch, errorText } from "../api";
 import { showDate } from "../petAge";
+import { notifyRecordsChanged } from "../recordsChanged";
 import { announceDueChanged } from "../reminders";
 import MedicationForm from "./MedicationForm";
 import RecordSection from "./RecordSection";
@@ -88,6 +89,7 @@ export default function MedicationsPanel({ pet }) {
       await apiFetch(`${listUrl}${toDelete.id}/`, { method: "DELETE" });
       dialogRef.current.close();
       await load();
+      notifyRecordsChanged(pet.id); // PET-19: the open medical file reloads
     } catch (err) {
       setDeleteError(err.message);
     }
@@ -153,6 +155,7 @@ export default function MedicationsPanel({ pet }) {
           onCancel={() => setEditing(null)}
           onSaved={async () => {
             await load();
+            notifyRecordsChanged(pet.id); // PET-19: the open medical file reloads
             setEditing(null);
           }}
         />

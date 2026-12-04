@@ -1303,8 +1303,7 @@ button.today-tile {
 
 /* Press and hover feedback for the big tappable things. Hover lift only with a real pointer. */
 .pet-card:active,
-button.today-tile:active,
-.pet-jump a:active {
+button.today-tile:active {
   transform: scale(0.97);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1347,24 +1346,6 @@ button.today-tile:active,
   color: var(--ink-2);
   font-weight: 500;
 }
-.pet-jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.pet-jump a {
-  padding: 0.55rem 1rem;
-  border-radius: 999px;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color 150ms ease, transform 160ms var(--ease-out);
-}
-.pet-jump a:hover {
-  background: var(--paper-2);
-}
 .pet-profile .med-section {
   margin-top: 1.25rem;
   padding: 1.25rem 1.4rem 1.4rem;
@@ -1377,11 +1358,6 @@ button.today-tile:active,
 }
 .pet-profile .pet-records-title {
   scroll-margin-top: 1.5rem;
-}
-.pet-coming {
-  margin: 1.5rem 0 0;
-  color: var(--ink-2);
-  font-size: 0.9rem;
 }
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -1512,11 +1488,9 @@ button.today-tile:active,
 .pet-hero .pet-avatar {
   animation: settle-in 320ms var(--ease-out) 60ms backwards;
 }
-.pet-profile > .pet-jump,
 .pet-profile > .med-section {
   animation: rise-in 280ms var(--ease-out) backwards;
 }
-.pet-profile > .pet-jump { animation-delay: 80ms; }
 .pet-profile > .med-section:nth-of-type(1) { animation-delay: 120ms; }
 .pet-profile > .med-section:nth-of-type(2) { animation-delay: 160ms; }
 .pet-profile > .med-section:nth-of-type(3) { animation-delay: 200ms; }
@@ -1575,7 +1549,6 @@ button.today-tile:active,
   .adaptive-main-content > .layer-3-card,
   .today-tile,
   .pet-grid > li,
-  .pet-profile > .pet-jump,
   .pet-profile > .med-section,
   .pet-hero .pet-avatar {
     animation-name: fade-in !important;
@@ -1704,6 +1677,14 @@ button.today-tile:active,
   background: var(--due-tint);
   color: var(--due);
 }
+.file-visit {
+  background: #ebe3f7;
+  color: #5b3a8c;
+}
+.file-document {
+  background: #dcecf5;
+  color: #1f5f80;
+}
 .file-weight {
   background: var(--paper-2);
   color: var(--ink);
@@ -1760,5 +1741,93 @@ button.today-tile:active,
   .file-event {
     grid-template-columns: 1fr;
     gap: 0.3rem;
+  }
+}
+
+/* PET-19: order dropdown; an event's details open in a dialog */
+.file-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.file-order {
+  width: auto;
+  margin-bottom: 0.9rem;
+  padding-block: 0.45rem;
+  font-size: 0.9rem;
+}
+button.file-event {
+  grid-template-columns: 7.5rem 1fr auto;
+  width: 100%;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.file-chevron {
+  align-self: center;
+  margin-inline-end: 0.25rem;
+}
+.file-dialog {
+  width: min(520px, calc(100vw - 2rem));
+  max-width: none;
+}
+.file-dialog .file-dialog-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+}
+.file-dialog .file-dialog-name {
+  margin: 0 0 1rem;
+  color: var(--ink);
+  font: 600 1.25rem var(--display);
+  overflow-wrap: anywhere;
+}
+.file-dialog .form-actions {
+  margin-top: 1.25rem;
+}
+.file-details-heading {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.95rem;
+}
+.file-details {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+.file-details div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0.9rem;
+}
+.file-details dt {
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
+.file-details dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.file-details-note {
+  margin: 0;
+  color: var(--ink-2);
+}
+.file-edit-link {
+  text-decoration: none;
+}
+@media (max-width: 640px) {
+  button.file-event {
+    grid-template-columns: 1fr auto;
+  }
+  button.file-event .file-date {
+    grid-column: 1 / -1;
+  }
+  .file-details div {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
   }
 }

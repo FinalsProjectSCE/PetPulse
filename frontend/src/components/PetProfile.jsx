@@ -2,12 +2,13 @@ import React, { Suspense, lazy, useMemo, useRef, useState } from "react";
 import { apiFetch } from "../api";
 import { petTag } from "../fx3d";
 import { petAge, showDate } from "../petAge";
+import { isOwner, levelLabel, sharedBy } from "../sharing";
 import CarePanel from "./CarePanel";
 import MedicalFilePanel from "./MedicalFilePanel";
 import MedicationsPanel from "./MedicationsPanel";
 import RemindersPanel from "./RemindersPanel";
 import SymptomsPanel from "./SymptomsPanel";
-import VetAccessPanel from "./VetAccessPanel";
+import SharingPanel from "./SharingPanel";
 import WeightPanel from "./WeightPanel";
 import { PetAvatar, SPECIES } from "./PetList";
 
@@ -62,14 +63,18 @@ export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChange
           <div className="pet-profile-title">
             <h2 className="welcome-heading">{pet.name}</h2>
             <p className="pet-hero-facts">{facts(pet).join(" · ")}</p>
-            <div className="form-actions pet-profile-actions">
-              <button type="button" className="btn-line btn-small" onClick={onEdit}>
-                Edit
-              </button>
-              <button type="button" className="btn-line btn-line-danger btn-small" onClick={askToDelete}>
-                Delete
-              </button>
-            </div>
+            {isOwner(pet) ? (
+              <div className="form-actions pet-profile-actions">
+                <button type="button" className="btn-line btn-small" onClick={onEdit}>
+                  Edit
+                </button>
+                <button type="button" className="btn-line btn-line-danger btn-small" onClick={askToDelete}>
+                  Delete
+                </button>
+              </div>
+            ) : (
+              <p className="pet-shared-line">{sharedBy(pet)} · {levelLabel(pet.my_access)}</p>
+            )}
           </div>
         </div>
         <div className="pet-hero-tag">
@@ -86,7 +91,7 @@ export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChange
       <MedicationsPanel pet={pet} />
       <SymptomsPanel pet={pet} />
       <RemindersPanel pet={pet} />
-      {pet.my_access === "OWNER" && <VetAccessPanel pet={pet} />}
+      {isOwner(pet) && <SharingPanel pet={pet} />}
 
       <dialog ref={dialogRef} className="pet-dialog" aria-labelledby="delete-title" onClose={() => setError("")}>
         <h3 id="delete-title">Delete {pet.name}?</h3>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { apiFetch } from "../api";
 import { greeting } from "../dashboard";
+import { splitPets } from "../sharing";
 import AccountDetailsCard from "./AccountDetailsCard";
 import ChangePasswordCard from "./ChangePasswordCard";
 import PetForm from "./PetForm";
@@ -36,6 +37,7 @@ export default function OwnerDashboard({ user, onLogout, onUserChanged }) {
   }
 
   const currentPet = pets?.find((p) => p.id === petId);
+  const { mine: myPets, shared: sharedPets } = splitPets(pets); // PET-21: shared pets get their own group
 
   function openPet(id) {
     setActiveTab("pets");
@@ -130,7 +132,7 @@ export default function OwnerDashboard({ user, onLogout, onUserChanged }) {
                   <h2 className="welcome-heading">{greeting(new Date().getHours())}, {user.first_name || user.username}.</h2>
                   <p className="welcome-body">Here’s what your pets need today.</p>
                 </div>
-                {pets?.length > 0 && (
+                {myPets.length > 0 && (
                   <button type="button" className="btn-3d btn-inline" onClick={() => setView("add")}>
                     Add a pet
                   </button>
@@ -142,7 +144,14 @@ export default function OwnerDashboard({ user, onLogout, onUserChanged }) {
                 <TodaySummary doseCount={doseCount} reminders={openReminders}
                   onOpenReminders={() => openTab("reminders")} onOpenPet={openPet} />
               )}
-              {pets && <PetList pets={pets} reminders={openReminders} onAdd={() => setView("add")} onOpen={openPet} />}
+              {sharedPets.length > 0 && <h3 className="care-subtitle">My pets</h3>}
+              {pets && <PetList pets={myPets} reminders={openReminders} onAdd={() => setView("add")} onOpen={openPet} />}
+              {sharedPets.length > 0 && (
+                <section aria-labelledby="shared-pets-title" className="shared-pets">
+                  <h3 id="shared-pets-title" className="care-subtitle">Shared with me</h3>
+                  <PetList pets={sharedPets} reminders={openReminders} onOpen={openPet} />
+                </section>
+              )}
             </div>
           )}
 

@@ -18,7 +18,7 @@ User story (US-6): As a pet owner, I want to record symptoms and changes in my p
 | AC3 | Attach a photo or video | Up to **3 files** per record: JPEG/PNG/WebP photos, and at most **one** short MP4/MOV/WebM video (≤ 10 MB) |
 | AC4 | View the symptom history over time | Newest first, with a filter: All / Ongoing / Resolved |
 | AC5 | Edit or delete an existing record | Edit (including adding and removing files) and delete with confirmation, **only by the user who created the record** |
-| AC6 | Vets and clinic staff can view the records, by permission | **Depends on PET-21 (sharing).** All access goes through `accessible_pets(user)`, which PET-21 extends to vets. In V1 vets get 403 |
+| AC6 | Vets and clinic staff can view the records, by permission | **Depends on PET-16 (sharing).** All access goes through `accessible_pets(user)`, which PET-16 extends to vets. In V1 vets get 403 |
 | AC7 | Records are part of the pet's medical information | Stored under the pet (`/api/pets/<pet_id>/symptoms/`), deleted with the pet, shown on the pet page |
 
 ## Data Model
@@ -59,7 +59,7 @@ Ordering: newest `occurred_at` first.
 
 ## API
 
-All endpoints need a signed-in pet owner. A pet the caller can't access answers 404, vets get 403 (until PET-21), signed-out users 401.
+All endpoints need a signed-in pet owner. A pet the caller can't access answers 404, vets get 403 (until PET-16), signed-out users 401.
 
 | Method | Path | Purpose |
 |--------|------|---------|
@@ -70,7 +70,7 @@ All endpoints need a signed-in pet owner. A pet the caller can't access answers 
 | GET | `/api/pets/<pet_id>/symptoms/<id>/attachments/<att_id>/` | the file's bytes with its content type |
 | DELETE | `/api/pets/<pet_id>/symptoms/<id>/attachments/<att_id>/` | remove a file; 204 |
 
-Only the user who created a record can edit it, delete it, or add and remove its files; anyone else who can see the pet gets 403 (this matters once PET-21 adds shared owners). The response has `mine: true|false` so the screen shows Edit and Delete only on your own records.
+Only the user who created a record can edit it, delete it, or add and remove its files; anyone else who can see the pet gets 403 (this matters once PET-16 adds shared owners). The response has `mine: true|false` so the screen shows Edit and Delete only on your own records.
 
 Files go one per request, so each request stays small (≤ 10 MB) and a failed upload doesn't lose the record. The list returns file metadata only, not the bytes, so the history stays fast.
 
@@ -165,7 +165,7 @@ The browser flow is checked by hand at desktop and 390 px.
 
 ## Out of Scope (Deferred)
 
-- **Vet and clinic access** (AC6): PET-21 extends `accessible_pets`.
+- **Vet and clinic access** (AC6): PET-16 extends `accessible_pets`.
 - **Video transcoding, length checks, or cloud storage.**
 - **Charts or trends** (e.g. weight over time).
 - **Linking a symptom to a medicine or a vet visit.**
@@ -176,6 +176,6 @@ The browser flow is checked by hand at desktop and 390 px.
 1. Storage: photos and short videos in the database (Render's disk is not kept).
 2. Files per record: up to 3, at most one video.
 3. Extra fields: time, severity, status.
-4. Vet access: deferred to PET-21, through `accessible_pets`.
+4. Vet access: deferred to PET-16, through `accessible_pets`.
 5. Video length: not checked; the 10 MB limit is enough (no ffmpeg).
 6. Edit and delete: only the user who created the record.

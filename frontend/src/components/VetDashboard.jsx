@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import AccountDetailsCard from "./AccountDetailsCard";
 import ChangePasswordCard from "./ChangePasswordCard";
+import SharedPatients from "./SharedPatients";
 import ThreeLayerShell, { PulseMark } from "./ThreeLayerShell";
 import UserProfileMenu from "./UserProfileMenu";
 
@@ -47,39 +48,42 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
           </div>
 
           {activeTab === "home" ? (
-            <div className="layer-3-card interactive">
-              <span className="role-badge vet">
-                Veterinarian (וטרינר)
-              </span>
-              <h2 className="welcome-heading">
-                Hi, Dr. {user.last_name || user.username}.
-              </h2>
-              <p className="welcome-body">
-                Patient files and consultations arrive in a later release. Until then you can
-                check your clinic details below, or update your details and password in Account settings.
-              </p>
+            <>
+              <div className="layer-3-card interactive">
+                <span className="role-badge vet">
+                  Veterinarian (וטרינר)
+                </span>
+                <h2 className="welcome-heading">
+                  Hi, Dr. {user.last_name || user.username}.
+                </h2>
+                <p className="welcome-body">
+                  Pets whose owners gave you access are listed under Shared patients. Opening their
+                  full files and consultations arrive in a later release.
+                </p>
 
-              <div className="user-info-grid">
-                <div className="info-pill">
-                  <span className="info-label">Veterinarian</span>
-                  <strong>
-                    Dr. {user.first_name} {user.last_name || user.username}
-                  </strong>
-                </div>
-                <div className="info-pill">
-                  <span className="info-label">License number</span>
-                  <strong>{user.license_number || "—"}</strong>
-                </div>
-                <div className="info-pill">
-                  <span className="info-label">Clinic</span>
-                  <strong>{user.clinic_name || "Not specified"}</strong>
-                </div>
-                <div className="info-pill">
-                  <span className="info-label">Email</span>
-                  <strong>{user.email}</strong>
+                <div className="user-info-grid">
+                  <div className="info-pill">
+                    <span className="info-label">Veterinarian</span>
+                    <strong>
+                      Dr. {user.first_name} {user.last_name || user.username}
+                    </strong>
+                  </div>
+                  <div className="info-pill">
+                    <span className="info-label">License number</span>
+                    <strong>{user.license_number || "—"}</strong>
+                  </div>
+                  <div className="info-pill">
+                    <span className="info-label">Clinic</span>
+                    <strong>{user.clinic_name || "Not specified"}</strong>
+                  </div>
+                  <div className="info-pill">
+                    <span className="info-label">Email</span>
+                    <strong>{user.email}</strong>
+                  </div>
                 </div>
               </div>
-            </div>
+              <SharedPatients />
+            </>
           ) : (
             <>
               <AccountDetailsCard user={user} onUserChanged={onUserChanged} />

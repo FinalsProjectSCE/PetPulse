@@ -144,15 +144,15 @@ class US2MedicalFileTests(MedicalFileTestCase):
 
 
 class US2MedicalFileAccessTests(MedicalFileTestCase):
-    def test_other_owners_get_404_vets_403_and_anonymous_401(self):
+    def test_other_owners_and_vets_without_access_get_404_anonymous_401(self):
         self.care()
 
         self.client.force_authenticate(self.other_owner)
         self.assertEqual(self.client.get(file_url(self.pet.pk)).status_code, 404)
 
-        # AC6 waits for PET-21: until then vets get 403
+        # A vet without access (PET-16) is kept out like anyone else: 404, not 403
         self.client.force_authenticate(self.vet)
-        self.assertEqual(self.client.get(file_url(self.pet.pk)).status_code, 403)
+        self.assertEqual(self.client.get(file_url(self.pet.pk)).status_code, 404)
 
         self.client.force_authenticate(None)
         self.assertEqual(self.client.get(file_url(self.pet.pk)).status_code, 401)

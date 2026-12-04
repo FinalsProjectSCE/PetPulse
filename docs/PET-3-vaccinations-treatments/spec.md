@@ -4,7 +4,7 @@ Status: approved (2026-11-26)
 Jira: PET-3 (US-3), Milestone 2 (PET-25)
 Branch: `PET-3-US-3-ניהול-חיסונים-וטיפולים-תקופתיים`
 Depends on: PET-1 (Pet model, pet page) and PET-4 (`accessible_pets`, nested-app pattern).
-Related: US-5 (reminders) will link to `next_due`; US-2 (medical file) will show these records on its timeline; PET-21 (sharing) opens them to vets.
+Related: US-5 (reminders) will link to `next_due`; US-2 (medical file) will show these records on its timeline; PET-16 (sharing) opens them to vets.
 
 ## Objective
 
@@ -18,7 +18,7 @@ User story (US-3): As a pet owner, I want to manage and track my pet's vaccinati
 | AC2 | Store details such as type, date given, next due date and notes | Category, name, date given, next due date (optional), given by (optional), notes |
 | AC3 | View the list of past vaccinations and treatments | History newest first, filter by category |
 | AC4 | Edit or update existing information, by permission | Edit and delete with confirmation, **only by the user who created the record** |
-| AC5 | Vets and clinic staff can enter and update them, by permission | **Depends on PET-21 (sharing).** All access goes through `accessible_pets(user)`; in V1 vets get 403 |
+| AC5 | Vets and clinic staff can enter and update them, by permission | **Depends on PET-16 (sharing).** All access goes through `accessible_pets(user)`; in V1 vets get 403 |
 | AC6 | When a future date is set, the system can create a reminder for it | V1 stores `next_due` and shows its status (**Overdue / Due soon / Up to date**). Sending the reminder is **US-5**, which links to this record |
 
 ## Data Model
@@ -52,7 +52,7 @@ Ordering: newest `given_on` first.
 
 ## API
 
-All endpoints need a signed-in pet owner. A pet the caller can't access answers 404, vets get 403 (until PET-21), signed-out users 401.
+All endpoints need a signed-in pet owner. A pet the caller can't access answers 404, vets get 403 (until PET-16), signed-out users 401.
 
 | Method | Path | Purpose |
 |--------|------|---------|
@@ -151,7 +151,7 @@ The browser flow is checked by hand at desktop and 390 px.
 ## Out of Scope (Deferred)
 
 - **Sending reminders or notifications** (AC6): US-5.
-- **Vet and clinic access** (AC5): PET-21.
+- **Vet and clinic access** (AC5): PET-16.
 - **Vet visits:** their own story.
 - **Vaccine certificates and documents:** PET-7.
 - **Automatic next-due dates** from a vaccine schedule (would need per-country veterinary rules).
@@ -162,4 +162,4 @@ The browser flow is checked by hand at desktop and 390 px.
 2. Status per vaccine or treatment (Overdue / Due soon / Up to date); the next dose replaces the previous one.
 3. Edit and delete: only the user who created the record.
 4. Name suggestions per species and category; free text still allowed.
-5. Reminders: US-5. Vet access: PET-21.
+5. Reminders: US-5. Vet access: PET-16.

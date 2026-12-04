@@ -21,7 +21,7 @@ pets.access.accessible_pets(user)        (PetViewSet switches to it too: one acc
 ## Architecture Decisions
 
 - **New app `medications`.** Medicines and their doses are their own domain. Later stories (history, reminders) build on it without touching `pets`.
-- **One access rule, `pets/access.py: accessible_pets(user)`.** It returns the owner's pets now. `PetViewSet` and the medication views both use it, so PET-21 changes one function to let vets in. Pets the caller can't access answer 404 automatically.
+- **One access rule, `pets/access.py: accessible_pets(user)`.** It returns the owner's pets now. `PetViewSet` and the medication views both use it, so PET-16 changes one function to let vets in. Pets the caller can't access answer 404 automatically.
 - **Nested routes under the pet** (`/api/pets/<pet_id>/medications/…`), included in `petpulse_core/urls.py` next to `api/pets/`. The view loads the pet through `accessible_pets` once, and the URL decides `pet`, never the body.
 - **`dose_times` as a JSON list of "HH:MM".** One to six times per medicine don't justify a table. Validated, deduplicated and sorted in the serializer.
 - **The server decides the dose date (today, `timezone.localdate()`).** Since only today's doses can be ticked, the client sends just the time, so it can't tick another day.

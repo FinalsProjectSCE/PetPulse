@@ -5,8 +5,8 @@ from rest_framework import exceptions, generics, permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from pets.access import accessible_pets
-from pets.permissions import IsPetOwner
+from pets.access import accessible_pets, owner_or_author
+from pets.permissions import CanUsePetRecords, IsPetOwner
 
 from .models import Reminder
 from .serializers import MarkDoneSerializer, ReminderSerializer, done_by_name
@@ -16,7 +16,7 @@ class ReminderViewSet(viewsets.ModelViewSet):
     """PET-5 (US-5): an owner manages the reminders of one of their pets (/api/pets/<pet_id>/reminders/)."""
 
     serializer_class = ReminderSerializer
-    permission_classes = [permissions.IsAuthenticated, IsPetOwner]
+    permission_classes = [permissions.IsAuthenticated, CanUsePetRecords]
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_pet(self):
@@ -42,6 +42,20 @@ class ReminderViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         """Saves a new reminder to the pet from the URL, recording who added it."""
         serializer.save(pet=self.get_pet(), created_by=self.request.user)
+
+    def perform_update(self, serializer):
+        """The owner edits any reminder; anyone else only one they added."""
+        self.check_can_change(serializer.instance)
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        """The owner deletes any reminder; anyone else only one they added."""
+        self.check_can_change(instance)
+        instance.delete()
+
+    def check_can_change(self, record):
+        if not owner_or_author(self.request.user, self.get_pet(), record):
+            raise exceptions.PermissionDenied("Only the pet's owner or the person who added this reminder can change it.")
 
     @action(detail=True, methods=["post"], url_path="done")
     def mark_done(self, request, pet_id=None, pk=None):

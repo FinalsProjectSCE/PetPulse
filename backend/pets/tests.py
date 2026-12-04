@@ -65,9 +65,10 @@ class US1CreateAndListPetsTests(PetApiTestCase):
         self.assertEqual(
             set(body),
             {"id", "name", "species", "breed", "birth_date", "birth_date_is_estimate",
-             "weight_kg", "photo", "created_at", "updated_at"},
+             "weight_kg", "photo", "my_access", "owner_name", "created_at", "updated_at"},
         )
         self.assertEqual(body["name"], "Milo")
+        self.assertEqual((body["my_access"], body["owner_name"]), ("OWNER", "noa"))
         self.assertEqual(body["weight_kg"], "28.40")
         self.assertIsNone(body["photo"])
         self.assertEqual(Pet.objects.get(pk=body["id"]).owner, self.owner)
@@ -100,11 +101,11 @@ class US1CreateAndListPetsTests(PetApiTestCase):
         self.assertEqual(self.client.get(detail_url(mine.pk)).status_code, 200)
         self.assertEqual(self.client.get(detail_url(theirs.pk)).status_code, 404)
 
-    def test_vet_is_forbidden_and_anonymous_is_unauthorized(self):
+    def test_vet_without_access_sees_no_pets_cannot_add_and_anonymous_is_unauthorized(self):
         pet = self.create_pet(self.owner)
         self.client.force_authenticate(self.vet)
-        self.assertEqual(self.client.get(LIST_URL).status_code, 403)
-        self.assertEqual(self.client.get(detail_url(pet.pk)).status_code, 403)
+        self.assertEqual(self.client.get(LIST_URL).json(), [])  # PET-16: only pets shared with them
+        self.assertEqual(self.client.get(detail_url(pet.pk)).status_code, 404)
         self.assertEqual(self.client.post(LIST_URL, pet_payload(), format="json").status_code, 403)
 
         self.client.force_authenticate(None)
@@ -165,16 +166,16 @@ class US1EditAndDeletePetsTests(PetApiTestCase):
         self.assertEqual(self.client.get(detail_url(pet.pk)).status_code, 404)
         self.assertTrue(Pet.objects.filter(pk=keep.pk).exists())
 
-    def test_other_owner_cannot_edit_or_delete_and_vet_is_forbidden(self):
+    def test_other_owner_and_vet_without_access_cannot_edit_or_delete(self):
         pet = self.create_pet(self.owner)
 
         self.client.force_authenticate(self.other_owner)
         self.assertEqual(self.client.patch(detail_url(pet.pk), {"name": "Stolen"}, format="json").status_code, 404)
         self.assertEqual(self.client.delete(detail_url(pet.pk)).status_code, 404)
 
-        self.client.force_authenticate(self.vet)
-        self.assertEqual(self.client.patch(detail_url(pet.pk), {"name": "Vet"}, format="json").status_code, 403)
-        self.assertEqual(self.client.delete(detail_url(pet.pk)).status_code, 403)
+        self.client.force_authenticate(self.vet)  # vets with access get 403: sharing/tests.py
+        self.assertEqual(self.client.patch(detail_url(pet.pk), {"name": "Vet"}, format="json").status_code, 404)
+        self.assertEqual(self.client.delete(detail_url(pet.pk)).status_code, 404)
 
         pet.refresh_from_db()
         self.assertEqual(pet.name, "Milo")

@@ -189,7 +189,7 @@ class US3CareRecordTests(CareApiTestCase):
         self.assertFalse(CareRecord.objects.filter(pk=record.pk).exists())
 
     def test_ac4_only_the_author_can_change_a_record(self):
-        # Until PET-21 only the owner reaches the pet, so a record by someone else is set up directly.
+        # Only the owner reaches this pet (no grants), so a record by someone else is set up directly.
         record = self.make_record(self.pet, created_by=self.other_owner)
 
         self.assertFalse(self.client.get(detail_url(self.pet.pk, record.pk)).json()["mine"])
@@ -204,7 +204,7 @@ class US3CareRecordTests(CareApiTestCase):
 
 
 class US3CareAccessTests(CareApiTestCase):
-    def test_other_owners_get_404_vets_403_and_anonymous_401(self):
+    def test_other_owners_and_vets_without_access_get_404_anonymous_401(self):
         record = self.make_record(self.pet)
 
         my_other_pet = self.make_pet(self.owner, "Luna")
@@ -217,10 +217,10 @@ class US3CareAccessTests(CareApiTestCase):
         self.assertEqual(self.client.patch(detail_url(self.pet.pk, record.pk), {"notes": "x"}, format="json").status_code, 404)
         self.assertEqual(self.client.delete(detail_url(self.pet.pk, record.pk)).status_code, 404)
 
-        # AC5 waits for PET-21: until then vets get 403
+        # A vet without access (PET-16) is kept out like anyone else: 404, not 403
         self.client.force_authenticate(self.vet)
-        self.assertEqual(self.client.get(list_url(self.pet.pk)).status_code, 403)
-        self.assertEqual(self.client.post(list_url(self.pet.pk), care_payload(), format="json").status_code, 403)
+        self.assertEqual(self.client.get(list_url(self.pet.pk)).status_code, 404)
+        self.assertEqual(self.client.post(list_url(self.pet.pk), care_payload(), format="json").status_code, 404)
 
         self.client.force_authenticate(None)
         self.assertEqual(self.client.get(list_url(self.pet.pk)).status_code, 401)

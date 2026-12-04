@@ -7,6 +7,7 @@ import MedicalFilePanel from "./MedicalFilePanel";
 import MedicationsPanel from "./MedicationsPanel";
 import RemindersPanel from "./RemindersPanel";
 import SymptomsPanel from "./SymptomsPanel";
+import VetAccessPanel from "./VetAccessPanel";
 import WeightPanel from "./WeightPanel";
 import { PetAvatar, SPECIES } from "./PetList";
 
@@ -85,6 +86,7 @@ export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChange
       <MedicationsPanel pet={pet} />
       <SymptomsPanel pet={pet} />
       <RemindersPanel pet={pet} />
+      {pet.my_access === "OWNER" && <VetAccessPanel pet={pet} />}
 
       <dialog ref={dialogRef} className="pet-dialog" aria-labelledby="delete-title" onClose={() => setError("")}>
         <h3 id="delete-title">Delete {pet.name}?</h3>

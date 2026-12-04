@@ -7,8 +7,8 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from pets.access import accessible_pets
-from pets.permissions import IsPetOwner
+from pets.access import accessible_pets, owner_or_author
+from pets.permissions import CanUsePetRecords, IsPetOwner
 
 from .due import due_doses
 from .models import DoseLog
@@ -19,7 +19,7 @@ class MedicationViewSet(viewsets.ModelViewSet):
     """PET-4 (US-4): an owner manages the medicines of one of their pets (/api/pets/<pet_id>/medications/)."""
 
     serializer_class = MedicationSerializer
-    permission_classes = [permissions.IsAuthenticated, IsPetOwner]
+    permission_classes = [permissions.IsAuthenticated, CanUsePetRecords]
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_pet(self):
@@ -43,6 +43,20 @@ class MedicationViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         """Saves a new medicine to the pet from the URL, recording who added it."""
         serializer.save(pet=self.get_pet(), created_by=self.request.user)
+
+    def perform_update(self, serializer):
+        """The owner edits any medicine; anyone else only one they added."""
+        self.check_can_change(serializer.instance)
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        """The owner deletes any medicine; anyone else only one they added."""
+        self.check_can_change(instance)
+        instance.delete()
+
+    def check_can_change(self, record):
+        if not owner_or_author(self.request.user, self.get_pet(), record):
+            raise exceptions.PermissionDenied("Only the pet's owner or the person who added this medicine can change it.")
 
     @action(detail=True, methods=["post"], url_path="doses")
     def mark_dose(self, request, pet_id=None, pk=None):

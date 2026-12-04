@@ -164,7 +164,7 @@ class US6RecordSymptomsTests(SymptomApiTestCase):
         self.assertFalse(SymptomLog.objects.filter(pk=log.pk).exists())
 
     def test_ac5_only_the_author_can_change_a_record(self):
-        # Until PET-21 only the owner reaches the pet, so a record by someone else is set up directly.
+        # Only the owner reaches this pet (no grants), so a record by someone else is set up directly.
         log = self.make_log(self.pet, created_by=self.other_owner)
 
         body = self.client.get(detail_url(self.pet.pk, log.pk)).json()
@@ -180,7 +180,7 @@ class US6RecordSymptomsTests(SymptomApiTestCase):
 
 
 class US6SymptomAccessTests(SymptomApiTestCase):
-    def test_other_owners_get_404_vets_403_and_anonymous_401(self):
+    def test_other_owners_and_vets_without_access_get_404_anonymous_401(self):
         log = self.make_log(self.pet)
 
         my_other_pet = self.make_pet(self.owner, "Luna")
@@ -193,10 +193,10 @@ class US6SymptomAccessTests(SymptomApiTestCase):
         self.assertEqual(self.client.patch(detail_url(self.pet.pk, log.pk), {"notes": "x"}, format="json").status_code, 404)
         self.assertEqual(self.client.delete(detail_url(self.pet.pk, log.pk)).status_code, 404)
 
-        # AC6 waits for PET-21: until then vets get 403
+        # A vet without access (PET-16) is kept out like anyone else: 404, not 403
         self.client.force_authenticate(self.vet)
-        self.assertEqual(self.client.get(list_url(self.pet.pk)).status_code, 403)
-        self.assertEqual(self.client.post(list_url(self.pet.pk), symptom_payload(), format="json").status_code, 403)
+        self.assertEqual(self.client.get(list_url(self.pet.pk)).status_code, 404)
+        self.assertEqual(self.client.post(list_url(self.pet.pk), symptom_payload(), format="json").status_code, 404)
 
         self.client.force_authenticate(None)
         self.assertEqual(self.client.get(list_url(self.pet.pk)).status_code, 401)
@@ -297,7 +297,7 @@ class US6SymptomFileTests(SymptomApiTestCase):
         self.assertEqual(self.client.delete(file_url(self.pet.pk, log.pk, attachment.pk)).status_code, 403)
         self.assertEqual(self.client.get(file_url(self.pet.pk, log.pk, attachment.pk)).status_code, 200)
 
-    def test_file_access_other_owners_404_vets_403_anonymous_401(self):
+    def test_file_access_other_owners_and_vets_without_access_404_anonymous_401(self):
         attachment = SymptomAttachment.objects.create(
             symptom=self.log, kind="IMAGE", content_type="image/jpeg", data=b"x", size=1
         )
@@ -312,7 +312,7 @@ class US6SymptomFileTests(SymptomApiTestCase):
         self.assertEqual(self.upload(image_file()).status_code, 404)
 
         self.client.force_authenticate(self.vet)
-        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.get(url).status_code, 404)
 
         self.client.force_authenticate(None)
         self.assertEqual(self.client.get(url).status_code, 401)

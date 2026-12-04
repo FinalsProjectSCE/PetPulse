@@ -186,9 +186,9 @@ class US5ReminderAccessTests(ReminderApiTestCase):
         reminder = self.make_reminder(other_pet)
         self.assertEqual(self.client.get(detail_url(self.pet.pk, reminder.pk)).status_code, 404)
 
-    def test_vet_gets_403(self):
+    def test_vet_without_access_gets_404(self):
         self.client.force_authenticate(self.vet)
-        self.assertEqual(self.client.get(list_url(self.pet.pk)).status_code, 403)
+        self.assertEqual(self.client.get(list_url(self.pet.pk)).status_code, 404)
 
     def test_signed_out_user_gets_401(self):
         self.client.force_authenticate(None)

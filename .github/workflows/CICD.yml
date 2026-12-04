@@ -1,11 +1,9 @@
 name: PetPulse CI/CD & Metrics Pipeline
 
+# Runs only when work lands on main (a merged pull request is a push to main).
 on:
   push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main, develop]
-  workflow_dispatch:
+    branches: [main]
 
 permissions:
   contents: read

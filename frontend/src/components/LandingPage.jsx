@@ -778,21 +778,17 @@ export default function LandingPage({ onGoToAuth }) {
                       onClick={() => setTagFlipped((f) => !f)}
                     >
                       <IconFlip />
-                      {tagFlipped ? "Show front" : "Flip to QR"}
+                      {tagFlipped ? "Owner view" : "Preview QR scan"}
                     </button>
                   </div>
 
                   <div className="pp-tag-stage">
                     <Suspense fallback={<div className="pp-tag-canvas" />}>
-                      <CollarTag3D pet={pet} flipped={tagFlipped} onFaceChange={setTagFlipped} />
+                      <CollarTag3D pet={pet} />
                     </Suspense>
                   </div>
 
-                  <p className="pp-tile-foot">
-                    {tagFlipped
-                      ? "Back face active — instant clinic QR view"
-                      : "Drag, flip, or use arrow keys"}
-                  </p>
+                  <p className="pp-tile-foot">Drag the tag or use arrow keys to turn it over</p>
                 </div>
 
                 {/* Tile 2: Morphing Passport Card (Owner <-> QR Triage) */}

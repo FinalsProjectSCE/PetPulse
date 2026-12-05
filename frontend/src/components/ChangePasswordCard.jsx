@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { apiFetch } from "../api";
+import { apiFetch } from "../lib/api";
 import { PasswordInput, PasswordRuleChecklist } from "../ui/AccountCards";
 import { IconAlert, IconCheckCircle, IconLock } from "../ui/Icons";
 import "../styles/account.css";

@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { doseAlert, newAlerts, notificationFor, remember, reminderAlert } from "./dueAlerts.js";
+import { doseAlert, newAlerts, notificationFor, remember, reminderAlert } from "../lib/dueAlerts.js";
 
 const rabies = reminderAlert({ id: 7, pet: 3, pet_name: "Milo", kind: "VACCINATION", title: "Rabies booster" });
 const flea = reminderAlert({ id: 8, pet: 4, pet_name: "Luna", kind: "TREATMENT", title: "Flea drops" });

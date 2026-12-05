@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch, errorText } from "../api";
-import { showDate } from "../petAge";
-import { notifyRecordsChanged, onRecordsChanged } from "../recordsChanged";
-import { announceDueChanged } from "../reminders";
-import { canChange, canEdit, canRecordCare } from "../sharing";
+import { apiFetch, errorText } from "../lib/api";
+import { showDate } from "../lib/petAge";
+import { notifyRecordsChanged, onRecordsChanged } from "../lib/recordsChanged";
+import { announceDueChanged } from "../lib/reminders";
+import { canChange, canEdit, canRecordCare } from "../lib/sharing";
 import MedicationForm from "./MedicationForm";
 import RecordSection from "./RecordSection";
 import { EmptyState } from "../ui/PetRecordCards";

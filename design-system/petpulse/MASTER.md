@@ -19,7 +19,7 @@
 
 ## 2. Color Tokens (WCAG AA Verified)
 
-All landing tokens are currently scoped inside `.pp` in `frontend/src/components/landing.css`. When migrating the full app, promote these into `:root` in `frontend/src/styles.css`.
+All shared tokens live in `:root` inside `frontend/src/styles/tokens.css` and are imported by every per-page stylesheet in `frontend/src/styles/`.
 
 ### Surfaces & Ink
 | Role | Hex / Value | CSS Variable | Notes |

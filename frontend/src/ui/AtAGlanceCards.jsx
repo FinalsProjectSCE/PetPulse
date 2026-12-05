@@ -1,5 +1,5 @@
 import React from "react";
-import { localToday, showDate } from "../petAge";
+import { localToday, showDate } from "../lib/petAge";
 import {
   IconAlert,
   IconArrowRight,

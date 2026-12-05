@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch } from "../api";
-import { LEVELS, levelLabel, personLabel, roleLabel } from "../sharing";
+import { apiFetch } from "../lib/api";
+import { LEVELS, levelLabel, personLabel, roleLabel } from "../lib/sharing";
 import RecordSection from "./RecordSection";
 import ShareForm from "./ShareForm";
 import { EmptyState, PersonAvatar } from "../ui/PetRecordCards";

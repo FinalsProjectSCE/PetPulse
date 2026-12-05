@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { apiFetch, errorText } from "../api";
-import { localDateTime } from "../petAge";
+import { apiFetch, errorText } from "../lib/api";
+import { localDateTime } from "../lib/petAge";
 import AttachmentView, { MediaPreview } from "./AttachmentView";
 
 export const SEVERITY = { MILD: "Mild", MODERATE: "Moderate", SEVERE: "Severe" };

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { apiFetch } from "../api";
+import { apiFetch } from "../lib/api";
 import AccountDetailsCard from "./AccountDetailsCard";
 import AtAGlance from "./AtAGlance";
 import ChangePasswordCard from "./ChangePasswordCard";

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { apiFetch } from "../api";
-import { onRecordsChanged } from "../recordsChanged";
+import { apiFetch } from "../lib/api";
+import { onRecordsChanged } from "../lib/recordsChanged";
 import {
   CareGlanceRow,
   GlanceQuadrant,

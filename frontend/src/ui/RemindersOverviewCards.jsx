@@ -1,7 +1,7 @@
 import React from "react";
-import { relativeDay } from "../dashboard";
-import { showDateTime } from "../petAge";
-import { KINDS, REPEATS } from "../reminders";
+import { relativeDay } from "../lib/dashboard";
+import { showDateTime } from "../lib/petAge";
+import { KINDS, REPEATS } from "../lib/reminders";
 import { DateLeaf } from "./PetRecordCards";
 import {
   IconAlert,

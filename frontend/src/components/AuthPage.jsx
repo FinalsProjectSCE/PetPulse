@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { apiFetch, setStoredAuth } from "../api";
+import { apiFetch, setStoredAuth } from "../lib/api";
 import ForgotPasswordForm from "./ForgotPasswordForm";
 import AuthShowcase from "../ui/AuthShowcase";
 import useAuthParticles from "../ui/useAuthParticles";

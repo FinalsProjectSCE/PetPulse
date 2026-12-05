@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch, errorText } from "../api";
-import { showDateTime } from "../petAge";
-import { notifyRecordsChanged } from "../recordsChanged";
-import { canEdit } from "../sharing";
+import { apiFetch, errorText } from "../lib/api";
+import { showDateTime } from "../lib/petAge";
+import { notifyRecordsChanged } from "../lib/recordsChanged";
+import { canEdit } from "../lib/sharing";
 import AttachmentView from "./AttachmentView";
 import RecordSection from "./RecordSection";
 import SymptomForm, { SEVERITY } from "./SymptomForm";

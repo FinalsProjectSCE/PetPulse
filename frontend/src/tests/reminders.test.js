@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { defaultDueAt, doneBody, fixableInDoneDialog, reminderStatus } from "./reminders.js";
+import { defaultDueAt, doneBody, fixableInDoneDialog, reminderStatus } from "../lib/reminders.js";
 
 test("default alert time is tomorrow at 09:00", () => {
   assert.equal(defaultDueAt(new Date(2026, 10, 26, 22, 15)), "2026-11-27T09:00");

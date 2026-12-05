@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch } from "../api";
-import { showDate } from "../petAge";
-import { notifyRecordsChanged } from "../recordsChanged";
-import { formatChange, overallChange, sortEntries, withChanges } from "../weights";
-import { canEdit } from "../sharing";
+import { apiFetch } from "../lib/api";
+import { showDate } from "../lib/petAge";
+import { notifyRecordsChanged } from "../lib/recordsChanged";
+import { formatChange, overallChange, sortEntries, withChanges } from "../lib/weights";
+import { canEdit } from "../lib/sharing";
 import RecordSection from "./RecordSection";
 import WeightChart from "./WeightChart";
 import WeightForm from "./WeightForm";

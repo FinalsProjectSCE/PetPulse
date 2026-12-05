@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch } from "../api";
-import { changedFields, clearError, editableFields, formFrom, needsPassword } from "../account";
+import { apiFetch } from "../lib/api";
+import { changedFields, clearError, editableFields, formFrom, needsPassword } from "../lib/account";
 import { AccountIdentityBanner, PasswordInput } from "../ui/AccountCards";
 import { IconAlert, IconCheckCircle } from "../ui/Icons";
 import "../styles/account.css";

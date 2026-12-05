@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch } from "../api";
-import { medLine } from "../glance";
-import { showDate } from "../petAge";
-import { notifyRecordsChanged, onRecordsChanged } from "../recordsChanged";
-import { announceDueChanged } from "../reminders";
-import { canEdit } from "../sharing";
-import { visitDetails } from "../visits";
+import { apiFetch } from "../lib/api";
+import { medLine } from "../lib/glance";
+import { showDate } from "../lib/petAge";
+import { notifyRecordsChanged, onRecordsChanged } from "../lib/recordsChanged";
+import { announceDueChanged } from "../lib/reminders";
+import { canEdit } from "../lib/sharing";
+import { visitDetails } from "../lib/visits";
 import RecordSection from "./RecordSection";
 import VisitForm from "./VisitForm";
 import { DateLeaf, EmptyState } from "../ui/PetRecordCards";

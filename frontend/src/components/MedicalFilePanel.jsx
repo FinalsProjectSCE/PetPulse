@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch } from "../api";
-import { groupByMonth } from "../medicalFile";
-import { showDate } from "../petAge";
-import { onRecordsChanged } from "../recordsChanged";
-import { sectionLinkLabel } from "../sharing";
+import { apiFetch } from "../lib/api";
+import { groupByMonth } from "../lib/medicalFile";
+import { showDate } from "../lib/petAge";
+import { onRecordsChanged } from "../lib/recordsChanged";
+import { sectionLinkLabel } from "../lib/sharing";
 import FileEventDetails from "./FileEventDetails";
 import RecordSection from "./RecordSection";
 import { EmptyState, TimelineNode } from "../ui/PetRecordCards";

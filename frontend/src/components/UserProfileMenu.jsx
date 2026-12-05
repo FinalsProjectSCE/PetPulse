@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch, clearStoredAuth } from "../api";
+import { apiFetch, clearStoredAuth } from "../lib/api";
 
 /**
  * Top-right collapsible 3D User Profile Dropdown Menu with 1-click Logout (US-23).

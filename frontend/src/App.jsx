@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { apiFetch, clearStoredAuth, getStoredToken } from "./api";
+import { apiFetch, clearStoredAuth, getStoredToken } from "./lib/api";
 import AuthPage from "./components/AuthPage";
 import LandingPage from "./components/LandingPage";
 import OwnerDashboard from "./components/OwnerDashboard";

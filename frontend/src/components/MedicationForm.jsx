@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { apiFetch, errorText } from "../api";
-import { localToday } from "../petAge";
+import { apiFetch, errorText } from "../lib/api";
+import { localToday } from "../lib/petAge";
 
 const MAX_TIMES = 6; // same limit as the API
 

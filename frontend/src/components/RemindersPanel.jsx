@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch, errorText } from "../api";
-import { localDateTime, showDate, showDateTime } from "../petAge";
-import { KINDS, REPEATS, announceDueChanged, doneBody, fixableInDoneDialog, reminderStatus } from "../reminders";
-import { canChange, canEdit, canRecordCare } from "../sharing";
+import { apiFetch, errorText } from "../lib/api";
+import { localDateTime, showDate, showDateTime } from "../lib/petAge";
+import { KINDS, REPEATS, announceDueChanged, doneBody, fixableInDoneDialog, reminderStatus } from "../lib/reminders";
+import { canChange, canEdit, canRecordCare } from "../lib/sharing";
 import RecordSection from "./RecordSection";
 import ReminderForm from "./ReminderForm";
 import { DateLeaf, EmptyState } from "../ui/PetRecordCards";

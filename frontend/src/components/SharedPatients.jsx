@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { apiFetch } from "../api";
+import { apiFetch } from "../lib/api";
 import { SPECIES } from "./PetList";
 import { IconSearch } from "../ui/Icons";
 import { PatientRosterCard, PatientsEmptyState } from "../ui/VetClinicCards";

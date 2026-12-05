@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { apiFetch } from "../api";
+import { apiFetch } from "../lib/api";
 import { IconAlert, IconArrowLeft, IconCheckCircle } from "../ui/Icons";
 
 /** US-22 (AC1, AC2, AC6): ask for a password reset link by email. */

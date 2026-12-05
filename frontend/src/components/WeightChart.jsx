@@ -1,6 +1,6 @@
 import React from "react";
-import { showDate } from "../petAge";
-import { chartPoints } from "../weights";
+import { showDate } from "../lib/petAge";
+import { chartPoints } from "../lib/weights";
 
 const WIDTH = 600;
 const HEIGHT = 180;

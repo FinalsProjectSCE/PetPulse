@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { apiFetch } from "../api";
-import { LEVELS, personLabel, roleLabel } from "../sharing";
+import { apiFetch } from "../lib/api";
+import { LEVELS, personLabel, roleLabel } from "../lib/sharing";
 
 /** First message the server gave for one field, e.g. err.fields.email → "No PetPulse account uses this email." */
 function fieldError(err, field) {

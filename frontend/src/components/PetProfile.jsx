@@ -1,8 +1,8 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
-import { apiFetch } from "../api";
-import { petTag } from "../fx3d";
-import { petAge, showDate } from "../petAge";
-import { isOwner, levelLabel, sharedBy } from "../sharing";
+import { apiFetch } from "../lib/api";
+import { petTag } from "../lib/fx3d";
+import { petAge, showDate } from "../lib/petAge";
+import { isOwner, levelLabel, sharedBy } from "../lib/sharing";
 import CarePanel from "./CarePanel";
 import MedicalFilePanel from "./MedicalFilePanel";
 import VisitsPanel from "./VisitsPanel";

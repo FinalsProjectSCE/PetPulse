@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { changedFields, clearError, editableFields, formFrom, needsPassword } from "./account.js";
+import { changedFields, clearError, editableFields, formFrom, needsPassword } from "../lib/account.js";
 
 const owner = { role: "PET_OWNER", first_name: "Noa", last_name: "", email: "noa@example.com", phone_number: null };
 const vet = { ...owner, role: "VETERINARIAN", license_number: "VET-123", clinic_name: "" };

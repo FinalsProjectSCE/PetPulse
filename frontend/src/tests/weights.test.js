@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chartPoints, formatChange, overallChange, sortEntries, withChanges } from "./weights.js";
+import { chartPoints, formatChange, overallChange, sortEntries, withChanges } from "../lib/weights.js";
 
 const e = (id, measured_on, weight_kg) => ({ id, measured_on, weight_kg });
 

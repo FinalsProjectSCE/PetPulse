@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { careNames } from "./careNames.js";
+import { careNames } from "../lib/careNames.js";
 
 test("suggests names for the pet's species and the chosen category", () => {
   assert.ok(careNames("DOG", "VACCINE").includes("DHPP"));

@@ -1,8 +1,8 @@
 import React from "react";
-import { petStatus, relativeDay } from "../dashboard";
-import { petAge } from "../petAge";
-import { isOwner, sharedBy } from "../sharing";
-import useTilt from "../useTilt";
+import { petStatus, relativeDay } from "../lib/dashboard";
+import { petAge } from "../lib/petAge";
+import { isOwner, sharedBy } from "../lib/sharing";
+import useTilt from "../hooks/useTilt";
 import { IconPaw } from "../ui/Icons";
 
 export const SPECIES = { DOG: "Dog", CAT: "Cat", BIRD: "Bird", RABBIT: "Rabbit", OTHER: "Other" };

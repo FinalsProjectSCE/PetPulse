@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { notifyRecordsChanged, onRecordsChanged } from "./recordsChanged.js";
+import { notifyRecordsChanged, onRecordsChanged } from "../lib/recordsChanged.js";
 
 test("only listeners of the same pet are called", () => {
   const calls = [];

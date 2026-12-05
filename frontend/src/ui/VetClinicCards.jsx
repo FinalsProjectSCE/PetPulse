@@ -1,7 +1,7 @@
 import React from "react";
-import { greeting } from "../dashboard";
-import { petAge } from "../petAge";
-import { levelLabel } from "../sharing";
+import { greeting } from "../lib/dashboard";
+import { petAge } from "../lib/petAge";
+import { levelLabel } from "../lib/sharing";
 import { PetAvatar, SPECIES } from "../components/PetList";
 import { IconArrowRight, IconClinic, IconShield, IconStethoscope } from "./Icons";
 

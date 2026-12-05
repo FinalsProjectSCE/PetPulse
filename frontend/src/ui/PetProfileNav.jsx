@@ -4,6 +4,7 @@ import {
   IconBell,
   IconCapsule,
   IconChart,
+  IconDocument,
   IconShare,
   IconShield,
   IconStethoscope,
@@ -31,6 +32,14 @@ export const PET_SECTIONS = [
     description: "Clinic appointments, exam summaries, diagnoses, and vet prescriptions.",
     tone: "teal",
     Icon: IconStethoscope,
+  },
+  {
+    id: "documents",
+    label: "Documents",
+    short: "Docs",
+    description: "Lab results, X-rays, clinic reports, and certificates, kept as PDFs or photos.",
+    tone: "brass",
+    Icon: IconDocument,
   },
   {
     id: "weight",

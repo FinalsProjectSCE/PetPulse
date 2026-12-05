@@ -7,6 +7,7 @@ from rest_framework.test import APIClient
 
 from accounts.models import User
 from care.models import CareRecord
+from documents.models import Document
 from medications.models import Medication
 from pets.models import Pet
 from pets.tests import make_user
@@ -151,6 +152,18 @@ class US2MedicalFileTests(MedicalFileTestCase):
         self.assertEqual(self.timeline(), [{
             "id": f"visits-{visit.id}-visited", "type": "VET_VISIT", "event": "VISITED", "date": "2026-12-03",
             "time": None, "title": "Limping", "detail": "Mild sprain", "section": "visits", "record_id": visit.id,
+        }])
+
+
+    def test_document_is_an_event_on_its_document_date(self):
+        """PET-7 (AC7): a document is a DOCUMENT event on the date on the paper, its type as the detail."""
+        doc = Document.objects.create(
+            pet=self.pet, name="Blood test", doc_type="LAB", document_date=date(2026, 3, 14), kind="PDF",
+            content_type="application/pdf", data=b"%PDF-", size=5, created_by=self.owner,
+        )
+        self.assertEqual(self.timeline(), [{
+            "id": f"documents-{doc.id}-added", "type": "DOCUMENT", "event": "ADDED", "date": "2026-03-14",
+            "time": None, "title": "Blood test", "detail": "Lab result", "section": "documents", "record_id": doc.id,
         }])
 
 

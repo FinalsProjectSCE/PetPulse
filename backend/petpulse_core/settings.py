@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "sharing",
     "summary",
     "visits",
+    "documents",
 ]
 
 MIDDLEWARE = [

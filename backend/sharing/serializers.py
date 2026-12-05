@@ -14,6 +14,19 @@ def person_name(user: User) -> str:
     return f"Dr. {name}" if user.role == User.Role.VETERINARIAN else name
 
 
+def author_line(user: User | None, pet) -> str:
+    """Who added a record (PET-11 visits, PET-7 documents): "Dr. David Cohen · Haifa Vet Center",
+    "Noa Mizrahi (owner)", just the name, or "A deleted account"."""
+    if user is None:
+        return "A deleted account"
+    name = person_name(user)
+    if user.role == User.Role.VETERINARIAN and user.clinic_name:
+        return f"{name} · {user.clinic_name}"
+    if user.id == pet.owner_id:
+        return f"{name} (owner)"
+    return name
+
+
 def already_has_access(person: User, pet) -> str:
     return f"{person_name(person)} already has access to {pet.name}. Change their level in the list."
 

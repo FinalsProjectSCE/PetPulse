@@ -11,6 +11,7 @@ from pets.models import Pet
 from symptoms.models import SymptomLog
 
 RECENT_EVENTS = 5
+RECENT_DOCUMENTS = 3
 
 
 def active_medications(pet: Pet, today: date) -> list[dict]:
@@ -45,11 +46,23 @@ def open_symptoms(pet: Pet) -> list[dict]:
     ]
 
 
+def recent_documents(pet: Pet) -> list[dict]:
+    """PET-7: the newest papers by the date on them."""
+    return [
+        {
+            "id": d.id, "name": d.name, "doc_type": d.doc_type, "doc_type_label": d.get_doc_type_display(),
+            "document_date": d.document_date.isoformat(), "kind": d.kind,
+        }
+        for d in pet.documents.defer("data")[:RECENT_DOCUMENTS]
+    ]
+
+
 def build_summary(pet: Pet, today: date) -> dict:
-    """The four blocks a vet checks first."""
+    """The blocks a vet checks first."""
     return {
         "active_medications": active_medications(pet, today),
         "care_attention": care_attention(pet, today),
         "open_symptoms": open_symptoms(pet),
         "recent_events": build_timeline(pet, today)[:RECENT_EVENTS],
+        "recent_documents": recent_documents(pet),
     }

@@ -100,7 +100,7 @@ repository_structure:
       urls.py: /api/pets/<pet_id>/care/ (CRUD)
       tests.py: PET-3 (US-3) records, validation, due status, filter, author-only, access tests
     medical_file/:
-      timeline.py: build_timeline(pet) — one event per care record (GIVEN), medication (STARTED, ENDED once past), symptom (NOTED, local time), weight (WEIGHED) and vet visit (VISITED); newest first. One function per source
+      timeline.py: build_timeline(pet) — one event per care record (GIVEN), medication (STARTED, ENDED once past), symptom (NOTED, local time), weight (WEIGHED), vet visit (VISITED) and document (ADDED, on its document date); newest first. One function per source
       views.py: MedicalFileView, GET /api/pets/<pet_id>/medical-file/ (read-only, via accessible_pets)
       tests.py: PET-2 (US-2) sources, order, history, access tests
     reminders/:
@@ -112,12 +112,12 @@ repository_structure:
       tests.py: PET-5 (US-5) CRUD, validation, ordering, done + repeat, due-day rule, medicine link, all-pets list, access tests + PET-18 done time/note/who tests
     sharing/:
       models.py: PetAccess (pet FK, user FK, level VIEW/RECORD/EDIT, granted_by, granted_at; one per pet and user) — vets, family and caregivers
-      serializers.py: find_person (any active account by exact email, any case; never yourself, never a blank email), person_name (vets with "Dr."), PersonCardSerializer (lookup answer), AccessSerializer (create by email, then only level changes; person_*, role, clinic_name)
+      serializers.py: find_person (any active account by exact email, any case; never yourself, never a blank email), person_name (vets with "Dr."), author_line (who added a visit/document: "Dr. … · Clinic", "Name (owner)", "A deleted account"), PersonCardSerializer (lookup answer), AccessSerializer (create by email, then only level changes; person_*, role, clinic_name)
       views.py: AccessViewSet nested under a pet, owner only (others with access 403, no access 404); lookup action; create + lookup throttled ("share_lookup", 100/hour per user)
       urls.py: /api/pets/<pet_id>/access/ (GET, POST) + /<id>/ (PATCH, DELETE) + /lookup/?email= (GET)
       tests.py: PET-16 (US-16) grant/list/change/revoke, lookup, owner-only, throttle, access rule, enforcement on every pet endpoint; PET-21 (US-21) caregivers, record-care level, shared pets in due lists, revoke
     summary/:
-      summary.py: build_summary(pet, today) — PET-10 "At a glance": active medicines, care overdue/due within 30 days (not replaced), open symptoms, newest 5 timeline events; reuses care/status, Medication.is_active_on, build_timeline (PET-9 can reuse it)
+      summary.py: build_summary(pet, today) — PET-10 "At a glance": active medicines, care overdue/due within 30 days (not replaced), open symptoms, newest 5 timeline events, newest 3 documents (PET-7); reuses care/status, Medication.is_active_on, build_timeline (PET-9 can reuse it)
       views.py: SummaryView, GET /api/pets/<pet_id>/summary/ (read-only, via accessible_pets)
       tests.py: PET-10 (US-10) each block's rule and access tests
     visits/:
@@ -126,6 +126,13 @@ repository_structure:
       views.py: VisitViewSet nested under a pet via accessible_pets; edit access writes; author-only edit/delete
       urls.py: /api/pets/<pet_id>/visits/ (CRUD)
       tests.py: PET-11 (US-11) visits, rules, author line, access, prescriptions → medicines, all-or-nothing, delete keeps medicines
+    documents/:
+      models.py: Document (pet FK, name, doc_type LAB/IMAGING/REPORT/PRESCRIPTION/VACCINE_CERT/INSURANCE/OTHER, document_date, notes, kind PDF/IMAGE, content_type, data bytes in the DB, size, created_by = uploader, uploaded_at)
+      files.py: read_document — PDF by its %PDF- header (kept as is) or a photo via process_photo (2400 px, EXIF stripped); ≤10 MB; never by file name
+      serializers.py: DocumentSerializer (details + write-only file in one request, nothing saved on error; document date not future / not before birth; file can't change on edit; uploaded_by, mine; never the bytes)
+      views.py: DocumentViewSet nested under a pet via accessible_pets (?type=, 11 MB request guard, owner-or-author edit/delete) + file/ action (inline, ?download=1 attachment, nosniff, safe filename)
+      urls.py: /api/pets/<pet_id>/documents/ (GET, POST) + /<id>/ (GET, PATCH, DELETE) + /<id>/file/ (GET)
+      tests.py: PET-7 (US-7) file checks, upload, rules, list/filter, edit, permissions by level, download headers, cross-pet 404
   frontend/:
     vite.config.js: Dev server on :5173, proxies /api and /media -> 127.0.0.1:8000
     src/App.jsx: Auth state check (/api/auth/me/) + Living Pet Passport session splash + Landing / Auth / Role Dashboard routing
@@ -147,7 +154,8 @@ repository_structure:
       AuthShowcase.jsx: Live obsidian-forest credential card & passport spine for AuthPage
       PetProfileNav.jsx: Section metadata (icons + plain-English descriptions) and accessible folder tab dock
       PetRecordCards.jsx: Shared medical record UI primitives (DateLeaf, TimelineNode, PersonAvatar, EmptyState)
-      AtAGlanceCards.jsx: Clinical triage status pill, semantic quadrants, and structured exam-room rows
+      AtAGlanceCards.jsx: Clinical triage status pill, semantic quadrants, and structured exam-room rows (incl. DocumentGlanceRow)
+      DocumentCards.jsx: PET-7 DocumentCard (preview, type, name, document date leaf, uploader, actions) + DocumentThumb (photo or brass PDF sheet)
       RemindersOverviewCards.jsx: Notification pill, 3-tile bento summary, dose-due & calendar-leaf reminder cards
       AccountCards.jsx: AccountSettingsHeader, AccountIdentityBanner, PasswordInput (show/hide), PasswordRuleChecklist
       VetClinicCards.jsx: VetClinicHeader practice KPI strip, PatientRosterCard, PatientsEmptyState
@@ -166,12 +174,14 @@ repository_structure:
       dashboard.js: Owner dashboard rules (greeting, relativeDay, petStatus, nextUp)
       fx3d.js: Pure 3D helpers (tiltAt for pet-card tilt, petTag maps a pet to its CollarTag3D)
       weights.js: Weight history sorting, deltas, overall % change, and chart point scaling
+      documents.js: Document types and labels, fileSizeLabel, checkFile (same rules as the server), documentBody (upload FormData), filterByType, downloadName
     src/hooks/:
       useTilt.js: Hook that tilts a pet card toward the mouse (mouse only, off with reduced motion)
       useOpenReminders.js: Hook loading all open reminders for the Today strip and pet cards (refreshes on petpulse:due-changed)
       useDueAlerts.js: Hook that polls due reminders + doses every 60 s, feeds the bell, shows browser notifications once
+      useDocumentFile.js: PET-7 View (new tab) / Download of a protected document file with the token + useFileUrl (blob URL for thumbnails)
     src/tests/:
-      "*.test.js": 13 Node unit test suites (63 tests) covering all pure helpers in src/lib/ (auto-discovered by `npm test`)
+      "*.test.js": 14 Node unit test suites (69 tests) covering all pure helpers in src/lib/ (auto-discovered by `npm test`)
     src/components/:
       ThreeLayerShell.jsx: Exports the PulseMark logo (legacy wrapper retired from all pages)
       LandingPage.jsx: Landing page (free-spinning 3D collar tag + pet switcher, clinical folder + OCR scan demo, owner/vet sync board, roadmap)
@@ -182,7 +192,7 @@ repository_structure:
       PetList.jsx: Pet passport cards (species band, "Shared by …" on others' pets, overdue/next status), empty state, PetAvatar, SPECIES labels
       TodaySummary.jsx: Dashboard Today bento strip (doses due, overdue reminders, next up)
       PetForm.jsx: Shared add/edit pet form with photo picker
-      PetProfile.jsx: Warm ivory passport hero with free-spinning 3D collar tag + animated 8-tab clinical folder (accepts initialSection + children slot for vet AtAGlance)
+      PetProfile.jsx: Warm ivory passport hero with free-spinning 3D collar tag + animated 9-tab clinical folder (accepts initialSection + children slot for vet AtAGlance)
       RecordSection.jsx: Folder-tabbed sheet inside PetProfile (with PetSectionContext + #<id>-section hash deep links) and standalone accordion fallback
       MedicationsPanel.jsx: Today's pill organizer tile board + 2-column apothecary Rx cards (mark/undo doses, reloads on recordsChanged)
       MedicationForm.jsx: Add/edit medication form
@@ -195,13 +205,15 @@ repository_structure:
       CareForm.jsx: Add/edit vaccination or treatment form (name suggestions from src/lib/careNames.js)
       VisitsPanel.jsx: Clinic folio cards with date leaf, structured detail sub-cells, and teal Rx prescription strip
       VisitForm.jsx: Add/edit visit form; on add, prescription rows (each becomes a medicine), field & row errors
+      DocumentsPanel.jsx: PET-7 Documents section (type filter, file sheet cards with photo thumbnails, View/Download, edit/delete by owner-or-uploader)
+      DocumentForm.jsx: Upload (file + name, type, document date, notes) or edit details; client file check, field errors, uploading state
       RemindersPanel.jsx: 2-column calendar date-leaf cards (Upcoming / History), status badges, mark-done dialog, edit/delete
       ReminderForm.jsx: Add/edit reminder form (type, title, date+time, repeat, linked medicine for Medication)
       RemindersOverview.jsx: Multi-pet Care Schedule Hub (bento KPI filters, pet filter pills, due doses, overdue & upcoming cards that deep-link straight to pet Meds/Reminders)
       ReminderBell.jsx: Top-bar bell with due count
       VetDashboard.jsx: Clinical teal & obsidian-forest Vet portal (live sidebar quick-jump charts, practice overview strip, SharedPatients, PetProfile + AtAGlance, Account settings)
       SharedPatients.jsx: Searchable & species-filterable 2-column clinical patient roster cards
-      AtAGlance.jsx: Exam-room clinical triage board (live status pill, collapsible, 4 color-coded quadrants with structured rows & deep links)
+      AtAGlance.jsx: Exam-room clinical triage board (live status pill, collapsible, 5 color-coded quadrants incl. Recent documents, structured rows & deep links)
       SharingPanel.jsx: 2-column Care Team directory grid with role avatars, inline permission selector, and remove confirm dialog
       ShareForm.jsx: Share a pet: exact email → Find shows name + role (+ clinic) → level → Share
       UserProfileMenu.jsx: Top-right profile dropdown menu
@@ -234,6 +246,8 @@ completed_work:
   - Milestone 4:
       - PET-10 (US-10): Vet opens a shared patient: At a glance (summary endpoint) + the owner's sections with buttons by level. Documents join with PET-7. Docs in docs/PET-10-vet-medical-file/
       - PET-11 (US-11): Vet visit summaries (date, reason, diagnosis, treatment, recommendations, author) with prescriptions that become linked medicines in one save; Vet visits section, medical file events. Docs in docs/PET-11-visit-summary/
+  - Milestone 5 (moved earlier):
+      - PET-7 (US-7): Medical documents (PDF/photo ≤10 MB checked by content, name, type, document date, notes; stored in the DB; View/Download behind the access check; owner-or-uploader edit/delete); Documents section, medical file events on the document date, Recent documents in At a glance. Docs in docs/PET-7-medical-documents/
   - Owner dashboard + pet page refresh (Today strip, richer pet cards, pet hero, jump links, press/hover motion). Docs in docs/UI-owner-redesign/
   - Full "Living Pet Passport" UI redesign & frontend modularization across Landing, Auth, OwnerDashboard, PetProfile (8 bespoke medical section layouts + AtAGlance triage board), RemindersOverview, Account Settings, and VetDashboard. Design spec in design-system/petpulse/MASTER.md; frontend/src/ organized into components/, ui/, styles/, lib/, hooks/, and tests/.
   - Each user story's spec.md, plan.md and todo.md live in docs/PET-<n>-<slug>/
@@ -243,12 +257,12 @@ roadmap_milestones:
   - PET-25 (Milestone 2): Pet Profile & Full Medical Management (PET-1, PET-4, PET-6, PET-3, PET-2, PET-5, PET-19, PET-18 done; PET-17, 12)
   - PET-26 (Milestone 3): Sharing Pet Info, Access Control & Summary Export (PET-16, PET-21 done; PET-9)
   - PET-27 (Milestone 4): Veterinarian Collaboration & Consultations (PET-10, PET-11 done; PET-14)
-  - PET-28 (Milestone 5): Medical Documents, AI OCR & Nearby Clinics/Parks Map (PET-7, 8, 13)
+  - PET-28 (Milestone 5): Medical Documents, AI OCR & Nearby Clinics/Parks Map (PET-7 done; PET-8, 13)
 
 instructions_for_claude:
   commands:
-    backend_tests: ".venv/bin/python backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights sharing summary visits --verbosity=1"
-    backend_coverage: ".venv/bin/coverage run --rcfile=.coveragerc backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights sharing summary visits && .venv/bin/coverage report --rcfile=.coveragerc"
+    backend_tests: ".venv/bin/python backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights sharing summary visits documents --verbosity=1"
+    backend_coverage: ".venv/bin/coverage run --rcfile=.coveragerc backend/manage.py test petpulse_core accounts pets medications symptoms care medical_file reminders weights sharing summary visits documents && .venv/bin/coverage report --rcfile=.coveragerc"
     backend_check: ".venv/bin/python backend/manage.py check"
     frontend_tests: "cd frontend && npm test"
     frontend_build: "cd frontend && npm run build"

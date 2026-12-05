@@ -9,6 +9,7 @@ import {
 
 const SECTION_LABELS = {
   visits: "Vet visit",
+  documents: "Document",
   care: "Care",
   meds: "Medication",
   symptoms: "Symptom",
@@ -171,6 +172,28 @@ export function SymptomGlanceRow({ symptom }) {
           </span>
           <span className="ppp-gq-row-meta">
             <span className="ppp-gq-sub">Ongoing since {since}</span>
+          </span>
+        </span>
+        <span className="ppp-gq-arrow" aria-hidden="true">
+          <IconArrowRight />
+        </span>
+      </a>
+    </li>
+  );
+}
+
+/** PET-7: a recent document — type chip, name, and the date on the paper. */
+export function DocumentGlanceRow({ doc }) {
+  return (
+    <li>
+      <a className="ppp-gq-row" href="#documents-section">
+        <span className="ppp-gq-row-main">
+          <span className="ppp-gq-row-top">
+            <span className="ppp-gq-chip">{doc.doc_type_label}</span>
+            <strong className="ppp-gq-name">{doc.name}</strong>
+          </span>
+          <span className="ppp-gq-row-meta">
+            <span className="ppp-gq-sub">Dated {showDate(doc.document_date)}</span>
           </span>
         </span>
         <span className="ppp-gq-arrow" aria-hidden="true">

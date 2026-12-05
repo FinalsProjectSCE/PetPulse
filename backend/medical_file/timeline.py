@@ -92,6 +92,14 @@ def visit_events(pet: Pet) -> list[dict]:
     ]
 
 
+def document_events(pet: Pet) -> list[dict]:
+    """PET-7: one ADDED per document, on the date on the paper (not the upload day), its type as the detail."""
+    return [
+        event("documents", doc.id, "DOCUMENT", "ADDED", doc.document_date, doc.name, doc.get_doc_type_display())
+        for doc in pet.documents.defer("data")
+    ]
+
+
 def sort_key(item: dict) -> tuple:
     """Newest first when sorted in reverse: date, then time (events with a time before those without), then id."""
     return item["date"], item["time"] or "", item["id"]
@@ -100,5 +108,8 @@ def sort_key(item: dict) -> tuple:
 def build_timeline(pet: Pet, today: date | None = None) -> list[dict]:
     """Every medical event of the pet, newest first."""
     today = today or timezone.localdate()
-    events = care_events(pet) + medication_events(pet, today) + symptom_events(pet) + weight_events(pet) + visit_events(pet)
+    events = (
+        care_events(pet) + medication_events(pet, today) + symptom_events(pet) + weight_events(pet)
+        + visit_events(pet) + document_events(pet)
+    )
     return sorted(events, key=sort_key, reverse=True)

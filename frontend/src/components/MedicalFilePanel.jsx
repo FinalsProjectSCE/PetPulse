@@ -35,7 +35,7 @@ const WHAT = {
   GIVEN: "Given", STARTED: "Started", ENDED: "Ended", NOTED: "Noted", COMPLETED: "Completed", ADDED: "Added", WEIGHED: "Weighed", VISITED: "Visit",
 };
 
-const SECTION_NAME = { care: "Vaccinations & treatments", meds: "Medications", symptoms: "Symptoms", weight: "Weight", visits: "Vet visits" };
+const SECTION_NAME = { care: "Vaccinations & treatments", meds: "Medications", symptoms: "Symptoms", weight: "Weight", visits: "Vet visits", documents: "Documents" };
 
 /**
  * PET-2 (US-2) + PET-19 (US-19): the pet's medical file — every medical event on one timeline, by month,

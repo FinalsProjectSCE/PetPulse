@@ -1,10 +1,14 @@
 import React, { useState } from "react";
 import { apiFetch } from "../api";
+import { PasswordInput, PasswordRuleChecklist } from "../ui/AccountCards";
+import { IconAlert, IconCheckCircle, IconLock } from "../ui/Icons";
+import "../styles/account.css";
 
 /**
- * Layer 3 Elevated 3D Card for Changing Password inside Account Settings (US-23 AC1–AC4).
+ * Security & Password card inside Account Settings (US-23 AC1–AC4).
+ * Shared by OwnerDashboard and VetDashboard.
  */
-export default function ChangePasswordCard() {
+export default function ChangePasswordCard({ role }) {
   const [formData, setFormData] = useState({
     current_password: "",
     new_password: "",
@@ -13,6 +17,7 @@ export default function ChangePasswordCard() {
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [loading, setLoading] = useState(false);
+  const isVet = role === "VETERINARIAN";
 
   function updateField(field, value) {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -34,9 +39,7 @@ export default function ChangePasswordCard() {
         new_password: "",
         new_password_confirm: "",
       });
-      setSuccessMsg(
-        "Password changed. Use the new one next time you sign in."
-      );
+      setSuccessMsg("Password changed. Use the new one next time you sign in.");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -45,21 +48,41 @@ export default function ChangePasswordCard() {
   }
 
   return (
-    <div className="layer-3-card interactive">
-      <h2 className="welcome-heading">Change password</h2>
-      <p className="welcome-body">
-        Use at least 8 characters. Avoid common passwords and passwords made only of numbers.
-      </p>
+    <section className="ppu-card" aria-labelledby="ppu-pw-heading">
+      <div className="ppu-card-accent is-security" aria-hidden="true" />
 
-      {error && <div className="error-alert">{error}</div>}
-      {successMsg && <div className="success-alert-3d">{successMsg}</div>}
+      <div className="ppu-section-head">
+        <span className="ppu-section-icon" aria-hidden="true">
+          <IconLock />
+        </span>
+        <div>
+          <h2 id="ppu-pw-heading" className="ppu-section-title">Change password</h2>
+          <p className="ppu-section-desc">
+            Use at least 8 characters. Avoid common passwords and passwords made only of numbers.
+          </p>
+        </div>
+      </div>
 
-      <form className="account-form" onSubmit={handleSubmit}>
-        <label htmlFor="cp-current">Current password</label>
-        <input
+      {error && (
+        <div className="ppu-alert is-err" role="alert">
+          <IconAlert />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div role="status">
+        {successMsg && (
+          <div className="ppu-alert is-ok">
+            <IconCheckCircle />
+            <span>{successMsg}</span>
+          </div>
+        )}
+      </div>
+
+      <form className="ppu-form" onSubmit={handleSubmit}>
+        <PasswordInput
           id="cp-current"
-          type="password"
-          className="layer-3-input"
+          label="Current password"
           value={formData.current_password}
           onChange={(e) => updateField("current_password", e.target.value)}
           placeholder="Enter current password"
@@ -67,35 +90,39 @@ export default function ChangePasswordCard() {
           required
         />
 
-        <label htmlFor="cp-new">New password</label>
-        <input
-          id="cp-new"
-          type="password"
-          className="layer-3-input"
-          value={formData.new_password}
-          onChange={(e) => updateField("new_password", e.target.value)}
-          placeholder="Enter new password"
-          autoComplete="new-password"
-          required
+        <div className="ppu-form-grid">
+          <PasswordInput
+            id="cp-new"
+            label="New password"
+            value={formData.new_password}
+            onChange={(e) => updateField("new_password", e.target.value)}
+            placeholder="Enter new password"
+            autoComplete="new-password"
+            required
+          />
+
+          <PasswordInput
+            id="cp-confirm"
+            label="Confirm new password"
+            value={formData.new_password_confirm}
+            onChange={(e) => updateField("new_password_confirm", e.target.value)}
+            placeholder="Confirm new password"
+            autoComplete="new-password"
+            required
+          />
+        </div>
+
+        <PasswordRuleChecklist
+          newPassword={formData.new_password}
+          confirmPassword={formData.new_password_confirm}
         />
 
-        <label htmlFor="cp-confirm">Confirm new password</label>
-        <input
-          id="cp-confirm"
-          type="password"
-          className="layer-3-input"
-          value={formData.new_password_confirm}
-          onChange={(e) => updateField("new_password_confirm", e.target.value)}
-          placeholder="Confirm new password"
-          autoComplete="new-password"
-          required
-        />
-
-        <button type="submit" className="btn-3d" disabled={loading}>
-          {loading ? "Changing password…" : "Change password"}
-        </button>
+        <div className="ppu-actions">
+          <button type="submit" className={`ppu-btn-primary ${isVet ? "is-vet" : ""}`} disabled={loading}>
+            {loading ? "Changing password…" : "Change password"}
+          </button>
+        </div>
       </form>
-    </div>
+    </section>
   );
 }
-

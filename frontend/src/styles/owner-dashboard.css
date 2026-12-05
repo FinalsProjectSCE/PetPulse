@@ -917,20 +917,6 @@
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
 }
 
-.ppo .info-pill {
-  background: var(--pp-linen);
-  border: 1px solid var(--pp-rule);
-  border-radius: 14px;
-}
-
-.ppo .info-label {
-  font-family: var(--pp-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--pp-ink-2);
-}
-
 .ppo .success-alert-3d {
   background: var(--pp-ok-bg);
   color: var(--pp-ok);
@@ -943,47 +929,6 @@
   color: var(--pp-due);
   border: 1px solid rgba(168, 36, 28, 0.22);
   border-radius: 14px;
-}
-
-/* Reminders Overview cards inside Owner Workspace */
-.ppo .rem-row {
-  border-radius: 16px;
-  border: 1px solid var(--pp-rule);
-  border-left: 4px solid var(--pp-teal);
-  background: var(--pp-linen);
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, background-color 0.18s ease;
-}
-
-.ppo .rem-row:hover {
-  transform: translateX(3px);
-  background: var(--pp-card-solid);
-  border-color: var(--pp-rule-strong);
-  border-left-color: var(--pp-teal);
-}
-
-.ppo .rem-row.rem-due {
-  border-left-color: var(--pp-due);
-  background: #fff7f6;
-}
-
-.ppo .rem-row.rem-due:hover {
-  border-left-color: var(--pp-due);
-  background: #ffffff;
-}
-
-.ppo .rem-kind {
-  font-family: var(--pp-mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  background: var(--pp-oat);
-  color: var(--pp-ink);
-}
-
-.ppo-settings-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
 }
 
 /* ---------- Mobile Bottom Tab Bar ---------- */

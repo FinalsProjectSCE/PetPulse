@@ -260,6 +260,16 @@ export function IconRepeat() {
   );
 }
 
+export function IconLock() {
+  return (
+    <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4" y="9" width="12" height="8.2" rx="2.4" />
+      <path d="M6.8 9V6.6a3.2 3.2 0 0 1 6.4 0V9" />
+      <circle cx="10" cy="13" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function Sparkline({ values, className = "pp-spark" }) {
   const min = Math.min(...values);
   const max = Math.max(...values);

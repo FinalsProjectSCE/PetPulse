@@ -154,7 +154,7 @@ Keep styling strictly separated from React components and modular per page:
      - `frontend/src/styles/reminders-overview.css` (`.ppr-*`) — **Done** (`RemindersOverview` + `src/ui/RemindersOverviewCards.jsx`)
      - `frontend/src/styles/pet-profile.css` (`.ppp-*`) — **Done** (`PetProfile`, `RecordSection`, `PetProfileNav`, `PetRecordCards`, `AtAGlance`, and all 8 medical record panels)
      - `frontend/src/styles/vet-dashboard.css` (`.ppv-*`) — Planned (`VetDashboard`, `SharedPatients`)
-     - `frontend/src/styles/account.css` (`.ppu-*`) — Planned (`AccountDetailsCard`, `ChangePasswordCard`, `UserProfileMenu`)
+     - `frontend/src/styles/account.css` (`.ppu-*`) — **Done** (`AccountDetailsCard`, `ChangePasswordCard`, `src/ui/AccountCards.jsx`)
 2. **Dedicated `frontend/src/ui/` folder for visual helpers & animation hooks:**
    - Keep page components in `frontend/src/components/` strictly focused on page state, API calls, and form/business logic.
    - Place shared SVG icons (`src/ui/Icons.jsx`), animation/canvas/scroll hooks (`src/ui/useLandingScroll.js`, `src/ui/useAuthParticles.js`), and purely presentational showcase panels (`src/ui/AuthShowcase.jsx`) in `frontend/src/ui/`.

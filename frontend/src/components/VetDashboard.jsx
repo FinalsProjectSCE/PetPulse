@@ -6,6 +6,7 @@ import PetProfile from "./PetProfile";
 import SharedPatients from "./SharedPatients";
 import ThreeLayerShell, { PulseMark } from "./ThreeLayerShell";
 import UserProfileMenu from "./UserProfileMenu";
+import { AccountSettingsHeader } from "../ui/AccountCards";
 
 export default function VetDashboard({ user, onLogout, onUserChanged }) {
   const [activeTab, setActiveTab] = useState("home"); // "home" | "settings"
@@ -115,10 +116,11 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
           )}
 
           {activeTab === "settings" && (
-            <>
+            <div className="ppu-stack">
+              <AccountSettingsHeader role={user.role} />
               <AccountDetailsCard user={user} onUserChanged={onUserChanged} />
-              <ChangePasswordCard />
-            </>
+              <ChangePasswordCard role={user.role} />
+            </div>
           )}
         </section>
 

@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { apiFetch } from "../api";
 import { changedFields, clearError, editableFields, formFrom, needsPassword } from "../account";
+import { AccountIdentityBanner, PasswordInput } from "../ui/AccountCards";
+import { IconAlert, IconCheckCircle } from "../ui/Icons";
+import "../styles/account.css";
 
 const LABELS = {
   first_name: "First name",
@@ -20,16 +23,20 @@ const INPUT = {
   clinic_name: { maxLength: 150 },
 };
 
-/** The details shown in view mode, as [label, value] pairs. */
+/** The details shown in view mode, as [label, value, isMuted] tuples. */
 function shownDetails(user) {
+  const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ");
   const rows = [
-    ["Name", [user.first_name, user.last_name].filter(Boolean).join(" ") || "Not provided"],
-    ["Username", `@${user.username}`],
-    ["Email", user.email],
-    ["Phone", user.phone_number || "Not provided"],
+    ["Name", fullName || "Not provided", !fullName],
+    ["Username", `@${user.username}`, false],
+    ["Email", user.email, false],
+    ["Phone", user.phone_number || "Not provided", !user.phone_number],
   ];
   if (user.role === "VETERINARIAN") {
-    rows.push(["License number", user.license_number || "—"], ["Clinic", user.clinic_name || "Not specified"]);
+    rows.push(
+      ["License number", user.license_number || "—", !user.license_number],
+      ["Clinic", user.clinic_name || "Not specified", !user.clinic_name]
+    );
   }
   return rows;
 }
@@ -46,6 +53,7 @@ export default function AccountDetailsCard({ user, onUserChanged }) {
   const firstInputRef = useRef(null);
   const editing = form !== null;
   const wasEditing = useRef(false);
+  const isVet = user.role === "VETERINARIAN";
 
   // Keyboard and screen-reader users keep their place: the form starts at its first field,
   // and after Save or Cancel focus goes back to "Edit details" instead of being lost.
@@ -89,83 +97,108 @@ export default function AccountDetailsCard({ user, onUserChanged }) {
   }
 
   const fieldError = (name) =>
-    errors[name] && <p className="field-error" id={`account-${name}-error`}>{[].concat(errors[name]).join(" ")}</p>;
+    errors[name] && <p className="ppu-field-error" id={`account-${name}-error`}>{[].concat(errors[name]).join(" ")}</p>;
 
-  // `hint` is the id of help text the screen reader should read with the input, as well as any error.
-  const inputProps = (name, hint) => ({
+  const inputProps = (name) => ({
     id: `account-${name}`,
-    className: "layer-3-input",
+    className: "ppu-input",
     "aria-invalid": Boolean(errors[name]),
-    "aria-describedby": [hint, errors[name] && `account-${name}-error`].filter(Boolean).join(" ") || undefined,
+    "aria-describedby": errors[name] ? `account-${name}-error` : undefined,
   });
 
   return (
-    <div className="layer-3-card">
-      <h2 className="welcome-heading">Your details</h2>
+    <section className="ppu-card" aria-label="Account details">
+      <div className={`ppu-card-accent ${isVet ? "is-vet" : ""}`} aria-hidden="true" />
+
+      <AccountIdentityBanner
+        user={user}
+        editing={editing}
+        onEdit={startEditing}
+        editButtonRef={editButtonRef}
+      />
+
       {/* Always present, so screen readers announce the message when it appears inside. */}
-      <div role="status">{saved && <div className="success-alert-3d">Details saved.</div>}</div>
+      <div role="status">
+        {saved && (
+          <div className="ppu-alert is-ok">
+            <IconCheckCircle />
+            <span>Details saved.</span>
+          </div>
+        )}
+      </div>
 
       {!editing ? (
-        <>
-          <div className="user-info-grid">
-            {shownDetails(user).map(([label, value]) => (
-              <div key={label} className="info-pill">
-                <span className="info-label">{label}</span>
-                <strong>{value}</strong>
+        <div className="ppu-detail-grid">
+          {shownDetails(user).map(([label, value, isMuted]) => (
+            <div key={label} className="ppu-detail-tile">
+              <span className="ppu-detail-label">{label}</span>
+              <strong className={`ppu-detail-value ${isMuted ? "is-muted" : ""}`}>{value}</strong>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <form className="ppu-form" onSubmit={handleSubmit} noValidate>
+          {error && (
+            <div className="ppu-alert is-err" role="alert">
+              <IconAlert />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div className="ppu-form-grid">
+            {editableFields(user).map((name, i) => (
+              <div key={name} className="ppu-field">
+                <label className="ppu-label" htmlFor={`account-${name}`}>
+                  {LABELS[name]}
+                </label>
+                <input
+                  {...inputProps(name)}
+                  {...INPUT[name]}
+                  value={form[name]}
+                  ref={i === 0 ? firstInputRef : undefined}
+                  onChange={(e) => {
+                    setForm({ ...form, [name]: e.target.value });
+                    setErrors((prev) => clearError(prev, name));
+                  }}
+                  required={name === "email" || name === "license_number"}
+                />
+                {fieldError(name)}
               </div>
             ))}
           </div>
-          <div className="form-actions">
-            <button type="button" className="btn-line" onClick={startEditing} ref={editButtonRef}>
-              Edit details
-            </button>
-          </div>
-        </>
-      ) : (
-        <form className="account-form" onSubmit={handleSubmit} noValidate>
-          {error && <div className="error-alert" role="alert">{error}</div>}
-
-          {editableFields(user).map((name, i) => (
-            <div key={name}>
-              <label htmlFor={`account-${name}`}>{LABELS[name]}</label>
-              <input {...inputProps(name)} {...INPUT[name]} value={form[name]} ref={i === 0 ? firstInputRef : undefined}
-                onChange={(e) => {
-                  setForm({ ...form, [name]: e.target.value });
-                  setErrors((prev) => clearError(prev, name));
-                }}
-                required={name === "email" || name === "license_number"} />
-              {fieldError(name)}
-            </div>
-          ))}
 
           {needsPassword(user, form) && (
-            <div>
-              <label htmlFor="account-current_password">Current password</label>
-              <p className="field-hint" id="account-password-hint">
-                Needed to change your email, because password reset links go to it.
-              </p>
-              <input {...inputProps("current_password", "account-password-hint")} type="password"
-                autoComplete="current-password" value={password}
+            <div className="ppu-email-verify">
+              <PasswordInput
+                id="account-current_password"
+                label="Current password"
+                hint="Needed to change your email, because password reset links go to it."
+                value={password}
+                autoComplete="current-password"
+                placeholder="Enter your current password"
+                ariaInvalid={Boolean(errors.current_password)}
+                errorId={errors.current_password ? "account-current_password-error" : undefined}
                 onChange={(e) => {
                   setPassword(e.target.value);
                   setErrors((prev) => clearError(prev, "current_password"));
-                }} />
+                }}
+              />
               {fieldError("current_password")}
             </div>
           )}
 
-          <p className="field-hint">Your username @{user.username} can’t be changed.</p>
+          <p className="ppu-hint">Your username @{user.username} is permanent and can’t be changed.</p>
 
-          <div className="form-actions">
-            <button type="submit" className="btn-3d btn-inline" disabled={saving}>
+          <div className="ppu-actions">
+            <button type="submit" className={`ppu-btn-primary ${isVet ? "is-vet" : ""}`} disabled={saving}>
               {saving ? "Saving…" : "Save details"}
             </button>
-            <button type="button" className="btn-line" onClick={() => setForm(null)}>
+            <button type="button" className="ppu-btn-outline" onClick={() => setForm(null)}>
               Cancel
             </button>
           </div>
         </form>
       )}
-    </div>
+    </section>
   );
 }

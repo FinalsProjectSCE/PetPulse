@@ -15,6 +15,7 @@ import UserProfileMenu from "./UserProfileMenu";
 import useDueAlerts from "../useDueAlerts";
 import useOpenReminders from "../useOpenReminders";
 import { IconBell, IconPaw, IconPlus, IconSettings } from "../ui/Icons";
+import { AccountSettingsHeader } from "../ui/AccountCards";
 import "../styles/owner-dashboard.css";
 
 export default function OwnerDashboard({ user, onLogout, onUserChanged }) {
@@ -282,9 +283,10 @@ export default function OwnerDashboard({ user, onLogout, onUserChanged }) {
           {activeTab === "reminders" && <RemindersOverview onOpenPet={openPet} notifications={dueAlerts} />}
 
           {activeTab === "settings" && (
-            <div className="ppo-settings-stack">
+            <div className="ppu-stack">
+              <AccountSettingsHeader role={user.role} />
               <AccountDetailsCard user={user} onUserChanged={onUserChanged} />
-              <ChangePasswordCard />
+              <ChangePasswordCard role={user.role} />
             </div>
           )}
         </main>

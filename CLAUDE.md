@@ -48,7 +48,17 @@ tech_stack:
       in frontend/src/styles/ (strict page class prefixes: .pp-, .ppa-, .ppo-, .ppp-, .ppr-, .ppu-, .ppv-).
       Keep CollarTag3D.jsx free-spinning physics intact.
   deployment_and_ci:
-    hosting: none for now (runs locally; Render.com config was removed)
+    hosting: >
+      Browser -> Cloudflare Pages (frontend, https://petpulse-2u2.pages.dev) -> Render (Django API,
+      https://petpulse-api-4plj.onrender.com) -> Supabase (PostgreSQL via DATABASE_URL, session pooler).
+      Pages serves frontend/dist and its Function functions/api/[[path]].js forwards /api/* to BACKEND_ORIGIN
+      in frontend/wrangler.toml, so the browser only talks to Pages (no CORS). Render settings in render.yaml;
+      DATABASE_URL, DJANGO_EXTRA_ORIGINS and FRONTEND_URL (both = the Pages URL) are set in the Render dashboard.
+    deploys: >
+      Backend: Render redeploys petpulse-api on every push to main (auto-deploy, migrations run on start).
+      Frontend: the deploy-frontend CI job runs `wrangler pages deploy` after backend-ci and frontend-ci pass
+      (needs GitHub secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID). Manual: from frontend/,
+      `npm run build && npx wrangler pages deploy --branch main`.
     ci_cd: .github/workflows/CICD.yml
     tracked_metrics:
       - Lead Time for Changes
@@ -66,7 +76,7 @@ project_layout:
 completed_work:
   status: Done stories are listed under roadmap_milestones below; each has spec/plan/todo in docs/PET-<n>-<slug>/
   other:
-    - CI/CD in .github/workflows/CICD.yml (backend-ci, frontend-ci, dora-metrics); runs only on push to main, i.e. merged PRs; no deploy job (Render removed)
+    - CI/CD in .github/workflows/CICD.yml (backend-ci, frontend-ci, deploy-frontend, dora-metrics); runs only on push to main, i.e. merged PRs; deploy-frontend publishes to Cloudflare Pages, Render deploys the API itself
     - Jira Gantt with 5 Milestone Epics (PET-24 to PET-28) wrapping PET-1 to PET-23; Figma design + FigJam screens flow
     - Full "Living Pet Passport" UI redesign across all screens (spec in design-system/petpulse/MASTER.md); owner dashboard refresh docs in docs/UI-owner-redesign/
     - Password reset emails use the console backend until SMTP is set in .env

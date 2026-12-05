@@ -1,0 +1,12 @@
+node_modules/
+out/*
+!out/cues.json
+public/audio/*.wav
+.DS_Store
+*.log
+__pycache__/
+# capture: the throwaway demo DB and the exploration/raw copies (public/plates holds the plates)
+capture/demo.sqlite3
+capture/explore/
+capture/plates/
+capture/sheet-explore.png

@@ -1,0 +1,162 @@
+{
+  "key": "G major",
+  "bpm": 100,
+  "music": "synth",
+  "sfx": {
+    "engine": "auto",
+    "kit": "audio/kit.json",
+    "python": null
+  },
+  "chords": [
+    "Gadd9",
+    "Em9",
+    "Cmaj9",
+    "D6sus4",
+    "Gadd9",
+    "Em9",
+    "Cmaj9",
+    "Am11",
+    "D6sus4",
+    "Gadd9",
+    "Em9",
+    "Cmaj9",
+    "D6sus4",
+    "Gadd9",
+    "Em9",
+    "Cmaj9",
+    "Am11",
+    "D7sus4",
+    "Gadd9",
+    "Em9",
+    "Cmaj9",
+    "D6sus4",
+    "Gadd9",
+    "Em9",
+    "Cmaj9",
+    "Am11",
+    "D6sus4",
+    "Gadd9",
+    "Em9",
+    "Am11 D7sus4",
+    "Gadd9",
+    "-",
+    "-"
+  ],
+  "sections": [
+    {
+      "bars": [
+        1,
+        2
+      ],
+      "style": "intro",
+      "level": 0.55
+    },
+    {
+      "bars": [
+        3,
+        7
+      ],
+      "style": "groove",
+      "level": 0.66,
+      "layers": {
+        "arp": 0.6
+      }
+    },
+    {
+      "bars": [
+        8,
+        16
+      ],
+      "style": "groove",
+      "level": 0.7
+    },
+    {
+      "bars": [
+        17,
+        18
+      ],
+      "style": "breakdown",
+      "level": 0.5,
+      "layers": {
+        "drums": 0
+      }
+    },
+    {
+      "bars": [
+        19,
+        19
+      ],
+      "style": "resolve",
+      "level": 1.4
+    },
+    {
+      "bars": [
+        20,
+        25
+      ],
+      "style": "groove",
+      "level": 0.74
+    },
+    {
+      "bars": [
+        26,
+        28
+      ],
+      "style": "groove",
+      "level": 0.66
+    },
+    {
+      "bars": [
+        29,
+        30
+      ],
+      "style": "breakdown",
+      "level": 0.45,
+      "layers": {
+        "drums": 0,
+        "arp": 0.5
+      }
+    },
+    {
+      "bars": [
+        31,
+        33
+      ],
+      "style": "hold"
+    }
+  ],
+  "drops": [
+    {
+      "at": "@vetIn",
+      "silence": 0.35,
+      "suck": 0.2
+    }
+  ],
+  "signature": {
+    "tick": "G6",
+    "tock": "D6",
+    "motif": [
+      0,
+      7,
+      14
+    ],
+    "rhythm": [
+      0,
+      0.5,
+      1.5
+    ]
+  },
+  "typing": "auto",
+  "payoff": "@vetIn",
+  "mix": {
+    "music": 0.85,
+    "sfx": 1.0,
+    "reverb": 1.0,
+    "sidechain": 0.55,
+    "duck_db": 3
+  },
+  "master": {
+    "ceiling": 0.77,
+    "fade": 1.3
+  }
+}

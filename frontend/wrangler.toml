@@ -1,0 +1,9 @@
+# Cloudflare Pages project for the React frontend.
+# Deploy from frontend/: npm run build && npx wrangler pages deploy
+name = "petpulse"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Where functions/api/[[path]].js forwards /api/* (the Render service URL).
+BACKEND_ORIGIN = "https://petpulse-api.onrender.com"

@@ -1,0 +1,633 @@
+{
+ "fps": 60,
+ "bpm": 100,
+ "total": 4668,
+ "pace": "calm",
+ "acts": {
+  "open": {
+   "from": 0,
+   "dur": 288
+  },
+  "pets": {
+   "from": 288,
+   "dur": 720
+  },
+  "care": {
+   "from": 1008,
+   "dur": 864
+  },
+  "share": {
+   "from": 1872,
+   "dur": 720
+  },
+  "vet": {
+   "from": 2592,
+   "dur": 1008
+  },
+  "home": {
+   "from": 3600,
+   "dur": 720
+  },
+  "lockup": {
+   "from": 4320,
+   "dur": 348
+  }
+ },
+ "cue": {
+  "ring": 108,
+  "intoForm": 288,
+  "nameClick": 360,
+  "typeName": 396,
+  "fields": 432,
+  "fieldsDone": 468,
+  "save1": 522,
+  "passport": 540,
+  "passportName": 576,
+  "passportTabs": 648,
+  "toMiso": 720,
+  "save2": 774,
+  "dashboard": 810,
+  "missoCard": 828,
+  "medForm": 1008,
+  "medSave": 1080,
+  "doseTile": 1116,
+  "cursorDose": 1152,
+  "doseClick": 1224,
+  "weightIn": 1440,
+  "weightAdd": 1512,
+  "weightSave": 1584,
+  "weightRoll": 1620,
+  "ledger": 1656,
+  "shareIn": 1872,
+  "findClick": 1926,
+  "found": 1944,
+  "cursorShare": 2016,
+  "shareClick": 2052,
+  "shared": 2070,
+  "askIn": 2232,
+  "sendClick": 2304,
+  "waiting": 2322,
+  "push": 2484,
+  "pushPeak": 2556,
+  "vetIn": 2592,
+  "pulledOut": 2664,
+  "inboxClick": 2808,
+  "glance": 2826,
+  "hopCare": 2988,
+  "hopSymptom": 3060,
+  "hopWeight": 3132,
+  "replyIn": 3168,
+  "replyClick": 3240,
+  "answered": 3258,
+  "visitIn": 3312,
+  "visitClick": 3384,
+  "visitSaved": 3402,
+  "homeIn": 3600,
+  "fromVisit": 3672,
+  "threadHome": 3816,
+  "replyHome": 3888,
+  "dashHome": 3960,
+  "dosesDue": 4032,
+  "pushHome": 4104,
+  "medallionFull": 4176,
+  "clear": 4248,
+  "badge": 4320,
+  "lockup": 4428,
+  "endLine": 4500,
+  "end": 4608
+ },
+ "copy": [
+  {
+   "id": "open.1",
+   "text": "Every pet",
+   "in": 0,
+   "resolved": 47,
+   "out": 284,
+   "words": 2,
+   "kind": "copy",
+   "chain": "open",
+   "mode": "build",
+   "read": [
+    [
+     47,
+     107
+    ],
+    [
+     202,
+     284
+    ]
+   ]
+  },
+  {
+   "id": "open.2",
+   "text": "gets a passport.",
+   "in": 144,
+   "resolved": 202,
+   "out": 284,
+   "words": 3,
+   "kind": "copy",
+   "chain": "open",
+   "mode": "build",
+   "read": [
+    [
+     202,
+     284
+    ]
+   ]
+  },
+  {
+   "id": "pets",
+   "text": "Two pets, two passports.",
+   "in": 864,
+   "resolved": 933,
+   "out": 1007,
+   "words": 4,
+   "kind": "copy",
+   "read": [
+    [
+     933,
+     1007
+    ]
+   ]
+  },
+  {
+   "id": "dose",
+   "text": "Log every dose.",
+   "in": 1296,
+   "resolved": 1354,
+   "out": 1420,
+   "words": 3,
+   "kind": "copy",
+   "read": [
+    [
+     1354,
+     1420
+    ]
+   ]
+  },
+  {
+   "id": "weight",
+   "text": "Track every weigh-in.",
+   "in": 1692,
+   "resolved": 1750,
+   "out": 1816,
+   "words": 3,
+   "kind": "copy",
+   "read": [
+    [
+     1750,
+     1816
+    ]
+   ]
+  },
+  {
+   "id": "share",
+   "text": "Share with your vet.",
+   "in": 2088,
+   "resolved": 2157,
+   "out": 2231,
+   "words": 4,
+   "kind": "copy",
+   "read": [
+    [
+     2157,
+     2231
+    ]
+   ]
+  },
+  {
+   "id": "ask",
+   "text": "Ask the vet.",
+   "in": 2340,
+   "resolved": 2398,
+   "out": 2464,
+   "words": 3,
+   "kind": "copy",
+   "read": [
+    [
+     2398,
+     2464
+    ]
+   ]
+  },
+  {
+   "id": "vet.1",
+   "text": "Your vet",
+   "in": 2700,
+   "resolved": 2747,
+   "out": 2984,
+   "words": 2,
+   "kind": "copy",
+   "chain": "vet",
+   "mode": "build",
+   "read": [
+    [
+     2747,
+     2807
+    ],
+    [
+     2902,
+     2984
+    ]
+   ]
+  },
+  {
+   "id": "vet.2",
+   "text": "sees it all.",
+   "in": 2844,
+   "resolved": 2902,
+   "out": 2984,
+   "words": 3,
+   "kind": "copy",
+   "chain": "vet",
+   "mode": "build",
+   "read": [
+    [
+     2902,
+     2984
+    ]
+   ]
+  },
+  {
+   "id": "rx.1",
+   "text": "One prescription,",
+   "in": 3456,
+   "resolved": 3503,
+   "out": 3758,
+   "words": 2,
+   "kind": "copy",
+   "chain": "rx",
+   "mode": "build",
+   "read": [
+    [
+     3503,
+     3563
+    ],
+    [
+     3676,
+     3758
+    ]
+   ]
+  },
+  {
+   "id": "rx.2",
+   "text": "already in Meds.",
+   "in": 3618,
+   "resolved": 3676,
+   "out": 3758,
+   "words": 3,
+   "kind": "copy",
+   "chain": "rx",
+   "mode": "build",
+   "read": [
+    [
+     3676,
+     3758
+    ]
+   ]
+  },
+  {
+   "id": "wordmark",
+   "text": "PetPulse",
+   "in": 4392,
+   "resolved": 4428,
+   "out": 4668,
+   "words": 1,
+   "kind": "copy",
+   "read": [
+    [
+     4428,
+     4578
+    ]
+   ]
+  },
+  {
+   "id": "course",
+   "text": "Final project, SCE 2026",
+   "in": 4500,
+   "resolved": 4569,
+   "out": 4668,
+   "words": 4,
+   "kind": "copy",
+   "read": [
+    [
+     4569,
+     4668
+    ]
+   ]
+  }
+ ],
+ "events": [
+  {
+   "f": 31,
+   "kind": "text",
+   "weight": 0.7,
+   "pan": 0,
+   "id": "open:text-open.1"
+  },
+  {
+   "f": 108,
+   "kind": "bell",
+   "weight": 0.6,
+   "pan": 0,
+   "id": "open:ring"
+  },
+  {
+   "f": 186,
+   "kind": "text",
+   "weight": 0.7,
+   "pan": 0,
+   "id": "open:text-open.2"
+  },
+  {
+   "f": 360,
+   "kind": "click",
+   "weight": 1,
+   "pan": -0.125,
+   "id": "pets:click1"
+  },
+  {
+   "f": 398,
+   "kind": "key",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "pets:key1"
+  },
+  {
+   "f": 402,
+   "kind": "key",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "pets:key2"
+  },
+  {
+   "f": 405,
+   "kind": "key",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "pets:key3"
+  },
+  {
+   "f": 408,
+   "kind": "key",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "pets:key4"
+  },
+  {
+   "f": 412,
+   "kind": "key",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "pets:key5"
+  },
+  {
+   "f": 415,
+   "kind": "key",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "pets:key6"
+  },
+  {
+   "f": 419,
+   "kind": "key",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "pets:key7"
+  },
+  {
+   "f": 522,
+   "kind": "click",
+   "weight": 1,
+   "pan": -0.2,
+   "id": "pets:click2"
+  },
+  {
+   "f": 774,
+   "kind": "click",
+   "weight": 1,
+   "pan": -0.2,
+   "id": "pets:click3"
+  },
+  {
+   "f": 828,
+   "kind": "land",
+   "weight": 0.9,
+   "pan": 0,
+   "variant": "light",
+   "id": "pets:miso-card"
+  },
+  {
+   "f": 917,
+   "kind": "text",
+   "weight": 0.7,
+   "pan": 0,
+   "id": "pets:text-pets"
+  },
+  {
+   "f": 1080,
+   "kind": "click",
+   "weight": 1,
+   "pan": -0.25,
+   "id": "care:click4"
+  },
+  {
+   "f": 1224,
+   "kind": "click",
+   "weight": 1,
+   "pan": -0.037,
+   "id": "care:click5"
+  },
+  {
+   "f": 1237,
+   "kind": "click",
+   "weight": 1,
+   "pan": 0,
+   "variant": "confirm",
+   "id": "care:dose-given"
+  },
+  {
+   "f": 1338,
+   "kind": "text",
+   "weight": 0.7,
+   "pan": 0,
+   "id": "care:text-dose"
+  },
+  {
+   "f": 1512,
+   "kind": "click",
+   "weight": 1,
+   "pan": 0.337,
+   "id": "care:click6"
+  },
+  {
+   "f": 1584,
+   "kind": "click",
+   "weight": 1,
+   "pan": -0.225,
+   "id": "care:click7"
+  },
+  {
+   "f": 1627,
+   "kind": "tick",
+   "weight": 0.9,
+   "pan": 0,
+   "variant": "crisp",
+   "id": "care:weight-roll"
+  },
+  {
+   "f": 1734,
+   "kind": "text",
+   "weight": 0.7,
+   "pan": 0,
+   "id": "care:text-weight"
+  },
+  {
+   "f": 1926,
+   "kind": "click",
+   "weight": 1,
+   "pan": 0.337,
+   "id": "share:click8"
+  },
+  {
+   "f": 1944,
+   "kind": "click",
+   "weight": 0.8,
+   "pan": 0,
+   "variant": "confirm",
+   "id": "share:vet-found"
+  },
+  {
+   "f": 2052,
+   "kind": "click",
+   "weight": 1,
+   "pan": -0.2,
+   "id": "share:click9"
+  },
+  {
+   "f": 2141,
+   "kind": "text",
+   "weight": 0.7,
+   "pan": 0,
+   "id": "share:text-share"
+  },
+  {
+   "f": 2304,
+   "kind": "click",
+   "weight": 1,
+   "pan": -0.2,
+   "id": "share:click10"
+  },
+  {
+   "f": 2382,
+   "kind": "text",
+   "weight": 0.7,
+   "pan": 0,
+   "id": "share:text-ask"
+  },
+  {
+   "f": 2514,
+   "kind": "whoosh",
+   "weight": 0.9,
+   "pan": 0,
+   "apexFrac": 0.278,
+   "dur": 108,
+   "id": "share:push-in"
+  },
+  {
+   "f": 2731,
+   "kind": "text",
+   "weight": 0.7,
+   "pan": 0,
+   "id": "vet:text-vet.1"
+  },
+  {
+   "f": 2808,
+   "kind": "click",
+   "weight": 1,
+   "pan": -0.037,
+   "id": "vet:click11"
+  },
+  {
+   "f": 2886,
+   "kind": "text",
+   "weight": 0.7,
+   "pan": 0,
+   "id": "vet:text-vet.2"
+  },
+  {
+   "f": 3240,
+   "kind": "click",
+   "weight": 1,
+   "pan": -0.225,
+   "id": "vet:click12"
+  },
+  {
+   "f": 3258,
+   "kind": "pop",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "vet:answered"
+  },
+  {
+   "f": 3384,
+   "kind": "click",
+   "weight": 1,
+   "pan": -0.225,
+   "id": "vet:click13"
+  },
+  {
+   "f": 3402,
+   "kind": "pop",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "vet:visit-saved"
+  },
+  {
+   "f": 3487,
+   "kind": "text",
+   "weight": 0.7,
+   "pan": 0,
+   "id": "vet:text-rx.1"
+  },
+  {
+   "f": 3660,
+   "kind": "text",
+   "weight": 0.7,
+   "pan": 0,
+   "id": "home:text-rx.2"
+  },
+  {
+   "f": 4132,
+   "kind": "whoosh",
+   "weight": 0.8,
+   "pan": 0,
+   "apexFrac": 0.275,
+   "dur": 102,
+   "id": "home:push-home"
+  },
+  {
+   "f": 4270,
+   "kind": "whoosh",
+   "weight": 0.6,
+   "pan": 0,
+   "apexFrac": 0.5,
+   "dur": 44,
+   "id": "home:stage-clears"
+  },
+  {
+   "f": 4411,
+   "kind": "hit",
+   "weight": 1,
+   "pan": 0,
+   "id": "lockup:lockup"
+  },
+  {
+   "f": 4553,
+   "kind": "text",
+   "weight": 0.7,
+   "pan": 0,
+   "id": "lockup:text-course"
+  }
+ ]
+}

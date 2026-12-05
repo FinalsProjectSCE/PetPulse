@@ -1,6 +1,6 @@
 # PetPulse Roadmap
 
-Last updated: 2026-12-04. Story numbers: PET-<n> = US-<n> (see `CLAUDE.md` for the FR of each story).
+Last updated: 2026-12-05. Story numbers: PET-<n> = US-<n> (see `CLAUDE.md` for the FR of each story).
 Each story's spec, plan and checklist live in `docs/PET-<n>-<slug>/`.
 
 ## Done
@@ -21,25 +21,25 @@ Each story's spec, plan and checklist live in `docs/PET-<n>-<slug>/`.
 | M3 (PET-26) | PET-16 | Vet access per pet (VIEW / EDIT), enforced everywhere | `PET-16-vet-access/` |
 | M3 | PET-21 | Sharing with family and caregivers (VIEW / RECORD / EDIT) | `PET-21-family-sharing/` |
 | M4 (PET-27) | PET-10 | Vet opens a shared patient: At a glance + full sections | `PET-10-vet-medical-file/` |
-| M4 | PET-11 | Vet visit summaries with prescriptions that become medicines (committed on its branch, waiting for PR/merge) | `PET-11-visit-summary/` |
+| M4 | PET-11 | Vet visit summaries with prescriptions that become medicines; the pet's owner can also edit or delete visits | `PET-11-visit-summary/` |
+| M4 | PET-14 | Consultations with a vet: private owner ↔ vet threads, documents attached, vet inbox | `PET-14-vet-consultations/` |
+| M5 (PET-28) | PET-7 | Medical documents (PDF / photo), in the medical file and At a glance | `PET-7-medical-documents/` |
+| — | UI | "Living Pet Passport" redesign across all screens (PR #38) | `design-system/petpulse/MASTER.md`, `UI-owner-redesign/` |
 
 ## Next, in the agreed order
 
-1. **PET-7: Medical documents** (US-7). Moved ahead of its Milestone 5 slot because PET-14 and PET-9 need it. Documents join the medical file (the Documents filter and `DOCUMENT` event type already exist) and the vet's At a glance.
-2. **PET-14: Consultations with a vet** (US-14), Milestone 4.
-3. **PET-9: Medical summary and PDF export** (US-9), Milestone 3. Can reuse `summary.build_summary`.
-4. **PET-8: AI extraction from documents (OCR)** (US-8), Milestone 5. Builds on PET-7.
-5. **PET-13: Nearby clinics and dog parks map** (US-13), Milestone 5. Independent; can move.
+1. **PET-9: Medical summary and PDF export** (US-9), Milestone 3. Can reuse `summary.build_summary`; PET-7 documents are now available.
+2. **PET-8: AI extraction from documents (OCR)** (US-8), Milestone 5. Builds on PET-7.
+3. **PET-13: Nearby clinics and dog parks map** (US-13), Milestone 5. Independent; can move.
 
-Also in Milestone 2 per Jira: PET-17 and PET-12 (done or ready on their branches; check before closing the milestone).
+Also in Milestone 2 per Jira: PET-17 and PET-12 (no branch for either on this machine; check Jira before closing the milestone).
 
 ## Open questions
 
-- **PET-11:** should the pet's owner also be able to edit or delete a vet's visit (owner-or-author, like medicines)? Today only the author can, so a visit whose author deleted their account can't be removed by anyone.
+None right now.
 
 ## Before starting the next story
 
-1. PET-11 merged into `main`.
-2. New branch created from the latest `main` (`git merge-base --is-ancestor origin/main HEAD`).
-3. Answer the open question above.
-4. Paste the story (Hebrew from `docs/פרוייקט גמר.docx` is fine) to start design → docs → TDD → final review.
+1. New branch created from the latest `main` (`git merge-base --is-ancestor origin/main HEAD`).
+2. Start a fresh Claude session for the story (`/clear`), so earlier stories' context isn't re-sent.
+3. Paste the story (Hebrew from `docs/פרוייקט גמר.docx` is fine) to start design → docs → TDD → final review.

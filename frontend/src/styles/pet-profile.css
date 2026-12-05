@@ -460,6 +460,10 @@
 .ppp-gq.tone-soon { border-left-color: #d97706; }
 .ppp-gq.tone-ok { border-left-color: var(--pp-ok); }
 .ppp-gq.tone-teal { border-left-color: var(--pp-teal); }
+.ppp-gq.tone-brass { border-left-color: var(--pp-brass); }
+
+/* An odd last quadrant (PET-7 Recent documents) spans the full row. */
+.ppp-glance-grid > .ppp-gq:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 .ppp-gq-head {
   display: flex;
@@ -493,6 +497,7 @@
 
 .ppp-gq.tone-terra .ppp-gq-icon { background: var(--pp-terra-soft); color: var(--pp-terra); }
 .ppp-gq.tone-due .ppp-gq-icon { background: var(--pp-due-bg); color: var(--pp-due); }
+.ppp-gq.tone-brass .ppp-gq-icon { background: #f6edd6; color: #7a5a12; }
 .ppp-gq.tone-soon .ppp-gq-icon { background: var(--pp-soon-bg); color: var(--pp-soon); }
 .ppp-gq.tone-ok .ppp-gq-icon { background: var(--pp-ok-bg); color: var(--pp-ok); }
 
@@ -1474,6 +1479,172 @@
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--pp-ink);
+}
+
+/* ---------- 2b. Documents (PET-7) — Brass-Tabbed File Sheets with Preview ---------- */
+.ppp-leaf.tone-brass .ppp-leaf-month { background: var(--pp-brass); color: var(--pp-ink); }
+
+.ppp-doc-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 1.05rem;
+}
+
+.ppp-doc-card {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 20px;
+  border: 1px solid var(--pp-rule);
+  border-top: 4px solid var(--pp-brass);
+  background: linear-gradient(180deg, #fffdf9 0%, var(--pp-linen) 100%);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.16s ease;
+}
+
+.ppp-doc-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--pp-rule-strong);
+  border-top-color: var(--pp-brass);
+  box-shadow: 0 18px 34px -24px rgba(22, 32, 28, 0.32);
+}
+
+.ppp-doc-preview {
+  align-self: start;
+}
+
+.ppp-doc-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 96px;
+  height: 120px;
+  border-radius: var(--pp-radius-sm);
+  border: 1px solid var(--pp-rule);
+  background: var(--pp-card-solid);
+  object-fit: cover;
+  font-size: 0.72rem;
+  color: var(--pp-ink-2);
+  text-align: center;
+}
+
+.ppp-doc-thumb.is-pdf {
+  color: var(--pp-ink);
+  background: repeating-linear-gradient(180deg, var(--pp-card-solid) 0 14px, var(--pp-oat) 14px 15px);
+}
+
+.ppp-doc-thumb.is-pdf svg {
+  width: 30px;
+  height: 30px;
+}
+
+.ppp-doc-thumb-stamp {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--pp-brass);
+  background: var(--pp-card-solid);
+  font-family: var(--pp-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  rotate: -4deg;
+}
+
+.ppp-doc-thumb.is-loading {
+  background: var(--pp-oat);
+}
+
+.ppp-doc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.ppp-doc-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.ppp-doc-title-wrap {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ppp-doc-type {
+  align-self: flex-start;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  background: var(--pp-oat);
+  font-family: var(--pp-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pp-ink);
+}
+
+.ppp-doc-name {
+  font-family: var(--pp-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--pp-ink);
+  overflow-wrap: anywhere;
+}
+
+.ppp-doc-date,
+.ppp-doc-meta,
+.ppp-doc-picked {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--pp-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.ppp-doc-notes {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--pp-ink);
+  white-space: pre-wrap;
+}
+
+.ppp-doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ppp-doc-actions .btn-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+}
+
+.ppp-doc-none {
+  margin: 0;
+  color: var(--pp-ink-2);
+}
+
+@media (max-width: 480px) {
+  .ppp-doc-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .ppp-doc-thumb {
+    width: 72px;
+    height: 92px;
+  }
 }
 
 /* ---------- 3. Weight — 3-Stat Bento Strip + Chart + Compact Ledger ---------- */

@@ -4,29 +4,15 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
-from accounts.models import User
 from medications.models import Medication
 from medications.serializers import MedicationSerializer
-from sharing.serializers import person_name
+from sharing.serializers import author_line
 
 from .models import VetVisit
 
 DETAIL_FIELDS = ("diagnosis", "treatment", "recommendations")
 MAX_PRESCRIPTIONS = 10
 PRESCRIPTION_FIELDS = ("id", "name", "dosage", "frequency", "dose_times", "start_date", "end_date")
-
-
-def author_line(visit: VetVisit) -> str:
-    """Who wrote the visit: "Dr. David Cohen · Haifa Vet Center", "Noa Mizrahi (owner)" or just the name."""
-    user = visit.created_by
-    if user is None:
-        return "A deleted account"
-    name = person_name(user)
-    if user.role == User.Role.VETERINARIAN and user.clinic_name:
-        return f"{name} · {user.clinic_name}"
-    if user.id == visit.pet.owner_id:
-        return f"{name} (owner)"
-    return name
 
 
 class PrescriptionLineSerializer(serializers.Serializer):
@@ -69,7 +55,7 @@ class VisitSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "created_at", "updated_at"]
 
     def get_author(self, visit: VetVisit) -> str:
-        return author_line(visit)
+        return author_line(visit.created_by, visit.pet)
 
     def get_mine(self, visit: VetVisit) -> bool:
         """True if the signed-in user wrote it (the screen shows Edit and Delete)."""

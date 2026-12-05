@@ -6,6 +6,7 @@ from rest_framework.test import APIClient
 
 from accounts.models import User
 from care.models import CareRecord
+from documents.models import Document
 from medical_file.timeline import build_timeline
 from medications.models import Medication
 from pets.models import Pet
@@ -90,10 +91,26 @@ class US10SummaryTests(SummaryTestCase):
         self.assertEqual(len(events), 5)
         self.assertEqual(events, build_timeline(self.pet, TODAY)[:5])
 
+    def test_recent_documents_are_the_newest_three_by_document_date(self):
+        """PET-7 (AC6): the vet sees the newest papers first."""
+        made = [
+            Document.objects.create(
+                pet=self.pet, name=f"Doc {n}", doc_type="LAB", document_date=days(-n * 30), kind="PDF",
+                content_type="application/pdf", data=b"%PDF-", size=5, created_by=self.owner,
+            )
+            for n in (3, 0, 2, 1)
+        ]
+        docs = build_summary(self.pet, TODAY)["recent_documents"]
+        self.assertEqual([d["name"] for d in docs], ["Doc 0", "Doc 1", "Doc 2"])
+        self.assertEqual(docs[0], {
+            "id": made[1].id, "name": "Doc 0", "doc_type": "LAB", "doc_type_label": "Lab result",
+            "document_date": days(0).isoformat(), "kind": "PDF",
+        })
+
     def test_empty_pet(self):
         self.assertEqual(
             build_summary(self.pet, TODAY),
-            {"active_medications": [], "care_attention": [], "open_symptoms": [], "recent_events": []},
+            {"active_medications": [], "care_attention": [], "open_symptoms": [], "recent_events": [], "recent_documents": []},
         )
 
 
@@ -110,7 +127,7 @@ class US10SummaryAccessTests(SummaryTestCase):
         grant = PetAccess.objects.create(pet=self.pet, user=vet, level="VIEW", granted_by=self.owner)
         response = client.get(summary_url(self.pet.pk))
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(set(response.json()), {"active_medications", "care_attention", "open_symptoms", "recent_events"})
+        self.assertEqual(set(response.json()), {"active_medications", "care_attention", "open_symptoms", "recent_events", "recent_documents"})
         grant.delete()
         self.assertEqual(client.get(summary_url(self.pet.pk)).status_code, 404)  # access removed
 

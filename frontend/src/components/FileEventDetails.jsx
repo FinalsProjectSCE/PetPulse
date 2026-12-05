@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { apiFetch } from "../lib/api";
 import { CATEGORY } from "../lib/careNames";
+import { fileSizeLabel } from "../lib/documents";
 import { medLine } from "../lib/glance";
 import { showDate, showDateTime } from "../lib/petAge";
+import useDocumentFile from "../hooks/useDocumentFile";
+import { IconDownload, IconOpen } from "../ui/Icons";
 import AttachmentView from "./AttachmentView";
 import { SEVERITY } from "./SymptomForm";
 
 // Each timeline section and the endpoint its records come from.
-const ENDPOINT = { care: "care", meds: "medications", symptoms: "symptoms", weight: "weights", visits: "visits" };
+const ENDPOINT = { care: "care", meds: "medications", symptoms: "symptoms", weight: "weights", visits: "visits", documents: "documents" };
 
 const DUE = { OVERDUE: "Overdue", DUE_SOON: "Due soon", UP_TO_DATE: "Up to date" };
 
@@ -63,7 +66,39 @@ function visitRows(r) {
   ];
 }
 
-const ROWS = { care: careRows, meds: medicationRows, symptoms: symptomRows, weight: weightRows, visits: visitRows };
+function documentRows(r) {
+  return [
+    ["Name", r.name],
+    ["Type", r.doc_type_label],
+    ["Date on the document", showDate(r.document_date)],
+    ["Uploaded", `${showDateTime(r.uploaded_at)} · ${fileSizeLabel(r.size)}`],
+    ["Uploaded by", r.uploaded_by],
+    ["Notes", r.notes],
+  ];
+}
+
+const ROWS = {
+  care: careRows, meds: medicationRows, symptoms: symptomRows, weight: weightRows, visits: visitRows, documents: documentRows,
+};
+
+/** PET-7: View and Download for a document event. */
+function DocumentFileActions({ petId, doc }) {
+  const file = useDocumentFile(petId);
+  const busy = file.busyId === doc.id;
+  return (
+    <div className="ppp-doc-actions">
+      <button type="button" className="btn-line btn-small" onClick={() => file.view(doc)} disabled={busy}>
+        <IconOpen />
+        View
+      </button>
+      <button type="button" className="btn-line btn-small" onClick={() => file.download(doc)} disabled={busy}>
+        <IconDownload />
+        Download
+      </button>
+      {file.error && <p className="field-error" role="alert">{file.error}</p>}
+    </div>
+  );
+}
 
 /** PET-19 (AC4): loads one event's record from its own endpoint and shows all of its details. */
 export default function FileEventDetails({ petId, item, onGone }) {
@@ -103,6 +138,7 @@ export default function FileEventDetails({ petId, item, onGone }) {
           </div>
         ))}
       </dl>
+      {item.section === "documents" && <DocumentFileActions petId={petId} doc={record} />}
       {item.section === "symptoms" && record.attachments.length > 0 && (
         <section aria-labelledby="file-attachments-title">
           <h4 id="file-attachments-title" className="file-details-heading">Attachments</h4>

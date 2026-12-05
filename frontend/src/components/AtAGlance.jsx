@@ -3,6 +3,7 @@ import { apiFetch } from "../lib/api";
 import { onRecordsChanged } from "../lib/recordsChanged";
 import {
   CareGlanceRow,
+  DocumentGlanceRow,
   GlanceQuadrant,
   MedGlanceRow,
   RecentGlanceRow,
@@ -14,6 +15,7 @@ import {
   IconActivity,
   IconCapsule,
   IconChevronDown,
+  IconDocument,
   IconShield,
   IconStethoscope,
   IconTimeline,
@@ -21,7 +23,7 @@ import {
 
 /**
  * PET-10 (US-10): the vet's "At a glance" exam-room triage board for one patient:
- * active medicines, vaccinations & treatments due, open symptoms, and latest file entries.
+ * active medicines, vaccinations & treatments due, open symptoms, latest file entries and recent documents (PET-7).
  * Reloads when a record changes; `onAccessLost()` runs when the server answers 404.
  */
 export default function AtAGlance({ pet, onAccessLost }) {
@@ -151,6 +153,20 @@ export default function AtAGlance({ pet, onAccessLost }) {
             >
               {summary.recent_events.map((event) => (
                 <RecentGlanceRow key={event.id} event={event} />
+              ))}
+            </GlanceQuadrant>
+
+            <GlanceQuadrant
+              id="documents"
+              title="Recent documents"
+              icon={IconDocument}
+              tone="brass"
+              count={summary.recent_documents.length}
+              countLabel={`${summary.recent_documents.length} newest`}
+              empty="No documents uploaded yet."
+            >
+              {summary.recent_documents.map((doc) => (
+                <DocumentGlanceRow key={doc.id} doc={doc} />
               ))}
             </GlanceQuadrant>
           </div>

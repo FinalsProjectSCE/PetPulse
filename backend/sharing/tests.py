@@ -233,6 +233,7 @@ class US16EnforcementTests(SharingTestCase):
     def setUp(self):
         super().setUp()
         from care.models import CareRecord
+        from documents.models import Document
         from medications.models import Medication
         from reminders.models import Reminder
         from symptoms.models import SymptomAttachment, SymptomLog
@@ -260,6 +261,10 @@ class US16EnforcementTests(SharingTestCase):
             pet=self.pet, kind="VET_VISIT", title="Check-up", due_at=now - timedelta(hours=1), created_by=self.owner
         )
         WeightEntry.objects.create(pet=self.pet, weight_kg="30", measured_on=timezone.localdate(), created_by=self.owner)
+        self.document = Document.objects.create(
+            pet=self.pet, name="Blood test", doc_type="LAB", document_date=timezone.localdate(), kind="PDF",
+            content_type="application/pdf", data=b"%PDF-", size=5, created_by=self.owner,
+        )
 
     def base(self) -> str:
         return f"/api/pets/{self.pet.pk}"
@@ -269,7 +274,7 @@ class US16EnforcementTests(SharingTestCase):
         return [
             f"{b}/", f"{b}/care/", f"{b}/care/{self.care.pk}/", f"{b}/medications/", f"{b}/symptoms/",
             f"{b}/symptoms/{self.symptom.pk}/attachments/{self.file.pk}/", f"{b}/reminders/",
-            f"{b}/weights/", f"{b}/medical-file/",
+            f"{b}/weights/", f"{b}/medical-file/", f"{b}/documents/", f"{b}/documents/{self.document.pk}/file/",
         ]
 
     def writes(self) -> list[tuple[str, str, dict]]:
@@ -280,6 +285,7 @@ class US16EnforcementTests(SharingTestCase):
             ("post", f"{b}/symptoms/{self.symptom.pk}/attachments/", {}),
             ("post", f"{b}/reminders/{self.reminder.pk}/done/", {}),
             ("post", f"{b}/weights/", {"weight_kg": "31", "measured_on": timezone.localdate().isoformat()}),
+            ("patch", f"{b}/documents/{self.document.pk}/", {"name": "Renamed"}),
         ]
 
     def test_ac2_view_vet_reads_every_record_type(self):

@@ -4,6 +4,7 @@ import { petTag } from "../lib/fx3d";
 import { petAge, showDate } from "../lib/petAge";
 import { isOwner, levelLabel, sharedBy } from "../lib/sharing";
 import CarePanel from "./CarePanel";
+import DocumentsPanel from "./DocumentsPanel";
 import MedicalFilePanel from "./MedicalFilePanel";
 import VisitsPanel from "./VisitsPanel";
 import MedicationsPanel from "./MedicationsPanel";
@@ -128,6 +129,7 @@ export default function PetProfile({ pet, initialSection = "file", onBack, onEdi
         <div className="ppp-sheets">
           <MedicalFilePanel pet={pet} />
           <VisitsPanel pet={pet} />
+          <DocumentsPanel pet={pet} />
           <WeightPanel pet={pet} onWeightChanged={(weight_kg) => onPetChanged({ ...pet, weight_kg })} />
           <CarePanel pet={pet} />
           <MedicationsPanel pet={pet} />

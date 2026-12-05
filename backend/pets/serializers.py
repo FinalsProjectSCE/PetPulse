@@ -16,20 +16,24 @@ from .models import Pet
 MAX_AGE = timedelta(days=round(50 * 365.25)) #Max age of 50 years.
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024          #5MB
 MAX_PIXELS = 40_000_000  # 40 megapixels;
+TOO_MANY_PIXELS = "Photo is too large. Use one under 40 megapixels."
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
 PHOTO_SIZE = (512, 512) #max width, height.
 
 
-def process_photo(upload, size=PHOTO_SIZE) -> bytes:
-    """Validate an uploaded image and re-encode it as a JPEG no larger than `size`, with no EXIF (no GPS location)."""
+def process_photo(upload, size=PHOTO_SIZE, max_bytes=MAX_UPLOAD_BYTES) -> bytes:
+    """Validate an uploaded image and re-encode it as a JPEG no larger than `size`, with no EXIF (no GPS location).
+
+    `max_bytes` lets medical documents (PET-7) take larger scans; pet and symptom photos keep 5 MB.
+    """
     
     #to check what is uploaded is a file (an image is considered a file), if someone sent plaintext we reject.
     if not hasattr(upload, "read"):
         raise serializers.ValidationError("Upload a JPEG, PNG or WebP image file.")
 
     #Size check before opening the image.
-    if upload.size > MAX_UPLOAD_BYTES:
-        raise serializers.ValidationError("Photo must be 5 MB or smaller.")
+    if upload.size > max_bytes:
+        raise serializers.ValidationError(f"Photo must be {max_bytes // (1024 * 1024)} MB or smaller.")
     
     try:
 
@@ -37,7 +41,7 @@ def process_photo(upload, size=PHOTO_SIZE) -> bytes:
         if img.format not in ALLOWED_FORMATS:
             raise serializers.ValidationError("Upload a JPEG, PNG or WebP image file.")
         if img.width * img.height > MAX_PIXELS:
-            raise serializers.ValidationError("Photo is too large. Use one under 40 megapixels.")
+            raise serializers.ValidationError(TOO_MANY_PIXELS)
         img = ImageOps.exif_transpose(img)  # keep phone photos upright once EXIF is gone
         img.thumbnail(size)
 

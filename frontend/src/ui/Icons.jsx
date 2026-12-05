@@ -240,6 +240,26 @@ export function IconDocument() {
   );
 }
 
+export function IconDownload() {
+  return (
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10 3.5v9" />
+      <path d="M6 8.8l4 4 4-4" />
+      <path d="M4 16.2h12" />
+    </svg>
+  );
+}
+
+export function IconOpen() {
+  return (
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11.5 3.5h5v5" />
+      <path d="M16.5 3.5L9.5 10.5" />
+      <path d="M14.5 11.5v3.6a1.4 1.4 0 0 1-1.4 1.4H4.9a1.4 1.4 0 0 1-1.4-1.4V6.9a1.4 1.4 0 0 1 1.4-1.4h3.6" />
+    </svg>
+  );
+}
+
 export function IconClock() {
   return (
     <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

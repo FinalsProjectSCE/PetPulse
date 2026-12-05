@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { apiFetch, errorText } from "../api";
 import { localDateTime, showDate, showDateTime } from "../petAge";
 import { KINDS, REPEATS, announceDueChanged, doneBody, fixableInDoneDialog, reminderStatus } from "../reminders";
+import { canChange, canEdit, canRecordCare } from "../sharing";
 import RecordSection from "./RecordSection";
 import ReminderForm from "./ReminderForm";
 
@@ -128,7 +129,7 @@ export default function RemindersPanel({ pet }) {
       id="reminders"
       title="Reminders"
       action={
-        !editing && (
+        !editing && canEdit(pet) && (
           <button type="button" className="btn-line btn-small" onClick={() => openForm("new")}>
             Add reminder
           </button>
@@ -195,21 +196,25 @@ export default function RemindersPanel({ pet }) {
                   <div className="med-card-actions">
                     {!r.done_at && (
                       <>
-                        {r.can_mark_done && (
+                        {r.can_mark_done && canRecordCare(pet) && (
                           <button type="button" className="btn-3d btn-inline btn-small" onClick={() => askDone(r)} disabled={busy}
                             aria-label={`Mark ${r.title} as done`}>
                             Mark done
                           </button>
                         )}
-                        <button type="button" className="btn-line btn-small" onClick={() => openForm(r)} aria-label={`Edit ${r.title}`}>
-                          Edit
-                        </button>
+                        {canChange(pet, r) && (
+                          <button type="button" className="btn-line btn-small" onClick={() => openForm(r)} aria-label={`Edit ${r.title}`}>
+                            Edit
+                          </button>
+                        )}
                       </>
                     )}
-                    <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(r)}
-                      aria-label={`Delete ${r.title}`}>
-                      Delete
-                    </button>
+                    {canChange(pet, r) && (
+                      <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(r)}
+                        aria-label={`Delete ${r.title}`}>
+                        Delete
+                      </button>
+                    )}
                   </div>
                 </li>
                 );

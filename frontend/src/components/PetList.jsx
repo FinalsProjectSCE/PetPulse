@@ -1,6 +1,7 @@
 import React from "react";
 import { petStatus, relativeDay } from "../dashboard";
 import { petAge } from "../petAge";
+import { isOwner, sharedBy } from "../sharing";
 import useTilt from "../useTilt";
 
 export const SPECIES = { DOG: "Dog", CAT: "Cat", BIRD: "Bird", RABBIT: "Rabbit", OTHER: "Other" };
@@ -36,6 +37,7 @@ function PetCard({ pet, status, onOpen }) {
       <span className="pet-card-text">
         <strong>{pet.name}</strong>
         <span>{[pet.breed || SPECIES[pet.species], petAge(pet.birth_date, pet.birth_date_is_estimate)].join(" · ")}</span>
+        {!isOwner(pet) && <span className="pet-card-shared">{sharedBy(pet)}</span>}
         <PetStatusLine status={status} />
       </span>
     </button>

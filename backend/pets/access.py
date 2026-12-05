@@ -5,7 +5,7 @@ from weights.models import WeightEntry
 
 from .models import Pet
 
-OWNER = "OWNER"  # my_access of the pet's owner; shared pets carry the grant's level (VIEW or EDIT)
+OWNER = "OWNER"  # my_access of the pet's owner; shared pets carry the grant's level (VIEW, RECORD or EDIT)
 
 
 def latest_weight():
@@ -18,7 +18,7 @@ def accessible_pets(user):
     """
     The one access rule for pets and their records: the user's own pets plus pets shared with them (PET-16).
     Each pet carries `weight_kg`, its latest measurement (None if it has none),
-    and `my_access`: OWNER, EDIT or VIEW.
+    and `my_access`: OWNER, EDIT, RECORD or VIEW.
     """
     grants = PetAccess.objects.filter(user=user)
     # A subquery, not a join: a pet shared with several vets must still appear once.
@@ -36,6 +36,11 @@ def accessible_pets(user):
 def can_edit(pet) -> bool:
     """Whether the caller may write the pet's records; `pet` must come from accessible_pets."""
     return pet.my_access in (OWNER, PetAccess.Level.EDIT)
+
+
+def can_record_care(pet) -> bool:
+    """PET-21: whether the caller may mark doses given and reminders done (owner, EDIT or RECORD)."""
+    return can_edit(pet) or pet.my_access == PetAccess.Level.RECORD
 
 
 def owner_or_author(user, pet, record) -> bool:

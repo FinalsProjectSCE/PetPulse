@@ -1,20 +1,20 @@
 import React, { useState } from "react";
 import { apiFetch } from "../api";
-import { LEVELS, vetLabel } from "../vetAccess";
+import { LEVELS, personLabel, roleLabel } from "../sharing";
 
-/** First message the server gave for one field, e.g. err.fields.email → "No veterinarian account uses this email." */
+/** First message the server gave for one field, e.g. err.fields.email → "No PetPulse account uses this email." */
 function fieldError(err, field) {
   const messages = err.fields?.[field];
   return Array.isArray(messages) ? messages[0] : messages || "";
 }
 
 /**
- * PET-16: give one vet access to this pet. The owner types the vet's email, sees who it is (name and clinic),
- * picks a level and confirms. There is no search: only an exact email finds a vet.
+ * PET-16 / PET-21: share this pet with one person (a vet, family member or caregiver). The owner types their email,
+ * sees who it is, picks a level and confirms. There is no search: only an exact email finds someone.
  */
-export default function VetAccessForm({ pet, onGranted, onCancel }) {
+export default function ShareForm({ pet, onShared, onCancel }) {
   const [email, setEmail] = useState("");
-  const [vet, setVet] = useState(null); // the found vet, shown for confirmation
+  const [person, setPerson] = useState(null); // the account found, shown for confirmation
   const [level, setLevel] = useState("VIEW");
   const [emailError, setEmailError] = useState("");
   const [error, setError] = useState("");
@@ -23,7 +23,7 @@ export default function VetAccessForm({ pet, onGranted, onCancel }) {
 
   function changeEmail(e) {
     setEmail(e.target.value);
-    setVet(null); // a different email must be found again before granting
+    setPerson(null); // a different email must be found again before sharing
     setEmailError("");
   }
 
@@ -33,7 +33,7 @@ export default function VetAccessForm({ pet, onGranted, onCancel }) {
     setEmailError("");
     setBusy(true);
     try {
-      setVet(await apiFetch(`${base}lookup/?email=${encodeURIComponent(email.trim())}`));
+      setPerson(await apiFetch(`${base}lookup/?email=${encodeURIComponent(email.trim())}`));
     } catch (err) {
       fieldError(err, "email") ? setEmailError(fieldError(err, "email")) : setError(err.message);
     } finally {
@@ -41,16 +41,16 @@ export default function VetAccessForm({ pet, onGranted, onCancel }) {
     }
   }
 
-  async function handleGrant() {
+  async function handleShare() {
     setError("");
     setBusy(true);
     try {
       const row = await apiFetch(base, { method: "POST", body: JSON.stringify({ email: email.trim(), level }) });
-      onGranted(row);
+      onShared(row);
     } catch (err) {
       if (fieldError(err, "email")) {
         setEmailError(fieldError(err, "email"));
-        setVet(null);
+        setPerson(null);
       } else {
         setError(err.message);
       }
@@ -60,27 +60,31 @@ export default function VetAccessForm({ pet, onGranted, onCancel }) {
 
   return (
     <form className="med-form" onSubmit={handleFind}>
-      <h4 className="med-form-title">Give a vet access to {pet.name}</h4>
+      <h4 className="med-form-title">Share {pet.name}</h4>
       {error && <div className="error-alert" role="alert">{error}</div>}
 
-      <label htmlFor="access-email">Vet’s email</label>
+      <label htmlFor="access-email">Their email</label>
       <div className="access-find">
         <input id="access-email" type="email" className="layer-3-input" value={email} onChange={changeEmail}
           autoComplete="off" required aria-invalid={Boolean(emailError)}
-          aria-describedby={emailError ? "access-email-error" : vet ? undefined : "access-email-hint"} />
+          aria-describedby={emailError ? "access-email-error" : person ? undefined : "access-email-hint"} />
         <button type="submit" className="btn-line" disabled={busy || !email.trim()}>
-          {busy && !vet ? "Finding…" : "Find"}
+          {busy && !person ? "Finding…" : "Find"}
         </button>
       </div>
       {emailError ? (
         <p id="access-email-error" className="field-error" role="alert">{emailError}</p>
       ) : (
-        !vet && <p id="access-email-hint" className="field-hint">Ask your vet or clinic for the email they use on PetPulse.</p>
+        !person && (
+          <p id="access-email-hint" className="field-hint">
+            The email they use on PetPulse: your vet, clinic, a family member or a pet sitter.
+          </p>
+        )
       )}
 
-      {vet && (
+      {person && (
         <>
-          <p className="access-found" role="status">✓ {vetLabel(vet)}</p>
+          <p className="access-found" role="status">✓ {personLabel(person)} · {roleLabel(person.role)}</p>
           <fieldset className="med-times">
             <legend>Access</legend>
             {LEVELS.map((option) => (
@@ -95,9 +99,9 @@ export default function VetAccessForm({ pet, onGranted, onCancel }) {
       )}
 
       <div className="form-actions">
-        {vet && (
-          <button type="button" className="btn-3d btn-inline" onClick={handleGrant} disabled={busy}>
-            {busy ? "Giving access…" : "Give access"}
+        {person && (
+          <button type="button" className="btn-3d btn-inline" onClick={handleShare} disabled={busy}>
+            {busy ? "Sharing…" : "Share"}
           </button>
         )}
         <button type="button" className="btn-line" onClick={onCancel}>

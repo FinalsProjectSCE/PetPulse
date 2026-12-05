@@ -1871,3 +1871,100 @@ button.file-event {
   align-items: center;
   gap: 0.9rem;
 }
+/* PET-21: pets shared with me */
+.shared-pets {
+  margin-top: 2rem;
+}
+.pet-card-shared,
+.pet-shared-line {
+  color: var(--ink-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+/* PET-10: the vet's patient page — clickable patient cards and "At a glance" */
+button.shared-patient {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button.shared-patient:hover,
+button.shared-patient:focus-visible {
+  border-color: var(--cobalt);
+}
+.glance-card {
+  margin-bottom: 1.25rem;
+}
+.glance-grid {
+  display: grid;
+  gap: 1rem 1.5rem;
+}
+@media (min-width: 900px) {
+  .glance-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.glance-title {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.glance-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.glance-list a {
+  color: inherit;
+}
+.glance-alert a {
+  color: var(--due);
+  font-weight: 600;
+}
+.glance-empty {
+  margin: 0;
+  color: var(--ink-2);
+}
+/* PET-11: vet visits — summary details, prescriptions and the form's prescription rows */
+.visit-details {
+  margin: 0.35rem 0 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.visit-details dt {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.visit-details dd {
+  margin: 0;
+  white-space: pre-line; /* keep the vet's line breaks */
+}
+.visit-rx-list {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.visit-hint {
+  margin: 0.5rem 0 0.25rem;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+.visit-rx {
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 0.75rem 1rem 1rem;
+  margin-top: 1rem;
+}
+.visit-rx legend {
+  font-weight: 600;
+  padding: 0 0.3rem;
+}
+.visit-rx-row {
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed var(--rule);
+  margin-bottom: 0.75rem;
+}
+.visit-days {
+  max-width: 8rem;
+}

@@ -1,12 +1,33 @@
 import React, { useState } from "react";
 import AccountDetailsCard from "./AccountDetailsCard";
+import AtAGlance from "./AtAGlance";
 import ChangePasswordCard from "./ChangePasswordCard";
+import PetProfile from "./PetProfile";
 import SharedPatients from "./SharedPatients";
 import ThreeLayerShell, { PulseMark } from "./ThreeLayerShell";
 import UserProfileMenu from "./UserProfileMenu";
 
 export default function VetDashboard({ user, onLogout, onUserChanged }) {
   const [activeTab, setActiveTab] = useState("home"); // "home" | "settings"
+  const [patient, setPatient] = useState(null); // PET-10: the shared pet being viewed, or null for the list
+  const [notice, setNotice] = useState("");
+
+  function openHome() {
+    setActiveTab("home");
+    setPatient(null);
+    setNotice("");
+  }
+
+  function openPatient(pet) {
+    setNotice("");
+    setPatient(pet);
+  }
+
+  /** The owner removed access while the page was open: back to the list, saying why. */
+  function accessLost() {
+    setNotice(`${patient.name}’s owner no longer shares this file with you.`);
+    setPatient(null);
+  }
 
   return (
     <ThreeLayerShell variant="dashboard">
@@ -23,7 +44,7 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
             <button
               type="button"
               className={`side-nav-item ${activeTab === "home" ? "active" : ""}`}
-              onClick={() => setActiveTab("home")}
+              onClick={openHome}
             >
               Clinic
             </button>
@@ -47,7 +68,13 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
             <UserProfileMenu user={user} onLogout={onLogout} />
           </div>
 
-          {activeTab === "home" ? (
+          {activeTab === "home" && patient && (
+            <PetProfile pet={patient} backLabel="Back to patients" onBack={() => setPatient(null)} onPetChanged={setPatient}>
+              <AtAGlance pet={patient} onAccessLost={accessLost} />
+            </PetProfile>
+          )}
+
+          {activeTab === "home" && !patient && (
             <>
               <div className="layer-3-card interactive">
                 <span className="role-badge vet">
@@ -57,8 +84,8 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
                   Hi, Dr. {user.last_name || user.username}.
                 </h2>
                 <p className="welcome-body">
-                  Pets whose owners gave you access are listed under Shared patients. Opening their
-                  full files and consultations arrive in a later release.
+                  Pets whose owners gave you access are listed under Shared patients. Open one to see
+                  its file at a glance and its full history. Consultations arrive in a later release.
                 </p>
 
                 <div className="user-info-grid">
@@ -82,9 +109,12 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
                   </div>
                 </div>
               </div>
-              <SharedPatients />
+              <div role="status">{notice && <div className="success-alert-3d">{notice}</div>}</div>
+              <SharedPatients onOpen={openPatient} />
             </>
-          ) : (
+          )}
+
+          {activeTab === "settings" && (
             <>
               <AccountDetailsCard user={user} onUserChanged={onUserChanged} />
               <ChangePasswordCard />
@@ -97,7 +127,7 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
           <button
             type="button"
             className={`mobile-tab-item ${activeTab === "home" ? "active" : ""}`}
-            onClick={() => setActiveTab("home")}
+            onClick={openHome}
           >
             <span>Clinic</span>
           </button>

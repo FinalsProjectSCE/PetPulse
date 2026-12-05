@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { apiFetch, errorText } from "../api";
 import { showDate } from "../petAge";
-import { notifyRecordsChanged } from "../recordsChanged";
+import { notifyRecordsChanged, onRecordsChanged } from "../recordsChanged";
 import { announceDueChanged } from "../reminders";
+import { canChange, canEdit, canRecordCare } from "../sharing";
 import MedicationForm from "./MedicationForm";
 import RecordSection from "./RecordSection";
 
@@ -40,6 +41,7 @@ export default function MedicationsPanel({ pet }) {
 
   useEffect(() => {
     load();
+    return onRecordsChanged(pet.id, load); // PET-11: a vet visit prescribed medicines
   }, [pet.id]);
 
   // AC4: tick today's dose, or undo your own tick; then show the server's state.
@@ -64,7 +66,7 @@ export default function MedicationsPanel({ pet }) {
     return (
       <span className="dose-given">
         Given {clock(dose.given_at)} by {dose.given_by}
-        {dose.mine && (
+        {dose.mine && canRecordCare(pet) && (
           <button type="button" className="link-btn" onClick={() => undo(med, dose)} disabled={busy}
             aria-label={`Undo ${med.name} dose given at ${clock(dose.given_at)}`}>
             Undo
@@ -100,7 +102,7 @@ export default function MedicationsPanel({ pet }) {
       id="meds"
       title="Medications"
       action={
-        !editing && (
+        !editing && canEdit(pet) && (
           <button type="button" className="btn-line btn-small" onClick={() => setEditing("new")}>
             Add medication
           </button>
@@ -120,7 +122,7 @@ export default function MedicationsPanel({ pet }) {
                 <li key={`${med.id}-${time}`} className={dose ? "dose-row dose-done" : "dose-row"}>
                   <span className="dose-time">{time}</span>
                   <span className="dose-med"><strong>{med.name}</strong> {med.dosage}</span>
-                  {dose ? givenLine(med, dose) : (
+                  {dose ? givenLine(med, dose) : canRecordCare(pet) && (
                     <button type="button" className="btn-line btn-small" onClick={() => markGiven(med, time)} disabled={busy}
                       aria-label={`Mark ${med.name} ${time} as given`}>
                       Mark as given
@@ -136,7 +138,7 @@ export default function MedicationsPanel({ pet }) {
                   <strong>{med.name}</strong> {med.dosage}
                   {med.today.map(({ dose }) => <span key={dose.id} className="dose-log">{givenLine(med, dose)}</span>)}
                 </span>
-                {med.is_active && (
+                {med.is_active && canRecordCare(pet) && (
                   <button type="button" className="btn-line btn-small" onClick={() => markGiven(med, null)} disabled={busy}
                     aria-label={`Log a dose of ${med.name}`}>
                     Log a dose
@@ -171,15 +173,18 @@ export default function MedicationsPanel({ pet }) {
                 <small>{period(med)}</small>
                 {!med.is_active && <small className="med-inactive">Not active today</small>}
                 {med.notes && <small>{med.notes}</small>}
+                {med.visit_date && <small>From the visit on {showDate(med.visit_date)}</small>}
               </div>
-              <div className="med-card-actions">
-                <button type="button" className="btn-line btn-small" onClick={() => setEditing(med)} aria-label={`Edit ${med.name}`}>
-                  Edit
-                </button>
-                <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(med)} aria-label={`Delete ${med.name}`}>
-                  Delete
-                </button>
-              </div>
+              {canChange(pet, med) && (
+                <div className="med-card-actions">
+                  <button type="button" className="btn-line btn-small" onClick={() => setEditing(med)} aria-label={`Edit ${med.name}`}>
+                    Edit
+                  </button>
+                  <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(med)} aria-label={`Delete ${med.name}`}>
+                    Delete
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>

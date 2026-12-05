@@ -15,7 +15,8 @@ from pets.tests import make_user
 from .models import PetAccess
 from .serializers import AccessSerializer
 
-NOT_A_VET = "No veterinarian account uses this email."
+NOT_FOUND = "No PetPulse account uses this email."
+OWN_ACCOUNT = "That's your own account."
 
 
 def access_url(pet_id: int) -> str:
@@ -66,26 +67,26 @@ class US16AccessApiTests(SharingTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response.json(),
-            {"vet_name": "Dr. David Cohen", "vet_email": "dcohen@example.com", "clinic_name": "Haifa Vet Center"},
+            {"person_name": "Dr. David Cohen", "person_email": "dcohen@example.com", "role": "VETERINARIAN",
+             "clinic_name": "Haifa Vet Center"},
         )
 
-    def test_vet_name_falls_back_to_username(self):
+    def test_vet_name_falls_back_to_username_with_dr(self):
         make_vet("plainvet")
         response = self.client.get(lookup_url(self.pet.pk, "plainvet@example.com"))
-        self.assertEqual(response.json()["vet_name"], "Dr. plainvet")
+        self.assertEqual(response.json()["person_name"], "Dr. plainvet")
 
-    def test_lookup_refuses_owner_accounts_and_unknown_emails(self):
-        make_user("dana")
-        for email in ("dana@example.com", "nobody@example.com", ""):
+    def test_lookup_refuses_unknown_and_blank_emails(self):
+        for email in ("nobody@example.com", ""):
             response = self.client.get(lookup_url(self.pet.pk, email))
             self.assertEqual(response.status_code, 400, email)
-            self.assertEqual(response.json(), {"email": [NOT_A_VET]})
+            self.assertEqual(response.json(), {"email": [NOT_FOUND]})
 
     def test_blank_email_never_matches_a_vet_without_one(self):
         make_vet("noemail").__class__.objects.filter(username="noemail").update(email="")
-        self.assertEqual(self.client.get(lookup_url(self.pet.pk, "")).json(), {"email": [NOT_A_VET]})
+        self.assertEqual(self.client.get(lookup_url(self.pet.pk, "")).json(), {"email": [NOT_FOUND]})
         response = self.client.post(access_url(self.pet.pk), {"email": " ", "level": "VIEW"}, format="json")
-        self.assertEqual(response.json(), {"email": [NOT_A_VET]})
+        self.assertEqual(response.json(), {"email": [NOT_FOUND]})
         self.assertFalse(PetAccess.objects.exists())
 
     def test_ac4_symptom_files_are_not_kept_in_the_browser_cache(self):
@@ -106,8 +107,8 @@ class US16AccessApiTests(SharingTestCase):
         self.assertEqual(response.status_code, 201)
         body = response.json()
         self.assertEqual(
-            {k: body[k] for k in ("vet_name", "vet_email", "clinic_name", "level")},
-            {"vet_name": "Dr. David Cohen", "vet_email": "dcohen@example.com",
+            {k: body[k] for k in ("person_name", "person_email", "clinic_name", "level")},
+            {"person_name": "Dr. David Cohen", "person_email": "dcohen@example.com",
              "clinic_name": "Haifa Vet Center", "level": "VIEW"},
         )
         self.assertIn("granted_at", body)
@@ -152,8 +153,8 @@ class US16AccessApiTests(SharingTestCase):
             response = self.client.post(access_url(self.pet.pk), body, format="json")
             self.assertEqual(response.status_code, 400)
             self.assertIn("level", response.json())
-        response = self.client.post(access_url(self.pet.pk), {"email": "noa@example.com", "level": "VIEW"}, format="json")
-        self.assertEqual(response.json(), {"email": [NOT_A_VET]})
+        response = self.client.post(access_url(self.pet.pk), {"email": "nobody@example.com", "level": "VIEW"}, format="json")
+        self.assertEqual(response.json(), {"email": [NOT_FOUND]})
         self.assertFalse(PetAccess.objects.exists())
 
     def test_owner_changes_level_and_revokes(self):
@@ -381,3 +382,158 @@ class US16EnforcementTests(SharingTestCase):
         for url in (f"{b}/medications/{self.med.pk}/", f"{b}/reminders/{self.reminder.pk}/", f"{b}/care/{self.care.pk}/"):
             self.assertEqual(client.patch(url, {"notes": "x"}, format="json").status_code, 403, url)
             self.assertEqual(client.delete(url).status_code, 403, url)
+
+
+class US21CaregiverTests(SharingTestCase):
+    """PET-21 (US-21): sharing with family or a caregiver, and the "record care" level."""
+
+    def setUp(self):
+        super().setUp()
+        from care.models import CareRecord
+        from medications.models import Medication
+        from reminders.models import Reminder
+
+        self.dana = make_user("dana")
+        self.dana.first_name, self.dana.last_name = "Dana", "Levi"
+        self.dana.save()
+        self.care = CareRecord.objects.create(
+            pet=self.pet, category="VACCINE", name="Rabies", given_on=timezone.localdate(), created_by=self.owner
+        )
+        self.med = Medication.objects.create(
+            pet=self.pet, name="Carprofen", dosage="1 tablet", frequency="DAILY", dose_times=["00:00"],
+            start_date=timezone.localdate(), created_by=self.owner,
+        )
+        self.reminder = Reminder.objects.create(
+            pet=self.pet, kind="TREATMENT", title="Flea drops", due_at=timezone.now() - timedelta(hours=1),
+            created_by=self.owner,
+        )
+        self.b = f"/api/pets/{self.pet.pk}"
+
+    def share(self, level: str) -> APIClient:
+        grant(self.pet, self.dana, level)
+        return self.as_user(self.dana)
+
+    def mark_dose(self, client: APIClient):
+        return client.post(f"{self.b}/medications/{self.med.pk}/doses/", {"scheduled_time": "00:00"}, format="json")
+
+    def test_ac1_lookup_finds_any_account_with_role(self):
+        self.assertEqual(
+            self.client.get(lookup_url(self.pet.pk, "Dana@example.com")).json(),
+            {"person_name": "Dana Levi", "person_email": "dana@example.com", "role": "PET_OWNER", "clinic_name": ""},
+        )
+        self.assertEqual(self.client.get(lookup_url(self.pet.pk, "dcohen@example.com")).json()["role"], "VETERINARIAN")
+
+    def test_lookup_refuses_own_unknown_and_inactive_accounts(self):
+        self.assertEqual(self.client.get(lookup_url(self.pet.pk, "NOA@example.com")).json(), {"email": [OWN_ACCOUNT]})
+        User.objects.filter(pk=self.dana.pk).update(is_active=False)
+        for email in ("dana@example.com", "nobody@example.com"):
+            self.assertEqual(self.client.get(lookup_url(self.pet.pk, email)).json(), {"email": [NOT_FOUND]})
+        response = self.client.post(access_url(self.pet.pk), {"email": "noa@example.com", "level": "VIEW"}, format="json")
+        self.assertEqual(response.json(), {"email": [OWN_ACCOUNT]})
+        self.assertFalse(PetAccess.objects.exists())
+
+    def test_ac1_owner_shares_at_record_level(self):
+        response = self.client.post(access_url(self.pet.pk), {"email": "dana@example.com", "level": "RECORD"}, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual((response.json()["level"], response.json()["role"]), ("RECORD", "PET_OWNER"))
+
+    def test_ac3_record_caregiver_records_care_only(self):
+        client = self.share(PetAccess.Level.RECORD)
+        dose = self.mark_dose(client)
+        self.assertEqual(dose.status_code, 201)
+        undo = client.delete(f"{self.b}/medications/{self.med.pk}/doses/{dose.json()['id']}/")
+        self.assertEqual(undo.status_code, 204)
+        done = client.post(f"{self.b}/reminders/{self.reminder.pk}/done/", {}, format="json")
+        self.assertEqual(done.status_code, 200)
+        self.assertEqual(done.json()["done"]["done_by"], "Dana")  # AC4: who (done_at says when)
+        today = timezone.localdate().isoformat()
+        writes = (
+            ("post", f"{self.b}/care/", {"category": "VACCINE", "name": "DHPP", "given_on": today}),
+            ("patch", f"{self.b}/care/{self.care.pk}/", {"notes": "x"}),
+            ("patch", f"{self.b}/medications/{self.med.pk}/", {"notes": "x"}),
+            ("delete", f"{self.b}/medications/{self.med.pk}/", None),
+            ("post", f"{self.b}/reminders/", {"kind": "VET_VISIT", "title": "Visit", "due_at": timezone.now().isoformat()}),
+            ("post", f"{self.b}/symptoms/", {"description": "x"}),
+            ("post", f"{self.b}/weights/", {"weight_kg": "31", "measured_on": today}),
+        )
+        for method, url, body in writes:
+            self.assertEqual(getattr(client, method)(url, body, format="json").status_code, 403, f"{method} {url}")
+
+    def test_record_caregiver_cannot_undo_someone_elses_dose(self):
+        dose_id = self.mark_dose(self.client).json()["id"]
+        client = self.share(PetAccess.Level.RECORD)
+        self.assertEqual(client.delete(f"{self.b}/medications/{self.med.pk}/doses/{dose_id}/").status_code, 403)
+
+    def test_view_level_cannot_record_care(self):
+        client = self.share(PetAccess.Level.VIEW)
+        self.assertEqual(self.mark_dose(client).status_code, 403)
+        self.assertEqual(client.post(f"{self.b}/reminders/{self.reminder.pk}/done/", {}, format="json").status_code, 403)
+
+    def test_caregiver_never_manages_pet_or_sharing(self):
+        client = self.share(PetAccess.Level.EDIT)
+        self.assertEqual(client.patch(f"{self.b}/", {"name": "Mine"}, format="json").status_code, 403)
+        self.assertEqual(client.delete(f"{self.b}/").status_code, 403)
+        self.assertEqual(client.get(access_url(self.pet.pk)).status_code, 403)
+
+    def test_ac2_caregiver_sees_shared_pet_and_its_due_items(self):
+        client = self.share(PetAccess.Level.RECORD)
+        pets = client.get("/api/pets/").json()
+        self.assertEqual([(p["name"], p["my_access"], p["owner_name"]) for p in pets], [("Rex", "RECORD", "noa")])
+        self.assertEqual([r["id"] for r in client.get("/api/reminders/?due=1").json()], [self.reminder.pk])
+        self.assertEqual([d["medication"] for d in client.get("/api/medications/due-doses/").json()], [self.med.pk])
+
+    def test_ac6_revoked_caregiver_loses_everything_next_request(self):
+        client = self.share(PetAccess.Level.RECORD)
+        self.assertEqual(client.get(f"{self.b}/").status_code, 200)
+        PetAccess.objects.filter(user=self.dana).delete()
+        self.assertEqual(client.get(f"{self.b}/").status_code, 404)
+        self.assertEqual(self.mark_dose(client).status_code, 404)
+        self.assertEqual(client.get("/api/pets/").json(), [])
+        self.assertEqual(client.get("/api/reminders/?due=1").json(), [])
+        self.assertEqual(client.get("/api/medications/due-doses/").json(), [])
+
+    def test_mine_on_medicines_and_reminders(self):
+        client = self.share(PetAccess.Level.EDIT)
+        for who, expected in ((self.client, True), (client, False)):
+            self.assertEqual([m["mine"] for m in who.get(f"{self.b}/medications/").json()], [expected])
+            self.assertEqual([r["mine"] for r in who.get(f"{self.b}/reminders/").json()], [expected])
+
+    def test_next_repeat_stays_with_whoever_planned_it(self):
+        """Marking a repeating reminder done must not hand the series to the person who marked it."""
+        from reminders.models import Reminder
+
+        Reminder.objects.filter(pk=self.reminder.pk).update(repeat="MONTHLY")
+        for level in (PetAccess.Level.RECORD, PetAccess.Level.EDIT):
+            PetAccess.objects.filter(user=self.dana).delete()
+            client = self.share(level)
+            open_one = Reminder.objects.get(pet=self.pet, done_at__isnull=True)
+            done = client.post(f"{self.b}/reminders/{open_one.pk}/done/", {}, format="json").json()
+            self.assertEqual(done["done"]["done_by"], "Dana")  # who did it is kept on the done one
+            self.assertEqual(Reminder.objects.get(pk=done["next"]["id"]).created_by, self.owner)
+            self.assertFalse(done["next"]["mine"])
+            Reminder.objects.filter(pk=done["next"]["id"]).update(due_at=timezone.now() - timedelta(hours=1))
+            response = client.patch(f"{self.b}/reminders/{done['next']['id']}/", {"notes": "mine now"}, format="json")
+            self.assertEqual(response.status_code, 403, level)
+
+    def test_lookup_never_finds_staff_accounts(self):
+        User.objects.create_superuser("admin", "admin@example.com", "StrongPassword123!")
+        self.assertEqual(self.client.get(lookup_url(self.pet.pk, "admin@example.com")).json(), {"email": [NOT_FOUND]})
+
+    def test_record_level_other_writes_are_refused(self):
+        from symptoms.models import SymptomAttachment, SymptomLog
+
+        log = SymptomLog.objects.create(
+            pet=self.pet, description="Coughing", severity="MILD", status="ONGOING",
+            occurred_at=timezone.now(), created_by=self.owner,
+        )
+        file = SymptomAttachment.objects.create(symptom=log, kind="PHOTO", content_type="image/jpeg", data=b"x", size=1)
+        client = self.share(PetAccess.Level.RECORD)
+        calls = (
+            ("patch", f"{self.b}/reminders/{self.reminder.pk}/", {"notes": "x"}),
+            ("delete", f"{self.b}/reminders/{self.reminder.pk}/", None),
+            ("patch", f"{self.b}/symptoms/{log.pk}/", {"status": "RESOLVED"}),
+            ("post", f"{self.b}/symptoms/{log.pk}/attachments/", {}),
+            ("delete", f"{self.b}/symptoms/{log.pk}/attachments/{file.pk}/", None),
+        )
+        for method, url, body in calls:
+            self.assertEqual(getattr(client, method)(url, body, format="json").status_code, 403, f"{method} {url}")

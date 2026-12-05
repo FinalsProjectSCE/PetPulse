@@ -57,6 +57,8 @@ INSTALLED_APPS = [
     "medical_file",
     "weights",
     "sharing",
+    "summary",
+    "visits",
 ]
 
 MIDDLEWARE = [
@@ -160,7 +162,7 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_THROTTLE_RATES": {
         "password_reset": "5/hour",  # US-22: per IP, on the "send reset link" endpoint
-        "vet_lookup": "100/hour",  # US-16: per user, on finding a vet and granting access
+        "share_lookup": "100/hour",  # US-16/US-21: per user, on finding a person and sharing a pet
     },
 }
 

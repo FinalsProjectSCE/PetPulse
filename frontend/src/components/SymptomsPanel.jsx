@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { apiFetch, errorText } from "../api";
 import { showDateTime } from "../petAge";
 import { notifyRecordsChanged } from "../recordsChanged";
+import { canEdit } from "../sharing";
 import AttachmentView from "./AttachmentView";
 import RecordSection from "./RecordSection";
 import SymptomForm, { SEVERITY } from "./SymptomForm";
@@ -80,7 +81,7 @@ export default function SymptomsPanel({ pet }) {
       id="symptoms"
       title="Symptoms"
       action={
-        !editing && (
+        !editing && canEdit(pet) && (
           <button type="button" className="btn-line btn-small" onClick={() => setEditing("new")}>
             Add symptom
           </button>
@@ -149,7 +150,7 @@ export default function SymptomsPanel({ pet }) {
                       </ul>
                     )}
                   </div>
-                  {record.mine && (
+                  {canEdit(pet) && record.mine && (
                     <div className="med-card-actions">
                       <button type="button" className="btn-line btn-small" onClick={() => toggleStatus(record)} disabled={busy}
                         aria-label={`${record.status === "ONGOING" ? "Mark resolved" : "Reopen"}: ${record.description}`}>

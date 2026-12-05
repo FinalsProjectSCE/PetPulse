@@ -3,6 +3,7 @@ import { apiFetch } from "../api";
 import { showDate } from "../petAge";
 import { notifyRecordsChanged } from "../recordsChanged";
 import { formatChange, overallChange, sortEntries, withChanges } from "../weights";
+import { canEdit } from "../sharing";
 import RecordSection from "./RecordSection";
 import WeightChart from "./WeightChart";
 import WeightForm from "./WeightForm";
@@ -68,7 +69,7 @@ export default function WeightPanel({ pet, onWeightChanged }) {
       id="weight"
       title="Weight"
       action={
-        !editing && (
+        !editing && canEdit(pet) && (
           <button type="button" className="btn-line btn-small" onClick={() => setEditing({})}>
             Add
           </button>
@@ -113,7 +114,7 @@ export default function WeightPanel({ pet, onWeightChanged }) {
                     {entry.change !== null && <span>{formatChange(entry.change)} from the previous</span>}
                     {entry.notes && <small className="sym-notes">{entry.notes}</small>}
                   </div>
-                  {entry.mine && (
+                  {canEdit(pet) && entry.mine && (
                     <div className="med-card-actions">
                       <button type="button" className="btn-line btn-small" onClick={() => setEditing({ entry })}
                         aria-label={`Edit the measurement on ${showDate(entry.measured_on)}`}>

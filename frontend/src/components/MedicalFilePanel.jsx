@@ -3,10 +3,11 @@ import { apiFetch } from "../api";
 import { groupByMonth } from "../medicalFile";
 import { showDate } from "../petAge";
 import { onRecordsChanged } from "../recordsChanged";
+import { sectionLinkLabel } from "../sharing";
 import FileEventDetails from "./FileEventDetails";
 import RecordSection from "./RecordSection";
 
-// Event type → [label, badge tone]. Vet visits and documents arrive with their own stories (one timeline source each).
+// Event type → [label, badge tone]. Each story adds one timeline source (vet visits: PET-11; documents: PET-7).
 const TYPES = {
   VACCINE: ["Vaccine", "file-vaccine"],
   TREATMENT: ["Treatment", "file-treatment"],
@@ -29,10 +30,10 @@ const FILTERS = [
 ];
 
 const WHAT = {
-  GIVEN: "Given", STARTED: "Started", ENDED: "Ended", NOTED: "Noted", COMPLETED: "Completed", ADDED: "Added", WEIGHED: "Weighed",
+  GIVEN: "Given", STARTED: "Started", ENDED: "Ended", NOTED: "Noted", COMPLETED: "Completed", ADDED: "Added", WEIGHED: "Weighed", VISITED: "Visit",
 };
 
-const SECTION_NAME = { care: "Vaccinations & treatments", meds: "Medications", symptoms: "Symptoms", weight: "Weight" };
+const SECTION_NAME = { care: "Vaccinations & treatments", meds: "Medications", symptoms: "Symptoms", weight: "Weight", visits: "Vet visits" };
 
 /**
  * PET-2 (US-2) + PET-19 (US-19): the pet's medical file — every medical event on one timeline, by month,
@@ -141,7 +142,7 @@ export default function MedicalFilePanel({ pet }) {
             <div className="form-actions">
               <a className="btn-line file-edit-link" href={`#${selected.section}-section`}
                 onClick={() => dialogRef.current.close()}>
-                Edit in {SECTION_NAME[selected.section]}
+                {sectionLinkLabel(pet, SECTION_NAME[selected.section])}
               </a>
               <button type="button" className="btn-line" onClick={() => dialogRef.current.close()}>
                 Close

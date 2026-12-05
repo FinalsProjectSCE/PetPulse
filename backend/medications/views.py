@@ -20,6 +20,7 @@ class MedicationViewSet(viewsets.ModelViewSet):
 
     serializer_class = MedicationSerializer
     permission_classes = [permissions.IsAuthenticated, CanUsePetRecords]
+    care_actions = ("mark_dose", "undo_dose")  # PET-21: allowed with "record care" access
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_pet(self):
@@ -36,6 +37,7 @@ class MedicationViewSet(viewsets.ModelViewSet):
         return (
             self.get_pet().medications
             .annotate(ended=Case(When(Q(end_date__lt=today), then=1), default=0, output_field=IntegerField()))
+            .select_related("visit")  # PET-11: "From the visit on …" without a query per medicine
             .prefetch_related(Prefetch("doses", queryset=todays_doses))
             .order_by("ended", "name", "id")
         )

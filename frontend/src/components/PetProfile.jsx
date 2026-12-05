@@ -2,12 +2,14 @@ import React, { Suspense, lazy, useMemo, useRef, useState } from "react";
 import { apiFetch } from "../api";
 import { petTag } from "../fx3d";
 import { petAge, showDate } from "../petAge";
+import { isOwner, levelLabel, sharedBy } from "../sharing";
 import CarePanel from "./CarePanel";
 import MedicalFilePanel from "./MedicalFilePanel";
+import VisitsPanel from "./VisitsPanel";
 import MedicationsPanel from "./MedicationsPanel";
 import RemindersPanel from "./RemindersPanel";
 import SymptomsPanel from "./SymptomsPanel";
-import VetAccessPanel from "./VetAccessPanel";
+import SharingPanel from "./SharingPanel";
 import WeightPanel from "./WeightPanel";
 import { PetAvatar, SPECIES } from "./PetList";
 
@@ -24,7 +26,8 @@ function facts(pet) {
   ].filter(Boolean);
 }
 
-export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChanged }) {
+/** `backLabel` names where Back goes; `children` (e.g. the vet's At a glance, PET-10) sit between the hero and the sections. */
+export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChanged, backLabel = "Back to my pets", children }) {
   // Rebuilt only when what's engraved changes; a new object every render would make the tag spin.
   const tag = useMemo(() => petTag(pet), [pet.id, pet.name, pet.species]);
   const dialogRef = useRef(null);
@@ -53,7 +56,7 @@ export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChange
   return (
     <div className="layer-3-card pet-profile">
       <button type="button" className="back-to-home-btn" onClick={onBack}>
-        Back to my pets
+        {backLabel}
       </button>
 
       <header className={`pet-hero pet-tone-${pet.species.toLowerCase()}`}>
@@ -62,14 +65,18 @@ export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChange
           <div className="pet-profile-title">
             <h2 className="welcome-heading">{pet.name}</h2>
             <p className="pet-hero-facts">{facts(pet).join(" · ")}</p>
-            <div className="form-actions pet-profile-actions">
-              <button type="button" className="btn-line btn-small" onClick={onEdit}>
-                Edit
-              </button>
-              <button type="button" className="btn-line btn-line-danger btn-small" onClick={askToDelete}>
-                Delete
-              </button>
-            </div>
+            {isOwner(pet) ? (
+              <div className="form-actions pet-profile-actions">
+                <button type="button" className="btn-line btn-small" onClick={onEdit}>
+                  Edit
+                </button>
+                <button type="button" className="btn-line btn-line-danger btn-small" onClick={askToDelete}>
+                  Delete
+                </button>
+              </div>
+            ) : (
+              <p className="pet-shared-line">{sharedBy(pet)} · {levelLabel(pet.my_access)}</p>
+            )}
           </div>
         </div>
         <div className="pet-hero-tag">
@@ -80,13 +87,15 @@ export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChange
         </div>
       </header>
 
+      {children}
       <MedicalFilePanel pet={pet} />
+      <VisitsPanel pet={pet} />
       <WeightPanel pet={pet} onWeightChanged={(weight_kg) => onPetChanged({ ...pet, weight_kg })} />
       <CarePanel pet={pet} />
       <MedicationsPanel pet={pet} />
       <SymptomsPanel pet={pet} />
       <RemindersPanel pet={pet} />
-      {pet.my_access === "OWNER" && <VetAccessPanel pet={pet} />}
+      {isOwner(pet) && <SharingPanel pet={pet} />}
 
       <dialog ref={dialogRef} className="pet-dialog" aria-labelledby="delete-title" onClose={() => setError("")}>
         <h3 id="delete-title">Delete {pet.name}?</h3>

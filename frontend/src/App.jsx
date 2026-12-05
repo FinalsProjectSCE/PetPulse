@@ -4,8 +4,9 @@ import AuthPage from "./components/AuthPage";
 import LandingPage from "./components/LandingPage";
 import OwnerDashboard from "./components/OwnerDashboard";
 import ResetPasswordPage from "./components/ResetPasswordPage";
-import ThreeLayerShell from "./components/ThreeLayerShell";
+import { PulseMark } from "./components/ThreeLayerShell";
 import VetDashboard from "./components/VetDashboard";
+import "./styles/tokens.css";
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -63,11 +64,14 @@ export default function App() {
 
   if (checkingAuth) {
     return (
-      <ThreeLayerShell variant="dashboard">
-        <div className="layer-2-glass-stage" style={{ padding: "2rem", textAlign: "center" }}>
-          <div className="layer-3-card">Checking your session…</div>
+      <main className="pp-splash" role="status" aria-live="polite">
+        <div className="pp-splash-card">
+          <span className="pp-splash-badge" aria-hidden="true">
+            <PulseMark />
+          </span>
+          <span>Checking your session…</span>
         </div>
-      </ThreeLayerShell>
+      </main>
     );
   }
 

@@ -54,3 +54,55 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     0 24px 48px -24px rgba(22, 32, 28, 0.3);
 }
+
+/* Full-screen session check splash (App.jsx) */
+.pp-splash {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: var(--pp-linen);
+  font-family: var(--pp-body);
+  color: var(--pp-ink);
+}
+
+.pp-splash-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem 1.4rem;
+  border-radius: 999px;
+  background: var(--pp-card-solid);
+  border: 1px solid var(--pp-rule);
+  box-shadow: var(--pp-shadow-card);
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--pp-ink-2);
+}
+
+.pp-splash-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: var(--pp-forest);
+  color: var(--pp-on-dark);
+  animation: pp-splash-pulse 1.4s ease-in-out infinite;
+}
+
+.pp-splash-badge svg {
+  width: 20px;
+  height: 20px;
+}
+
+@keyframes pp-splash-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.92); opacity: 0.72; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-splash-badge {
+    animation: none;
+  }
+}

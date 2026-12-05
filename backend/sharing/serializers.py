@@ -78,10 +78,11 @@ class AccessSerializer(serializers.ModelSerializer):
     person_email = serializers.EmailField(source="user.email", read_only=True)
     role = serializers.CharField(source="user.role", read_only=True)
     clinic_name = serializers.CharField(source="user.clinic_name", read_only=True)
+    user_id = serializers.IntegerField(source="user.id", read_only=True)  # PET-14: which vet a consultation goes to
 
     class Meta:
         model = PetAccess
-        fields = ["id", "email", "level", "person_name", "person_email", "role", "clinic_name", "granted_at"]
+        fields = ["id", "email", "level", "person_name", "person_email", "role", "clinic_name", "user_id", "granted_at"]
         read_only_fields = ["id", "granted_at"]
 
     def get_person_name(self, access: PetAccess) -> str:

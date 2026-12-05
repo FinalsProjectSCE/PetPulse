@@ -4,6 +4,7 @@ import {
   IconBell,
   IconCapsule,
   IconChart,
+  IconChat,
   IconDocument,
   IconShare,
   IconShield,
@@ -40,6 +41,15 @@ export const PET_SECTIONS = [
     description: "Lab results, X-rays, clinic reports, and certificates, kept as PDFs or photos.",
     tone: "brass",
     Icon: IconDocument,
+  },
+  {
+    id: "consults",
+    label: "Consultations",
+    short: "Consults",
+    description: "Private questions between the owner and a vet, with the pet's documents attached.",
+    tone: "teal",
+    Icon: IconChat,
+    vetOrOwner: true,
   },
   {
     id: "weight",
@@ -97,8 +107,8 @@ export function sectionMeta(id) {
 }
 
 /** Accessible keyboard-navigable folder tab dock for PetProfile. */
-export default function PetProfileNav({ activeId, onSelect, showSharing }) {
-  const items = PET_SECTIONS.filter((s) => !s.ownerOnly || showSharing);
+export default function PetProfileNav({ activeId, onSelect, showSharing, showConsults }) {
+  const items = PET_SECTIONS.filter((s) => (!s.ownerOnly || showSharing) && (!s.vetOrOwner || showConsults));
 
   function handleKeyDown(e, index) {
     let next = null;

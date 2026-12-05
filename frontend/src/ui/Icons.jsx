@@ -260,6 +260,25 @@ export function IconOpen() {
   );
 }
 
+export function IconChat() {
+  return (
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4.2 3.8h11.6a1.4 1.4 0 0 1 1.4 1.4v7.2a1.4 1.4 0 0 1-1.4 1.4H9l-3.8 3v-3H4.2a1.4 1.4 0 0 1-1.4-1.4V5.2a1.4 1.4 0 0 1 1.4-1.4Z" />
+      <path d="M6.5 7.8h7" />
+      <path d="M6.5 10.6h4.5" />
+    </svg>
+  );
+}
+
+export function IconSend() {
+  return (
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M17 3L8.6 11.4" />
+      <path d="M17 3l-5.2 14-3.2-5.6L3 8.2 17 3Z" />
+    </svg>
+  );
+}
+
 export function IconClock() {
   return (
     <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

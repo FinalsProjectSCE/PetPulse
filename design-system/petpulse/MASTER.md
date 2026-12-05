@@ -151,7 +151,7 @@ Keep styling strictly separated from React components and modular per page:
      - `frontend/src/styles/landing.css` (`.pp-*`) — **Done**
      - `frontend/src/styles/auth.css` (`.ppa-*`) — **Done** (`AuthPage`, `ForgotPasswordForm`, `ResetPasswordPage`)
      - `frontend/src/styles/owner-dashboard.css` (`.ppo-*`) — **Done** (`OwnerDashboard`, `PetList`, `TodaySummary`, `RemindersOverview`, `ReminderBell`, `PetForm`, `UserProfileMenu`)
-     - `frontend/src/styles/pet-profile.css` (`.ppp-*`) — Planned (`PetProfile`, `MedicalFilePanel`, `CarePanel`, `MedicationsPanel`, `WeightPanel`, `SymptomsPanel`, `VisitsPanel`, `RemindersPanel`, `SharingPanel`)
+     - `frontend/src/styles/pet-profile.css` (`.ppp-*`) — **Done** (`PetProfile`, `RecordSection`, `PetProfileNav`, `AtAGlance`, and all 8 medical record panels)
      - `frontend/src/styles/vet-dashboard.css` (`.ppv-*`) — Planned (`VetDashboard`, `SharedPatients`)
      - `frontend/src/styles/account.css` (`.ppu-*`) — Planned (`AccountDetailsCard`, `ChangePasswordCard`, `UserProfileMenu`)
 2. **Dedicated `frontend/src/ui/` folder for visual helpers & animation hooks:**

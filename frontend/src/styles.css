@@ -193,21 +193,7 @@ label {
   margin-top: 0.35rem;
 }
 
-/* ---------- Shared dashboard helpers (Auth styles moved to src/styles/auth.css) ---------- */
-.back-to-home-btn {
-  background: none;
-  border: 0;
-  padding: 0;
-  margin-bottom: 1.25rem;
-  color: var(--ink-2);
-  font: 500 0.95rem var(--body);
-  cursor: pointer;
-}
-.back-to-home-btn:hover {
-  color: var(--ink);
-  text-decoration: underline;
-}
-
+/* ---------- Shared dashboard helpers (Auth & PetProfile moved to src/styles/) ---------- */
 .field-error {
   margin: -0.6rem 0 1rem;
   color: var(--due);
@@ -573,26 +559,6 @@ select.layer-3-input {
 .btn-line-danger:hover {
   background: var(--due-tint);
   color: var(--due);
-}
-
-.pet-profile-title {
-  flex: 1;
-  min-width: 12rem;
-}
-.pet-profile-title .welcome-heading {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.pet-profile-title p {
-  margin: 0.25rem 0 0;
-  color: var(--ink-2);
-}
-.pet-profile-actions {
-  margin-top: 0;
-}
-.pet-profile-actions .btn-line {
-  padding: 0.65rem 1.1rem;
-  font-size: 0.95rem;
 }
 
 .pet-records-title {
@@ -1023,101 +989,6 @@ video.sym-media {
   margin-bottom: 1rem;
 }
 
-/* Species tones: one hue per species, used for pet hero and avatar. (Owner home cards moved to src/styles/owner-dashboard.css) */
-.pet-tone-dog { --species: var(--cobalt); }
-.pet-tone-cat { --species: #b4325c; }
-.pet-tone-bird { --species: var(--soon); }
-.pet-tone-rabbit { --species: var(--ok); }
-.pet-tone-other { --species: var(--ink-2); }
-
-/* Pet page: hero, jump links, sections as cards */
-.pet-hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.25rem;
-  margin-bottom: 1rem;
-  padding: 1.4rem;
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--species, var(--ink-2)) 14%, var(--sheet));
-}
-.pet-hero .pet-avatar {
-  border: 4px solid #fff;
-}
-.pet-hero .btn-line:not(:hover) {
-  background: #fff; /* stay readable on the tinted panel */
-}
-.pet-hero .welcome-heading {
-  font-size: clamp(2rem, 4.5vw, 2.8rem);
-}
-.pet-hero-facts {
-  margin: 0.4rem 0 0;
-  color: var(--ink-2);
-  font-weight: 500;
-}
-.pet-profile .med-section {
-  margin-top: 1.25rem;
-  padding: 1.25rem 1.4rem 1.4rem;
-  background: var(--sheet);
-  border: 1px solid var(--rule);
-  border-radius: 18px;
-}
-.pet-profile .med-section .med-card {
-  background: #fff;
-}
-.pet-profile .pet-records-title {
-  scroll-margin-top: 1.5rem;
-}
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-@media (max-width: 640px) {
-  .pet-hero {
-    padding: 1.1rem;
-  }
-  .pet-profile .med-section {
-    padding: 1rem;
-  }
-}
-
-/* ---------- 3D (docs/UI-owner-redesign, V1.2) ---------- */
-/* Pet hero: details on the left, the pet's own collar tag on the right */
-.pet-hero {
-  gap: 0.5rem 1.25rem;
-  padding: 1.25rem 1.4rem;
-}
-.pet-hero-main {
-  flex: 1 1 22rem;
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  min-width: 0;
-}
-.pet-hero .pet-profile-actions {
-  margin-top: 0.9rem;
-}
-.pet-hero-tag {
-  flex: 0 1 300px;
-  min-width: 220px;
-}
-.pet-hero-tag .pp-tag-canvas {
-  height: 190px;
-  border-radius: 16px;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.7), transparent);
-}
-.pet-hero-tag .pp-tag-canvas:focus-visible {
-  outline: 2px solid var(--cobalt);
-  outline-offset: 2px;
-}
-.pet-hero-hint {
-  margin: 0.1rem 0 0;
-  text-align: center;
-  font-size: 0.8rem;
-  color: var(--ink-2);
-}
-
 /* Pet cards tilt in 3D (useTilt.js writes the transform); a soft light follows the pointer */
 .pet-card {
   transform-style: preserve-3d;
@@ -1136,18 +1007,6 @@ video.sym-media {
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .pet-card:hover::before {
     opacity: 1;
-  }
-}
-
-@media (max-width: 640px) {
-  .pet-hero-main {
-    flex-basis: 100%;
-  }
-  .pet-hero-tag {
-    flex-basis: 100%;
-  }
-  .pet-hero-tag .pp-tag-canvas {
-    height: 170px;
   }
 }
 

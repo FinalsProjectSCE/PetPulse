@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "../api";
 import { petTag } from "../fx3d";
 import { petAge, showDate } from "../petAge";
@@ -12,28 +12,38 @@ import SymptomsPanel from "./SymptomsPanel";
 import SharingPanel from "./SharingPanel";
 import WeightPanel from "./WeightPanel";
 import { PetAvatar, SPECIES } from "./PetList";
+import { PetSectionContext } from "./RecordSection";
+import PetProfileNav from "../ui/PetProfileNav";
+import { IconArrowLeft, IconEdit, IconTrash } from "../ui/Icons";
+import "../styles/pet-profile.css";
 
 // The landing page's three.js collar tag, loaded only when a pet page opens; without WebGL it renders nothing.
 const CollarTag3D = lazy(() => import("./CollarTag3D").catch(() => ({ default: () => null })));
 
-/** The hero's one fact line: "Labrador · 4 yrs · 28.4 kg · born 02/03/2022" ("about" for an estimated birth). */
+/** Structured passport fact chips for the hero header. */
 function facts(pet) {
   return [
     pet.breed || SPECIES[pet.species],
     petAge(pet.birth_date, pet.birth_date_is_estimate),
-    pet.weight_kg != null && `${Number(pet.weight_kg)}\u00a0kg`, // keep the number and unit together
-    `born ${pet.birth_date_is_estimate ? "about " : ""}${showDate(pet.birth_date)}`,
+    pet.weight_kg != null && `${Number(pet.weight_kg)}\u00a0kg`,
+    `Born ${pet.birth_date_is_estimate ? "about " : ""}${showDate(pet.birth_date)}`,
   ].filter(Boolean);
 }
 
-/** `backLabel` names where Back goes; `children` (e.g. the vet's At a glance, PET-10) sit between the hero and the sections. */
+/** `backLabel` names where Back goes; `children` (e.g. the vet's At a glance, PET-10) sit between the hero and the folder. */
 export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChanged, backLabel = "Back to my pets", children }) {
   // Rebuilt only when what's engraved changes; a new object every render would make the tag spin.
   const tag = useMemo(() => petTag(pet), [pet.id, pet.name, pet.species]);
+  const [activeSection, setActiveSection] = useState("file");
   const dialogRef = useRef(null);
   const cancelRef = useRef(null);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
+
+  // Reset to Medical file when switching between pets (or if a shared pet shouldn't show Sharing).
+  useEffect(() => {
+    setActiveSection("file");
+  }, [pet.id]);
 
   function askToDelete() {
     dialogRef.current.showModal();
@@ -53,49 +63,79 @@ export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChange
     }
   }
 
+  const sectionCtx = useMemo(
+    () => ({ activeId: activeSection, selectSection: setActiveSection }),
+    [activeSection]
+  );
+
+  const owner = isOwner(pet);
+
   return (
-    <div className="layer-3-card pet-profile">
-      <button type="button" className="back-to-home-btn" onClick={onBack}>
+    <div className="ppp">
+      <button type="button" className="ppp-back-btn" onClick={onBack}>
+        <IconArrowLeft />
         {backLabel}
       </button>
 
-      <header className={`pet-hero pet-tone-${pet.species.toLowerCase()}`}>
-        <div className="pet-hero-main">
+      <header className={`ppp-hero ppp-species-${pet.species.toLowerCase()}`}>
+        <div className="ppp-hero-main">
           <PetAvatar pet={pet} size="lg" />
-          <div className="pet-profile-title">
-            <h2 className="welcome-heading">{pet.name}</h2>
-            <p className="pet-hero-facts">{facts(pet).join(" · ")}</p>
-            {isOwner(pet) ? (
-              <div className="form-actions pet-profile-actions">
-                <button type="button" className="btn-line btn-small" onClick={onEdit}>
-                  Edit
+          <div className="ppp-hero-info">
+            <span className="ppp-hero-kicker">
+              <span className="ppp-hero-kicker-dot" aria-hidden="true" />
+              {tag.tagLine} · {SPECIES[pet.species]} PASSPORT
+            </span>
+            <h2 className="ppp-hero-name">{pet.name}</h2>
+
+            <ul className="ppp-fact-pills" aria-label="Pet summary">
+              {facts(pet).map((fact) => (
+                <li key={fact}>{fact}</li>
+              ))}
+            </ul>
+
+            {owner ? (
+              <div className="ppp-hero-actions">
+                <button type="button" className="ppp-hero-btn" onClick={onEdit}>
+                  <IconEdit />
+                  Edit profile
                 </button>
-                <button type="button" className="btn-line btn-line-danger btn-small" onClick={askToDelete}>
+                <button type="button" className="ppp-hero-btn is-danger" onClick={askToDelete}>
+                  <IconTrash />
                   Delete
                 </button>
               </div>
             ) : (
-              <p className="pet-shared-line">{sharedBy(pet)} · {levelLabel(pet.my_access)}</p>
+              <span className="ppp-shared-badge">
+                {sharedBy(pet)} · {levelLabel(pet.my_access)}
+              </span>
             )}
           </div>
         </div>
-        <div className="pet-hero-tag">
+
+        <div className="ppp-hero-tag">
           <Suspense fallback={<div className="pp-tag-canvas" />}>
             <CollarTag3D pet={tag} />
           </Suspense>
-          <p className="pet-hero-hint">Drag to flip {pet.name}’s tag</p>
+          <p className="ppp-hero-hint">Drag to spin {pet.name}’s tag</p>
         </div>
       </header>
 
       {children}
-      <MedicalFilePanel pet={pet} />
-      <VisitsPanel pet={pet} />
-      <WeightPanel pet={pet} onWeightChanged={(weight_kg) => onPetChanged({ ...pet, weight_kg })} />
-      <CarePanel pet={pet} />
-      <MedicationsPanel pet={pet} />
-      <SymptomsPanel pet={pet} />
-      <RemindersPanel pet={pet} />
-      {isOwner(pet) && <SharingPanel pet={pet} />}
+
+      <PetProfileNav activeId={activeSection} onSelect={setActiveSection} showSharing={owner} />
+
+      <PetSectionContext.Provider value={sectionCtx}>
+        <div className="ppp-sheets">
+          <MedicalFilePanel pet={pet} />
+          <VisitsPanel pet={pet} />
+          <WeightPanel pet={pet} onWeightChanged={(weight_kg) => onPetChanged({ ...pet, weight_kg })} />
+          <CarePanel pet={pet} />
+          <MedicationsPanel pet={pet} />
+          <SymptomsPanel pet={pet} />
+          <RemindersPanel pet={pet} />
+          {owner && <SharingPanel pet={pet} />}
+        </div>
+      </PetSectionContext.Provider>
 
       <dialog ref={dialogRef} className="pet-dialog" aria-labelledby="delete-title" onClose={() => setError("")}>
         <h3 id="delete-title">Delete {pet.name}?</h3>

@@ -142,6 +142,93 @@ export function IconPlus() {
   );
 }
 
+export function IconTimeline() {
+  return (
+    <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3.5" y="2.8" width="13" height="14.4" rx="2.4" />
+      <path d="M7 7h6" />
+      <path d="M7 10.2h6" />
+      <path d="M7 13.4h3.8" />
+    </svg>
+  );
+}
+
+export function IconStethoscope() {
+  return (
+    <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5.5 3.5v4.2a4 4 0 0 0 8 0V3.5" />
+      <path d="M9.5 11.7v2a3 3 0 0 0 6 0v-1.7" />
+      <circle cx="15.5" cy="10.2" r="1.6" />
+    </svg>
+  );
+}
+
+export function IconChart() {
+  return (
+    <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3.2 15.5h13.6" />
+      <path d="M4.2 12.2l3.6-3.4 3.2 2.2 4.8-5.2" />
+      <circle cx="15.8" cy="5.8" r="1.3" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function IconShield() {
+  return (
+    <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10 2.6l6 2.3v4.8c0 3.7-2.5 6.4-6 7.7-3.5-1.3-6-4-6-7.7V4.9l6-2.3Z" />
+      <path d="M10 7.2v5.2" />
+      <path d="M7.4 9.8h5.2" />
+    </svg>
+  );
+}
+
+export function IconCapsule() {
+  return (
+    <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11.8 4.2a3.6 3.6 0 0 1 5.1 5.1l-6.6 6.6a3.6 3.6 0 0 1-5.1-5.1l6.6-6.6Z" />
+      <path d="M8.5 7.5l5 5" />
+    </svg>
+  );
+}
+
+export function IconActivity() {
+  return (
+    <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2.5 10.5h3.2l2-5.2 3.4 9.4 2.2-4.2h4.2" />
+    </svg>
+  );
+}
+
+export function IconShare() {
+  return (
+    <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="7.5" cy="7.2" r="2.7" />
+      <path d="M3 16a4.5 4.5 0 0 1 9 0" />
+      <circle cx="14.2" cy="8.2" r="2.1" />
+      <path d="M13.5 16a3.4 3.4 0 0 1 3.7-2.5" />
+    </svg>
+  );
+}
+
+export function IconEdit() {
+  return (
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M13.6 3.8l2.6 2.6-9 9-3.4.8.8-3.4 9-9Z" />
+    </svg>
+  );
+}
+
+export function IconTrash() {
+  return (
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3.8 5.8h12.4" />
+      <path d="M7.5 5.8V4.2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.6" />
+      <path d="M5.6 5.8l.8 10.2a1.4 1.4 0 0 0 1.4 1.2h4.4a1.4 1.4 0 0 0 1.4-1.2l.8-10.2" />
+    </svg>
+  );
+}
+
 export function Sparkline({ values, className = "pp-spark" }) {
   const min = Math.min(...values);
   const max = Math.max(...values);

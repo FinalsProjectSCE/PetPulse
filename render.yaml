@@ -1,0 +1,25 @@
+# Render Blueprint: the Django API on Render's free plan.
+# The React frontend is deployed separately to Cloudflare Pages (see frontend/wrangler.toml),
+# which forwards /api/* here through frontend/functions/api/[[path]].js.
+services:
+  - type: web
+    name: petpulse-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python backend/manage.py collectstatic --noinput
+    # The free plan has no pre-deploy step, so migrations run just before Gunicorn starts.
+    startCommand: cd backend && python manage.py migrate --noinput && gunicorn petpulse_core.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /api/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL # Supabase "Session pooler" URI, ending in ?sslmode=require
+        sync: false
+      - key: DJANGO_EXTRA_ORIGINS # the Cloudflare Pages URL, e.g. https://petpulse.pages.dev
+        sync: false
+      - key: FRONTEND_URL # same Pages URL; password-reset links point here
+        sync: false

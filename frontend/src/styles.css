@@ -1278,41 +1278,6 @@ button.file-event {
   font-size: 0.85rem;
   font-weight: 600;
 }
-/* PET-10: "At a glance" fallback layout */
-.glance-card {
-  margin-bottom: 1.25rem;
-}
-.glance-grid {
-  display: grid;
-  gap: 1rem 1.5rem;
-}
-@media (min-width: 900px) {
-  .glance-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-.glance-title {
-  margin: 0 0 0.4rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-.glance-list {
-  margin: 0;
-  padding-left: 1.1rem;
-  display: grid;
-  gap: 0.3rem;
-}
-.glance-list a {
-  color: inherit;
-}
-.glance-alert a {
-  color: var(--due);
-  font-weight: 600;
-}
-.glance-empty {
-  margin: 0;
-  color: var(--ink-2);
-}
 /* PET-11: vet visits — summary details, prescriptions and the form's prescription rows */
 .visit-details {
   margin: 0.35rem 0 0;

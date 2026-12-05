@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch } from "../api";
-import { showDate } from "../petAge";
-import { notifyRecordsChanged } from "../recordsChanged";
-import { formatChange, overallChange, sortEntries, withChanges } from "../weights";
-import { canEdit } from "../sharing";
+import { apiFetch } from "../lib/api";
+import { showDate } from "../lib/petAge";
+import { notifyRecordsChanged } from "../lib/recordsChanged";
+import { formatChange, overallChange, sortEntries, withChanges } from "../lib/weights";
+import { canEdit } from "../lib/sharing";
 import RecordSection from "./RecordSection";
 import WeightChart from "./WeightChart";
 import WeightForm from "./WeightForm";
+import { EmptyState } from "../ui/PetRecordCards";
+import { IconChart } from "../ui/Icons";
 
 /**
  * The Weight section of a pet's page: summary, chart and history, add / edit / delete.
@@ -88,46 +90,90 @@ export default function WeightPanel({ pet, onWeightChanged }) {
             setEditing(null);
           }}
         />
+      ) : entries && rows.length === 0 ? (
+        <EmptyState
+          icon={IconChart}
+          title="No weight measurements yet"
+          body={`Log ${pet.name}’s first weigh-in to start tracking their healthy growth curve.`}
+          action={
+            canEdit(pet) && (
+              <button type="button" className="btn-3d btn-inline" onClick={() => setEditing({})}>
+                Add weight
+              </button>
+            )
+          }
+        />
       ) : (
         rows.length > 0 && (
           <>
-            <p className="weight-summary">
-              Now <strong>{Number(rows[0].weight_kg)}&nbsp;kg</strong>
-              {overall && (
-                <>
-                  {" · "}{formatChange(overall.kg)}
-                  {overall.kg !== 0 && ` (${overall.percent > 0 ? "+" : "−"}${Math.abs(overall.percent)}%)`}
-                  {" since "}{showDate(oldest.measured_on)}
-                </>
-              )}
-            </p>
+            <div className="ppp-kpi-strip" aria-label="Weight summary">
+              <div className="ppp-kpi-tile is-primary">
+                <span className="ppp-kpi-label">Current weight</span>
+                <strong className="ppp-kpi-value">{Number(rows[0].weight_kg)}&nbsp;kg</strong>
+                <span className="ppp-kpi-sub">Measured {showDate(rows[0].measured_on)}</span>
+              </div>
+
+              <div className="ppp-kpi-tile">
+                <span className="ppp-kpi-label">Overall trend</span>
+                {overall ? (
+                  <>
+                    <strong className={`ppp-kpi-value ${overall.kg > 0 ? "is-up" : overall.kg < 0 ? "is-down" : ""}`}>
+                      {formatChange(overall.kg)}
+                    </strong>
+                    <span className="ppp-kpi-sub">
+                      {overall.kg !== 0 ? `${overall.percent > 0 ? "+" : "−"}${Math.abs(overall.percent)}% · ` : ""}
+                      since {showDate(oldest.measured_on)}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <strong className="ppp-kpi-value">Baseline</strong>
+                    <span className="ppp-kpi-sub">Add a second weigh-in to see trend</span>
+                  </>
+                )}
+              </div>
+
+              <div className="ppp-kpi-tile">
+                <span className="ppp-kpi-label">Weighings logged</span>
+                <strong className="ppp-kpi-value">{rows.length}</strong>
+                <span className="ppp-kpi-sub">
+                  {rows[0].change !== null ? `Last change ${formatChange(rows[0].change)}` : "First entry recorded"}
+                </span>
+              </div>
+            </div>
 
             {rows.length > 1 && <WeightChart entries={rows} />}
 
-            <h4 className="care-subtitle">History</h4>
-            <ul className="med-list">
-              {rows.map((entry) => (
-                <li key={entry.id} className="med-card">
-                  <div className="med-card-main">
-                    <small><time dateTime={entry.measured_on}>{showDate(entry.measured_on)}</time></small>
-                    <strong>{Number(entry.weight_kg)}&nbsp;kg</strong>
-                    {entry.change !== null && <span>{formatChange(entry.change)} from the previous</span>}
-                    {entry.notes && <small className="sym-notes">{entry.notes}</small>}
-                  </div>
-                  {canEdit(pet) && entry.mine && (
-                    <div className="med-card-actions">
-                      <button type="button" className="btn-line btn-small" onClick={() => setEditing({ entry })}
-                        aria-label={`Edit the measurement on ${showDate(entry.measured_on)}`}>
-                        Edit
-                      </button>
-                      <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(entry)}
-                        aria-label={`Delete the measurement on ${showDate(entry.measured_on)}`}>
-                        Delete
-                      </button>
-                    </div>
-                  )}
-                </li>
-              ))}
+            <h4 className="care-subtitle">Measurement ledger</h4>
+            <ul className="ppp-weight-ledger">
+              {rows.map((entry) => {
+                const deltaTone =
+                  entry.change == null ? "is-base" : entry.change > 0 ? "is-up" : entry.change < 0 ? "is-down" : "is-flat";
+                return (
+                  <li key={entry.id} className="ppp-weight-row">
+                    <time className="ppp-weight-date" dateTime={entry.measured_on}>
+                      {showDate(entry.measured_on)}
+                    </time>
+                    <strong className="ppp-weight-kg">{Number(entry.weight_kg)}&nbsp;kg</strong>
+                    <span className={`ppp-weight-delta ${deltaTone}`}>
+                      {entry.change !== null ? formatChange(entry.change) : "Baseline"}
+                    </span>
+                    <span className="ppp-weight-note">{entry.notes || ""}</span>
+                    {canEdit(pet) && entry.mine && (
+                      <div className="ppp-card-actions">
+                        <button type="button" className="btn-line btn-small" onClick={() => setEditing({ entry })}
+                          aria-label={`Edit the measurement on ${showDate(entry.measured_on)}`}>
+                          Edit
+                        </button>
+                        <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(entry)}
+                          aria-label={`Delete the measurement on ${showDate(entry.measured_on)}`}>
+                          Delete
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </>
         )

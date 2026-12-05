@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { petTag, tiltAt } from "./fx3d.js";
+import { petTag, tiltAt } from "../lib/fx3d.js";
 
 const card = { left: 100, top: 50, width: 200, height: 100 };
 

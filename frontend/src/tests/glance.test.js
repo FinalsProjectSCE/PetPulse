@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { careLine, medLine, symptomLine } from "./glance.js";
+import { careLine, medLine, symptomLine } from "../lib/glance.js";
 
 test("a daily medicine shows its times; an as-needed one says so", () => {
   assert.equal(

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { groupByMonth, monthLabel } from "./medicalFile.js";
+import { groupByMonth, monthLabel } from "../lib/medicalFile.js";
 
 test("month label in words", () => {
   assert.equal(monthLabel("2026-11-22"), "November 2026");

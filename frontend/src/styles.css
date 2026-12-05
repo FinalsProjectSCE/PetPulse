@@ -74,9 +74,6 @@ h3 {
 .layer-2-stage-wrapper {
   width: 100%;
 }
-.variant-auth {
-  max-width: 1000px;
-}
 .variant-dashboard {
   max-width: 1160px;
 }
@@ -192,240 +189,18 @@ label {
   background: var(--ok-tint);
   color: var(--ok);
 }
-
-/* ---------- Auth page ---------- */
-.auth-split-stage {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr;
+.role-badge-spaced {
+  margin-top: 0.35rem;
 }
 
-.auth-hero-panel {
-  padding: 2.5rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 2rem;
-}
-
-.hero-title {
-  font-size: clamp(2rem, 3.6vw, 2.75rem);
-  line-height: 1.05;
-  margin: 2.5rem 0 1rem;
-}
-
-.hero-subtitle {
-  color: var(--on-ink-2);
-  line-height: 1.55;
-  margin: 0;
-}
-
-.hero-feature-list {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: 2.5rem;
-}
-.hero-feature-item {
-  border-top: 2px solid var(--paper);
-  padding-top: 0.75rem;
-}
-.hero-feature-item strong {
-  display: block;
-  font: 560 1.2rem/1.2 var(--display);
-  font-variation-settings: "SOFT" 100;
-}
-.feature-desc {
-  margin-top: 0.25rem;
-  font-size: 0.95rem;
-  color: var(--on-ink-2);
-}
-
-.auth-form-stage {
-  padding: 2.5rem;
-}
-.auth-form-stage .layer-3-card {
-  border: 0;
-  padding: 0;
-  background: none;
-}
-
-.back-to-home-btn {
-  background: none;
-  border: 0;
-  padding: 0;
-  margin-bottom: 1.25rem;
-  color: var(--ink-2);
-  font: 500 0.95rem var(--body);
-  cursor: pointer;
-}
-.back-to-home-btn:hover {
-  color: var(--ink);
-  text-decoration: underline;
-}
-
-/* US-22: forgot / reset password */
-.reset-stage {
-  max-width: 460px;
-  margin: 0 auto;
-  padding: 2.5rem;
-}
-.reset-brand {
-  margin-bottom: 1.75rem;
-}
-.reset-stage .auth-card-title {
-  margin-bottom: 1.25rem;
-}
+/* ---------- Shared dashboard helpers (Auth & PetProfile moved to src/styles/) ---------- */
 .field-error {
   margin: -0.6rem 0 1rem;
   color: var(--due);
   font-size: 0.875rem;
 }
-/* PET-20: account details form (same width as the password form) */
-.account-form {
-  max-width: 460px;
-}
-.account-form .field-hint {
-  margin: 0 0 0.5rem;
-}
-.forgot-link {
-  display: block;
-  margin: -0.5rem 0 1.25rem auto;
-}
-.auth-back-link {
-  margin: 1.25rem 0 0;
-}
-.auth-card-title {
-  margin: 0 0 0.5rem;
-  font-size: 1.6rem;
-  line-height: 1.15;
-}
-.auth-card-hint {
-  margin: 0 0 1.25rem;
-  color: var(--ink-2);
-}
 
-.mode-tabs-3d {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--paper-2);
-  margin-bottom: 1.75rem;
-}
-.tab-3d {
-  padding: 0.65rem;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--ink-2);
-  font: 600 0.95rem var(--body);
-  cursor: pointer;
-}
-.tab-3d.active {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.role-selector-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
-}
-.role-tile-3d {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.15rem;
-  padding: 0.9rem 1rem;
-  background: #fff;
-  color: var(--ink);
-  border: 1.5px solid var(--rule);
-  border-radius: 14px;
-  font: 600 1rem var(--body);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s;
-}
-.role-tile-3d:hover {
-  border-color: var(--ink-2);
-}
-.role-tile-3d.selected {
-  border-color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
-}
-.role-sub {
-  font-size: 0.85rem;
-  font-weight: 400;
-  color: var(--ink-2);
-}
-
-/* ---------- Dashboards ---------- */
-.adaptive-dashboard-stage {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  min-height: 78vh;
-}
-
-.adaptive-sidebar {
-  padding: 1.75rem 1.25rem;
-  display: flex;
-  flex-direction: column;
-}
-
-.sidebar-top-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.desktop-side-nav {
-  margin: 2.5rem 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.side-nav-item {
-  width: 100%;
-  text-align: left;
-  padding: 0.7rem 0.9rem;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: var(--on-ink-2);
-  font: 600 0.95rem var(--body);
-  cursor: pointer;
-}
-.side-nav-item:hover {
-  color: var(--paper);
-  background: rgba(232, 237, 230, 0.08);
-}
-.side-nav-item.active {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.sidebar-footer {
-  font-size: 0.85rem;
-  color: var(--on-ink-2);
-}
-
-.adaptive-main-content {
-  padding: 1.5rem 2.25rem 2.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.workspace-topbar {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.6rem;
-  position: relative;
-  z-index: 40;
-}
-
+/* ---------- Shared dashboard card headings ---------- */
 .welcome-heading {
   margin: 0.9rem 0 0.5rem;
   font-size: clamp(1.8rem, 3vw, 2.4rem);
@@ -437,25 +212,6 @@ label {
   max-width: 38rem;
   color: var(--ink-2);
   line-height: 1.55;
-}
-
-.user-info-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.25rem 2rem;
-}
-.info-pill {
-  border-top: 1px solid var(--rule);
-  padding-top: 0.6rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.info-label {
-  font-size: 0.85rem;
-  color: var(--ink-2);
 }
 
 /* Profile menu */
@@ -713,26 +469,6 @@ select.layer-3-input {
   color: var(--due);
 }
 
-.pet-profile-title {
-  flex: 1;
-  min-width: 12rem;
-}
-.pet-profile-title .welcome-heading {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.pet-profile-title p {
-  margin: 0.25rem 0 0;
-  color: var(--ink-2);
-}
-.pet-profile-actions {
-  margin-top: 0;
-}
-.pet-profile-actions .btn-line {
-  padding: 0.65rem 1.1rem;
-  font-size: 0.95rem;
-}
-
 .pet-records-title {
   margin: 2.25rem 0 0.9rem;
   font-size: 1.4rem;
@@ -805,69 +541,9 @@ select.layer-3-input {
     padding: 0.75rem;
     align-items: flex-start;
   }
-  .auth-split-stage {
-    grid-template-columns: 1fr;
-  }
-  .auth-hero-panel {
-    padding: 1.5rem;
-  }
-  .hero-title {
-    margin: 1.25rem 0 0.5rem;
-  }
-  .hero-feature-list {
-    display: none;
-  }
-  .auth-form-stage {
-    padding: 1.5rem;
-  }
 
-  .adaptive-dashboard-stage {
-    display: flex;
-    flex-direction: column;
-    min-height: calc(100vh - 1.5rem);
-  }
-  .adaptive-sidebar {
-    padding: 1rem 1.25rem;
-  }
-  .sidebar-top-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .desktop-side-nav,
-  .sidebar-footer {
-    display: none;
-  }
-  .adaptive-main-content {
-    padding: 1rem;
-    flex: 1;
-  }
   .layer-3-card {
     padding: 1.25rem;
-  }
-  .user-info-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .mobile-bottom-bar {
-    display: flex;
-    gap: 0.25rem;
-    padding: 0.5rem;
-    background: var(--ink);
-  }
-  .mobile-tab-item {
-    flex: 1;
-    padding: 0.7rem;
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    color: var(--on-ink-2);
-    font: 600 0.9rem var(--body);
-    cursor: pointer;
-  }
-  .mobile-tab-item.active {
-    background: var(--paper);
-    color: var(--ink);
   }
 }
 
@@ -1093,50 +769,10 @@ select.layer-3-input {
   background: var(--due-tint);
   color: var(--due);
 }
-/* PET-5: reminders (reuses the .med-* cards and .sym-* filter and badges) */
+/* PET-5: reminders notice (reused inside ReminderPanel) */
 .rem-kind {
   background: var(--cobalt-tint);
   color: var(--cobalt-ink);
-}
-.rem-due {
-  border-left: 4px solid var(--due);
-}
-.rem-row {
-  width: 100%;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.rem-row:hover {
-  border-color: var(--ink);
-}
-.rem-bell {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  background: var(--sheet);
-  color: var(--ink);
-  border: 1.5px solid var(--rule);
-  border-radius: 999px;
-  cursor: pointer;
-}
-.rem-bell:hover {
-  border-color: var(--ink);
-}
-.rem-bell-count {
-  position: absolute;
-  top: -0.3rem;
-  right: -0.3rem;
-  min-width: 1.3rem;
-  padding: 0.05rem 0.3rem;
-  background: var(--due);
-  color: #fff;
-  border-radius: 999px;
-  font: 700 0.75rem/1.2 var(--body);
 }
 .rem-notice {
   margin: 0 0 0.75rem;
@@ -1203,225 +839,6 @@ video.sym-media {
   margin-bottom: 1rem;
 }
 
-/* ---------- Owner dashboard + pet page refresh (docs/UI-owner-redesign) ---------- */
-/* Species tones: one hue per species, used for the card band, the hero and the avatar. */
-.pet-tone-dog { --species: var(--cobalt); }
-.pet-tone-cat { --species: #b4325c; }
-.pet-tone-bird { --species: var(--soon); }
-.pet-tone-rabbit { --species: var(--ok); }
-.pet-tone-other { --species: var(--ink-2); }
-
-/* Pet cards: species band behind a cut-out avatar, and one status line */
-.pet-grid {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 0.9rem;
-}
-.pet-card-band {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3.4rem;
-  background: color-mix(in srgb, var(--species, var(--ink-2)) 18%, var(--sheet));
-}
-.pet-card .pet-avatar {
-  position: relative; /* above the band */
-  border: 3px solid var(--sheet);
-}
-.pet-card-text {
-  gap: 0.15rem;
-}
-.pet-card-text strong {
-  font-size: 1.4rem;
-}
-.pet-status {
-  margin-top: 0.45rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-.pet-status-due {
-  color: var(--due);
-}
-.pet-status-quiet {
-  font-weight: 500;
-  color: var(--ink-2);
-}
-
-/* Today strip */
-.today-strip {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.6fr;
-  gap: 0.75rem;
-  margin: 0.25rem 0 1.75rem;
-}
-.today-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 0.2rem;
-  min-height: 6.5rem;
-  padding: 1rem 1.1rem;
-  background: var(--sheet);
-  color: var(--ink);
-  border: 1px solid var(--rule);
-  border-radius: 18px;
-  font: inherit;
-  text-align: left;
-  transition: transform 160ms var(--ease-out), box-shadow 200ms ease;
-}
-button.today-tile {
-  cursor: pointer;
-}
-.today-value {
-  font: 560 2.1rem/1 var(--display);
-  font-variation-settings: "SOFT" 100;
-}
-.today-label {
-  font-size: 0.85rem;
-  color: var(--ink-2);
-}
-.today-alert {
-  background: var(--due-tint);
-  border-color: transparent;
-}
-.today-alert .today-value {
-  color: var(--due);
-}
-.today-alert .today-label {
-  color: #7d241c;
-}
-.today-clear .today-value {
-  font-size: 1.35rem;
-  color: var(--ok);
-}
-.today-next {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
-}
-.today-next .today-label {
-  color: var(--on-ink-2);
-}
-.today-title {
-  font: 560 1.3rem/1.2 var(--display);
-  font-variation-settings: "SOFT" 100;
-  overflow-wrap: anywhere;
-}
-
-/* Press and hover feedback for the big tappable things. Hover lift only with a real pointer. */
-.pet-card:active,
-button.today-tile:active {
-  transform: scale(0.97);
-}
-@media (hover: hover) and (pointer: fine) {
-  .pet-card:hover,
-  button.today-tile:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lift);
-  }
-  .pet-card:hover {
-    border-color: var(--ink-2);
-  }
-  .pet-card:hover:active,
-  button.today-tile:hover:active {
-    transform: scale(0.97);
-  }
-}
-
-/* Pet page: hero, jump links, sections as cards */
-.pet-hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.25rem;
-  margin-bottom: 1rem;
-  padding: 1.4rem;
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--species, var(--ink-2)) 14%, var(--sheet));
-}
-.pet-hero .pet-avatar {
-  border: 4px solid #fff;
-}
-.pet-hero .btn-line:not(:hover) {
-  background: #fff; /* stay readable on the tinted panel */
-}
-.pet-hero .welcome-heading {
-  font-size: clamp(2rem, 4.5vw, 2.8rem);
-}
-.pet-hero-facts {
-  margin: 0.4rem 0 0;
-  color: var(--ink-2);
-  font-weight: 500;
-}
-.pet-profile .med-section {
-  margin-top: 1.25rem;
-  padding: 1.25rem 1.4rem 1.4rem;
-  background: var(--sheet);
-  border: 1px solid var(--rule);
-  border-radius: 18px;
-}
-.pet-profile .med-section .med-card {
-  background: #fff;
-}
-.pet-profile .pet-records-title {
-  scroll-margin-top: 1.5rem;
-}
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-@media (max-width: 640px) {
-  .today-strip {
-    grid-template-columns: 1fr 1fr;
-  }
-  .today-next {
-    grid-column: 1 / -1;
-  }
-  .pet-hero {
-    padding: 1.1rem;
-  }
-  .pet-profile .med-section {
-    padding: 1rem;
-  }
-}
-
-/* ---------- 3D (docs/UI-owner-redesign, V1.2) ---------- */
-/* Pet hero: details on the left, the pet's own collar tag on the right */
-.pet-hero {
-  gap: 0.5rem 1.25rem;
-  padding: 1.25rem 1.4rem;
-}
-.pet-hero-main {
-  flex: 1 1 22rem;
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  min-width: 0;
-}
-.pet-hero .pet-profile-actions {
-  margin-top: 0.9rem;
-}
-.pet-hero-tag {
-  flex: 0 1 300px;
-  min-width: 220px;
-}
-.pet-hero-tag .pp-tag-canvas {
-  height: 190px;
-  border-radius: 16px;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.7), transparent);
-}
-.pet-hero-tag .pp-tag-canvas:focus-visible {
-  outline: 2px solid var(--cobalt);
-  outline-offset: 2px;
-}
-.pet-hero-hint {
-  margin: 0.1rem 0 0;
-  text-align: center;
-  font-size: 0.8rem;
-  color: var(--ink-2);
-}
-
 /* Pet cards tilt in 3D (useTilt.js writes the transform); a soft light follows the pointer */
 .pet-card {
   transform-style: preserve-3d;
@@ -1440,18 +857,6 @@ button.today-tile:active {
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .pet-card:hover::before {
     opacity: 1;
-  }
-}
-
-@media (max-width: 640px) {
-  .pet-hero-main {
-    flex-basis: 100%;
-  }
-  .pet-hero-tag {
-    flex-basis: 100%;
-  }
-  .pet-hero-tag .pp-tag-canvas {
-    height: 170px;
   }
 }
 
@@ -1867,65 +1272,11 @@ button.file-event {
   background: var(--cobalt-tint);
   color: var(--cobalt-ink);
 }
-.shared-patient {
-  align-items: center;
-  gap: 0.9rem;
-}
-/* PET-21: pets shared with me */
-.shared-pets {
-  margin-top: 2rem;
-}
-.pet-card-shared,
+/* PET-21: shared pet subtitle */
 .pet-shared-line {
   color: var(--ink-2);
   font-size: 0.85rem;
   font-weight: 600;
-}
-/* PET-10: the vet's patient page — clickable patient cards and "At a glance" */
-button.shared-patient {
-  width: 100%;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-button.shared-patient:hover,
-button.shared-patient:focus-visible {
-  border-color: var(--cobalt);
-}
-.glance-card {
-  margin-bottom: 1.25rem;
-}
-.glance-grid {
-  display: grid;
-  gap: 1rem 1.5rem;
-}
-@media (min-width: 900px) {
-  .glance-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-.glance-title {
-  margin: 0 0 0.4rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-.glance-list {
-  margin: 0;
-  padding-left: 1.1rem;
-  display: grid;
-  gap: 0.3rem;
-}
-.glance-list a {
-  color: inherit;
-}
-.glance-alert a {
-  color: var(--due);
-  font-weight: 600;
-}
-.glance-empty {
-  margin: 0;
-  color: var(--ink-2);
 }
 /* PET-11: vet visits — summary details, prescriptions and the form's prescription rows */
 .visit-details {

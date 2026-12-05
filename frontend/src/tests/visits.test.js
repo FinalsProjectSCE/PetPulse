@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { blankPrescription, generalErrors, lineErrors, prescriptionBody, visitDetails } from "./visits.js";
+import { blankPrescription, generalErrors, lineErrors, prescriptionBody, visitDetails } from "../lib/visits.js";
 
 test("a new prescription row is daily at 08:00 with no length", () => {
   assert.deepEqual(blankPrescription(), { name: "", dosage: "", frequency: "DAILY", times: "08:00", days: "" });

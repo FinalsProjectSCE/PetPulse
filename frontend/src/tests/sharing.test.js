@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LEVELS, canEdit, canRecordCare, isOwner, levelLabel, personLabel, roleLabel, sharedBy, splitPets, canChange, sectionLinkLabel } from "./sharing.js";
+import { LEVELS, canEdit, canRecordCare, isOwner, levelLabel, personLabel, roleLabel, sharedBy, splitPets, canChange, sectionLinkLabel } from "../lib/sharing.js";
 
 test("three access levels, from least to most", () => {
   assert.deepEqual(LEVELS.map((l) => l.value), ["VIEW", "RECORD", "EDIT"]);

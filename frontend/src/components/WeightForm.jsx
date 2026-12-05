@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { apiFetch, errorText } from "../api";
-import { localToday } from "../petAge";
+import { apiFetch, errorText } from "../lib/api";
+import { localToday } from "../lib/petAge";
 
 /** Add or edit one weight measurement. `entry` is null when adding. */
 export default function WeightForm({ pet, entry, onSaved, onCancel }) {

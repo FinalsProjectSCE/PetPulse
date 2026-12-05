@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch } from "../api";
-import { LEVELS, levelLabel, personLabel, roleLabel } from "../sharing";
+import { apiFetch } from "../lib/api";
+import { LEVELS, levelLabel, personLabel, roleLabel } from "../lib/sharing";
 import RecordSection from "./RecordSection";
 import ShareForm from "./ShareForm";
+import { EmptyState, PersonAvatar } from "../ui/PetRecordCards";
+import { IconShare } from "../ui/Icons";
 
 /**
  * PET-16 / PET-21: the owner's Sharing section on a pet's page.
@@ -98,20 +100,36 @@ export default function SharingPanel({ pet }) {
       )}
 
       {rows && rows.length === 0 && !adding && (
-        <p className="med-empty">Only you can see {pet.name}’s records. Share them with your vet or family.</p>
+        <EmptyState
+          icon={IconShare}
+          title={`Only you have ${pet.name}’s passport`}
+          body="Share read, care-logging, or full edit access with your vet, family members, or pet sitters."
+          action={
+            <button type="button" className="btn-3d btn-inline" onClick={() => { setAdding(true); setNotice(""); }}>
+              Share {pet.name}
+            </button>
+          }
+        />
       )}
 
       {rows && rows.length > 0 && (
-        <ul className="med-list">
+        <ul className="ppp-share-grid">
           {rows.map((row) => (
-            <li key={row.id} className="med-card">
-              <div className="med-card-main">
-                <strong>{personLabel(row)}</strong>
-                <small>
-                  <span className="sym-badge access-badge">{roleLabel(row.role)}</span> {row.person_email}
-                </small>
+            <li key={row.id} className="ppp-share-card">
+              <div className="ppp-share-person">
+                <PersonAvatar name={row.person_name} role={row.role} />
+                <div className="ppp-share-info">
+                  <div className="ppp-share-name-row">
+                    <strong>{personLabel(row)}</strong>
+                    <span className={`sym-badge ${row.role === "VETERINARIAN" ? "is-vet-role" : "is-family-role"}`}>
+                      {roleLabel(row.role)}
+                    </span>
+                  </div>
+                  <span className="ppp-share-email">{row.person_email}</span>
+                </div>
               </div>
-              <div className="med-card-actions">
+
+              <div className="ppp-share-foot">
                 <label className="visually-hidden" htmlFor={`access-level-${row.id}`}>
                   Access for {row.person_name}
                 </label>

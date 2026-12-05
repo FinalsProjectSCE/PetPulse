@@ -1,37 +1,33 @@
 import React, { useEffect, useState } from "react";
-import { apiFetch } from "../api";
-import { careLine, medLine, symptomLine } from "../glance";
-import { showDate } from "../petAge";
-import { onRecordsChanged } from "../recordsChanged";
-
-/** One block of the card: a heading, then the lines (each a link to the section that holds the record) or an empty text. */
-function GlanceBlock({ id, title, items, empty }) {
-  return (
-    <section className="glance-block" aria-labelledby={`glance-${id}`}>
-      <h4 id={`glance-${id}`} className="glance-title">{title}</h4>
-      {items.length === 0 ? (
-        <p className="glance-empty">{empty}</p>
-      ) : (
-        <ul className="glance-list">
-          {items.map((item) => (
-            <li key={item.key} className={item.alert ? "glance-alert" : undefined}>
-              <a href={`#${item.section}-section`}>{item.text}</a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
+import { apiFetch } from "../lib/api";
+import { onRecordsChanged } from "../lib/recordsChanged";
+import {
+  CareGlanceRow,
+  GlanceQuadrant,
+  MedGlanceRow,
+  RecentGlanceRow,
+  SymptomGlanceRow,
+  TriageStatusPill,
+  triageStatus,
+} from "../ui/AtAGlanceCards";
+import {
+  IconActivity,
+  IconCapsule,
+  IconChevronDown,
+  IconShield,
+  IconStethoscope,
+  IconTimeline,
+} from "../ui/Icons";
 
 /**
- * PET-10 (US-10): the vet's "At a glance" for one patient: active medicines, vaccinations and treatments
- * that need attention, open symptoms and the latest entries in the file. Reloads when a record changes.
- * `onAccessLost()` runs when the server answers 404: the owner removed this vet's access.
+ * PET-10 (US-10): the vet's "At a glance" exam-room triage board for one patient:
+ * active medicines, vaccinations & treatments due, open symptoms, and latest file entries.
+ * Reloads when a record changes; `onAccessLost()` runs when the server answers 404.
  */
 export default function AtAGlance({ pet, onAccessLost }) {
   const [summary, setSummary] = useState(null); // null while loading
   const [error, setError] = useState("");
+  const [expanded, setExpanded] = useState(true);
 
   useEffect(() => {
     const load = () =>
@@ -49,27 +45,117 @@ export default function AtAGlance({ pet, onAccessLost }) {
     return onRecordsChanged(pet.id, load); // a vet with edit access added or changed something below
   }, [pet.id]);
 
+  const status = triageStatus(summary);
+  const overdueCount = summary ? summary.care_attention.filter((c) => c.due_status === "OVERDUE").length : 0;
+
   return (
-    <section className="med-section glance-card" aria-labelledby="glance-heading">
-      <h3 id="glance-heading" className="med-form-title">At a glance</h3>
-      {error && <div className="error-alert" role="alert">Couldn't load the summary: {error}</div>}
-      {!summary && !error && <p className="glance-empty" role="status">Loading the summary…</p>}
-      {summary && (
-        <div className="glance-grid">
-          <GlanceBlock id="meds" title="Active medicines" empty="No active medicines."
-            items={summary.active_medications.map((m) => ({ key: m.id, section: "meds", text: medLine(m) }))} />
-          <GlanceBlock id="care" title="Vaccinations & treatments due" empty="Nothing overdue or due in the next 30 days."
-            items={summary.care_attention.map((c) => ({
-              key: c.id, section: "care", text: careLine(c), alert: c.due_status === "OVERDUE",
-            }))} />
-          <GlanceBlock id="symptoms" title="Open symptoms" empty="No open symptoms."
-            items={summary.open_symptoms.map((s) => ({ key: s.id, section: "symptoms", text: symptomLine(s) }))} />
-          <GlanceBlock id="latest" title="Latest in the file" empty="Nothing recorded yet."
-            items={summary.recent_events.map((e) => ({
-              key: e.id, section: e.section, text: `${showDate(e.date)} · ${e.title}`,
-            }))} />
+    <section className="ppp-glance" aria-labelledby="glance-heading">
+      <header className="ppp-glance-head">
+        <div className="ppp-glance-brand">
+          <span className="ppp-glance-emblem" aria-hidden="true">
+            <IconStethoscope />
+          </span>
+          <div>
+            <span className="ppp-glance-eyebrow">EXAM-ROOM SUMMARY</span>
+            <div className="ppp-glance-title-row">
+              <h3 id="glance-heading" className="ppp-glance-title">At a glance</h3>
+              <TriageStatusPill status={status} />
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className={`ppp-glance-toggle ${expanded ? "is-open" : ""}`}
+          aria-expanded={expanded}
+          aria-controls="ppp-glance-body"
+          onClick={() => setExpanded((v) => !v)}
+        >
+          <span>{expanded ? "Hide summary" : "Show summary"}</span>
+          <IconChevronDown />
+        </button>
+      </header>
+
+      {error && (
+        <div className="error-alert" role="alert">
+          Couldn't load the summary: {error}
         </div>
       )}
+
+      <div id="ppp-glance-body" className="ppp-glance-body" hidden={!expanded}>
+        {!summary && !error && (
+          <div className="ppp-glance-skeletons" role="status" aria-label="Loading clinical summary">
+            <div className="ppp-glance-skel" />
+            <div className="ppp-glance-skel" />
+            <div className="ppp-glance-skel" />
+            <div className="ppp-glance-skel" />
+          </div>
+        )}
+
+        {summary && (
+          <div className="ppp-glance-grid">
+            <GlanceQuadrant
+              id="meds"
+              title="Active medicines"
+              icon={IconCapsule}
+              tone="terra"
+              count={summary.active_medications.length}
+              countLabel={`${summary.active_medications.length} active`}
+              empty="No active medicines."
+            >
+              {summary.active_medications.map((med) => (
+                <MedGlanceRow key={med.id} med={med} />
+              ))}
+            </GlanceQuadrant>
+
+            <GlanceQuadrant
+              id="care"
+              title="Vaccinations & care due"
+              icon={IconShield}
+              tone={overdueCount > 0 ? "due" : "soon"}
+              count={summary.care_attention.length}
+              countLabel={
+                overdueCount > 0
+                  ? `${overdueCount} overdue`
+                  : `${summary.care_attention.length} due soon`
+              }
+              empty="Nothing overdue or due in the next 30 days."
+            >
+              {summary.care_attention.map((item) => (
+                <CareGlanceRow key={item.id} item={item} />
+              ))}
+            </GlanceQuadrant>
+
+            <GlanceQuadrant
+              id="symptoms"
+              title="Open symptoms"
+              icon={IconActivity}
+              tone={summary.open_symptoms.length > 0 ? "due" : "ok"}
+              count={summary.open_symptoms.length}
+              countLabel={`${summary.open_symptoms.length} open`}
+              empty="No open symptoms reported."
+            >
+              {summary.open_symptoms.map((symptom) => (
+                <SymptomGlanceRow key={symptom.id} symptom={symptom} />
+              ))}
+            </GlanceQuadrant>
+
+            <GlanceQuadrant
+              id="latest"
+              title="Latest in the file"
+              icon={IconTimeline}
+              tone="teal"
+              count={summary.recent_events.length}
+              countLabel={`${summary.recent_events.length} recent`}
+              empty="Nothing recorded yet."
+            >
+              {summary.recent_events.map((event) => (
+                <RecentGlanceRow key={event.id} event={event} />
+              ))}
+            </GlanceQuadrant>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

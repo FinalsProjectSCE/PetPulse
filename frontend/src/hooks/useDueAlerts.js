@@ -1,9 +1,9 @@
 // PET-5 (AC3): polls what's due while the dashboard is open, feeds the bell,
 // and shows one browser notification per newly due alert (if the user allowed it).
 import { useCallback, useEffect, useState } from "react";
-import { apiFetch } from "./api";
-import { ANNOUNCED_KEY, doseAlert, newAlerts, notificationFor, remember, reminderAlert } from "./dueAlerts";
-import { DUE_CHANGED } from "./reminders";
+import { apiFetch } from "../lib/api";
+import { ANNOUNCED_KEY, doseAlert, newAlerts, notificationFor, remember, reminderAlert } from "../lib/dueAlerts";
+import { DUE_CHANGED } from "../lib/reminders";
 
 const POLL_MS = 60_000;
 const supported = typeof window !== "undefined" && "Notification" in window;

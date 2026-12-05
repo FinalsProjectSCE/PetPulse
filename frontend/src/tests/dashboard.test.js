@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { greeting, nextUp, petStatus, relativeDay } from "./dashboard.js";
+import { greeting, nextUp, petStatus, relativeDay } from "../lib/dashboard.js";
 
 test("greeting follows the time of day", () => {
   assert.equal(greeting(5), "Good morning");

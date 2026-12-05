@@ -1,6 +1,6 @@
 // Pet cards lean toward the mouse in 3D. Mouse only (touch has no hover), and off with reduced motion.
 import { useRef } from "react";
-import { tiltAt } from "./fx3d";
+import { tiltAt } from "../lib/fx3d";
 
 const MAX_DEG = 6;
 const canTilt = () =>

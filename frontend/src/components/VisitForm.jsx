@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { apiFetch } from "../api";
-import { localToday } from "../petAge";
-import { blankPrescription, generalErrors, lineErrors, prescriptionBody } from "../visits";
+import { apiFetch } from "../lib/api";
+import { localToday } from "../lib/petAge";
+import { blankPrescription, generalErrors, lineErrors, prescriptionBody } from "../lib/visits";
 
 const MAX_PRESCRIPTIONS = 10; // same limit as the API
 const TEXT_FIELDS = [

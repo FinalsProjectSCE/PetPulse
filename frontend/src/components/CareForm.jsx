@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { apiFetch, errorText } from "../api";
-import { CATEGORY, careNames } from "../careNames";
-import { localToday } from "../petAge";
+import { apiFetch, errorText } from "../lib/api";
+import { CATEGORY, careNames } from "../lib/careNames";
+import { localToday } from "../lib/petAge";
 
 const EMPTY = { category: "VACCINE", name: "", given_by: "", notes: "" };
 

@@ -1,0 +1,1019 @@
+/* PetPulse Vet Dashboard — "The Living Pet Passport" Clinical Portal
+ * Uses shared tokens from ./tokens.css. Scoped strictly to .ppv.
+ */
+@import "./tokens.css";
+
+.ppv {
+  min-height: 100dvh;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  background: var(--pp-linen);
+  color: var(--pp-ink);
+  font-family: var(--pp-body);
+  font-size: 0.96rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ppv *,
+.ppv *::before,
+.ppv *::after {
+  box-sizing: border-box;
+}
+
+.ppv :focus-visible {
+  outline: 3px solid var(--pp-teal);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.ppv h1,
+.ppv h2,
+.ppv h3 {
+  font-family: var(--pp-display);
+  font-weight: 400;
+  letter-spacing: -0.016em;
+  margin: 0;
+  color: var(--pp-ink);
+}
+
+.ppv p {
+  margin: 0;
+}
+
+.ppv-mono {
+  font-family: var(--pp-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ---------- Left Obsidian Forest Clinical Sidebar ---------- */
+.ppv-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  background: var(--pp-forest);
+  color: var(--pp-on-dark);
+  padding: 1.5rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.45rem;
+  border-right: 1px solid rgba(244, 239, 230, 0.08);
+  overflow-y: auto;
+}
+
+.ppv-sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(65% 45% at 15% 0%, rgba(94, 234, 212, 0.14), transparent 72%),
+    radial-gradient(60% 40% at 85% 96%, rgba(201, 164, 76, 0.1), transparent 70%);
+}
+
+.ppv-sidebar > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ppv-sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.35rem;
+}
+
+.ppv-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--pp-display);
+  font-size: 1.24rem;
+  color: var(--pp-on-dark);
+}
+
+.ppv-brand-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--pp-teal);
+  color: #ffffff;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px -6px rgba(15, 118, 110, 0.8);
+}
+
+.ppv-brand-badge svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ppv-vet-seal {
+  font-family: var(--pp-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.58rem;
+  border-radius: 999px;
+  background: rgba(94, 234, 212, 0.16);
+  color: var(--pp-teal-bright);
+  border: 1px solid rgba(94, 234, 212, 0.3);
+}
+
+.ppv-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ppv-nav-label {
+  color: rgba(244, 239, 230, 0.45);
+  padding: 0 0.65rem 0.35rem;
+}
+
+.ppv-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0.72rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--pp-on-dark-2);
+  font: 500 0.93rem/1.1 var(--pp-body);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.ppv-nav-item:hover {
+  background: rgba(244, 239, 230, 0.07);
+  color: var(--pp-on-dark);
+}
+
+.ppv-nav-item.is-active {
+  background: rgba(94, 234, 212, 0.15);
+  border-color: rgba(94, 234, 212, 0.28);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ppv-nav-item.is-active svg {
+  color: var(--pp-teal-bright);
+}
+
+.ppv-nav-count {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(94, 234, 212, 0.18);
+  color: var(--pp-teal-bright);
+  font-family: var(--pp-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* Quick Patient Jump List in Sidebar */
+.ppv-quick-patients {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(244, 239, 230, 0.1);
+}
+
+.ppv-quick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.65rem 0.35rem;
+  color: rgba(244, 239, 230, 0.45);
+}
+
+.ppv-quick-pet {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.48rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--pp-on-dark-2);
+  font: 500 0.86rem/1.15 var(--pp-body);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.ppv-quick-pet:hover {
+  background: rgba(244, 239, 230, 0.07);
+  color: var(--pp-on-dark);
+}
+
+.ppv-quick-pet.is-active {
+  background: rgba(94, 234, 212, 0.14);
+  border-color: rgba(94, 234, 212, 0.3);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ppv-quick-pet .pet-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 0.85rem;
+}
+
+.ppv-quick-pet-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+
+.ppv-quick-pet-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ppv-quick-pet-owner {
+  font-size: 0.7rem;
+  color: rgba(244, 239, 230, 0.5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ppv-sidebar-foot {
+  margin-top: auto;
+  padding: 0.85rem 0.75rem;
+  border-radius: 14px;
+  background: rgba(244, 239, 230, 0.05);
+  border: 1px solid rgba(244, 239, 230, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.ppv-sidebar-foot .ppv-mono {
+  color: var(--pp-teal-bright);
+  font-size: 0.62rem;
+}
+
+.ppv-sidebar-foot strong {
+  font-size: 0.86rem;
+  color: var(--pp-on-dark);
+}
+
+.ppv-sidebar-foot small {
+  font-family: var(--pp-mono);
+  font-size: 0.68rem;
+  color: var(--pp-on-dark-2);
+}
+
+/* ---------- Right Warm Linen Clinical Workspace ---------- */
+.ppv-workspace {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ppv-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem clamp(1.25rem, 3.2vw, 2.5rem);
+  background: rgba(248, 244, 237, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--pp-rule);
+}
+
+.ppv-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.ppv-mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--pp-display);
+  font-size: 1.1rem;
+  color: var(--pp-ink);
+}
+
+.ppv-crumb {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  color: var(--pp-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ppv-crumb strong {
+  color: var(--pp-ink);
+  font-weight: 600;
+}
+
+.ppv-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+/* Harmonized UserProfileMenu inside Vet Topbar */
+.ppv .profile-trigger-3d {
+  background: var(--pp-card-solid);
+  border: 1px solid var(--pp-rule);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem 0.3rem 0.32rem;
+  box-shadow: none;
+  color: var(--pp-ink);
+}
+
+.ppv .profile-trigger-3d:hover {
+  border-color: var(--pp-teal);
+  background: var(--pp-card-solid);
+}
+
+.ppv .avatar-circle-3d {
+  background: var(--pp-teal);
+  color: #ffffff;
+  font-family: var(--pp-display);
+  font-weight: 400;
+}
+
+.ppv .profile-dropdown-3d {
+  background: var(--pp-card-solid);
+  border: 1px solid var(--pp-rule);
+  border-radius: 18px;
+  box-shadow: var(--pp-shadow-lift);
+}
+
+.ppv .role-badge.vet {
+  background: var(--pp-teal-soft);
+  color: var(--pp-teal);
+}
+
+.ppv .logout-dropdown-btn {
+  color: var(--pp-due);
+  border-radius: 10px;
+}
+
+.ppv .logout-dropdown-btn:hover {
+  background: var(--pp-due-bg);
+}
+
+/* ---------- Main Content Area ---------- */
+.ppv-content {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(1.35rem, 3vw, 2.25rem) clamp(1.25rem, 3.2vw, 2.5rem) 3.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  animation: ppv-enter 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ppv-enter {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------- Clinic Overview Hero & KPI Strip ---------- */
+.ppv-clinic-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ppv-hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ppv-eyebrow {
+  display: block;
+  font-family: var(--pp-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pp-teal);
+  margin-bottom: 0.3rem;
+}
+
+.ppv .ppv-hero-title {
+  font-family: var(--pp-display);
+  font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+  font-weight: 400;
+  line-height: 1.08;
+  color: var(--pp-ink);
+}
+
+.ppv-hero-sub {
+  margin-top: 0.35rem;
+  font-size: 0.96rem;
+  color: var(--pp-ink-2);
+  max-width: 58ch;
+}
+
+.ppv-vet-seal-lg {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  background: var(--pp-teal-soft);
+  border: 1px solid rgba(15, 118, 110, 0.25);
+  color: var(--pp-teal);
+  font-family: var(--pp-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ppv-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.ppv-kpi-tile {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 20px;
+  background: var(--pp-card-solid);
+  border: 1px solid var(--pp-rule);
+  box-shadow: var(--pp-shadow-card);
+}
+
+.ppv-kpi-tile.is-primary {
+  background: linear-gradient(135deg, #fffdf9 0%, #eaf8f5 100%);
+  border-color: rgba(15, 118, 110, 0.24);
+}
+
+.ppv-kpi-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  background: var(--pp-teal-soft);
+  color: var(--pp-teal);
+}
+
+.ppv-kpi-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  min-width: 0;
+}
+
+.ppv-kpi-label {
+  font-family: var(--pp-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--pp-ink-2);
+}
+
+.ppv-kpi-value {
+  font-family: var(--pp-display);
+  font-size: 1.7rem;
+  font-weight: 400;
+  line-height: 1.12;
+  color: var(--pp-ink);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ppv-kpi-value.is-text {
+  font-size: 1.28rem;
+  padding-top: 0.15rem;
+}
+
+.ppv-kpi-value.is-mono {
+  font-family: var(--pp-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding-top: 0.22rem;
+}
+
+.ppv-kpi-sub {
+  font-size: 0.8rem;
+  color: var(--pp-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Access Lost / Status Notices ---------- */
+.ppv-notice {
+  padding: 0.85rem 1.1rem;
+  border-radius: 16px;
+  background: var(--pp-soon-bg);
+  border: 1px solid rgba(138, 79, 4, 0.25);
+  color: var(--pp-soon);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* ---------- Shared Patients Roster Section ---------- */
+.ppv-roster {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.ppv-roster-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.ppv-roster-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ppv .ppv-roster-title {
+  font-family: var(--pp-display);
+  font-size: 1.45rem;
+  font-weight: 400;
+  color: var(--pp-ink);
+}
+
+.ppv-roster-count {
+  padding: 0.18rem 0.62rem;
+  border-radius: 999px;
+  background: var(--pp-teal-soft);
+  color: var(--pp-teal);
+  font-family: var(--pp-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ppv-roster-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 18px;
+  background: var(--pp-oat);
+  border: 1px solid var(--pp-rule);
+}
+
+.ppv-search-wrap {
+  position: relative;
+  flex: 1 1 240px;
+  display: flex;
+  align-items: center;
+}
+
+.ppv-search-icon {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--pp-ink-2);
+  pointer-events: none;
+  display: inline-grid;
+  place-items: center;
+}
+
+.ppv-search-input {
+  width: 100%;
+  min-height: 38px;
+  padding: 0.45rem 0.9rem 0.45rem 2.45rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--pp-rule);
+  background: var(--pp-card-solid);
+  color: var(--pp-ink);
+  font: 500 0.88rem/1.2 var(--pp-body);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ppv-search-input:focus {
+  outline: none;
+  border-color: var(--pp-teal);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+}
+
+.ppv-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.ppv-pill {
+  min-height: 34px;
+  padding: 0.32rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--pp-ink-2);
+  font: 600 0.8rem/1 var(--pp-body);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ppv-pill:hover {
+  background: var(--pp-card-solid);
+  color: var(--pp-ink);
+  border-color: var(--pp-rule-strong);
+}
+
+.ppv-pill[aria-pressed="true"] {
+  background: var(--pp-forest);
+  color: var(--pp-on-dark);
+  border-color: var(--pp-forest);
+}
+
+/* 2-Column Clinical Patient Cards */
+.ppv-patient-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1rem;
+}
+
+.ppv-patient-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.25rem 1.3rem 1.1rem;
+  border-radius: 22px;
+  border: 1px solid var(--pp-rule);
+  background: var(--pp-card-solid);
+  text-align: left;
+  font-family: var(--pp-body);
+  color: var(--pp-ink);
+  cursor: pointer;
+  box-shadow: var(--pp-shadow-card);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.16s ease;
+}
+
+.ppv-patient-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--ppv-species, var(--pp-teal));
+}
+
+.ppv-species-dog { --ppv-species: var(--pp-terra); }
+.ppv-species-cat { --ppv-species: var(--pp-teal); }
+.ppv-species-bird { --ppv-species: #b0862e; }
+.ppv-species-rabbit { --ppv-species: #15803d; }
+.ppv-species-other { --ppv-species: #2563eb; }
+
+.ppv-patient-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(15, 118, 110, 0.35);
+  box-shadow: var(--pp-shadow-lift);
+}
+
+.ppv-patient-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ppv-patient-id {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.ppv .pet-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--pp-display);
+  font-size: 1.25rem;
+  color: #f6f1df;
+  border: 2px solid var(--pp-card-solid);
+  box-shadow: 0 0 0 1.5px var(--pp-rule);
+}
+
+.ppv .species-dog { background: var(--pp-terra); }
+.ppv .species-cat { background: var(--pp-teal); }
+.ppv .species-bird { background: #9a6c17; }
+.ppv .species-rabbit { background: #2f7a58; }
+.ppv .species-other { background: #2b4570; }
+
+.ppv-patient-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  min-width: 0;
+}
+
+.ppv-patient-name {
+  font-family: var(--pp-display);
+  font-size: 1.32rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--pp-ink);
+}
+
+.ppv-patient-breed {
+  font-size: 0.84rem;
+  color: var(--pp-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ppv-access-pill {
+  flex-shrink: 0;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  font-family: var(--pp-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ppv-access-pill.is-edit {
+  background: var(--pp-teal-soft);
+  color: var(--pp-teal);
+}
+
+.ppv-access-pill.is-record {
+  background: var(--pp-soon-bg);
+  color: var(--pp-soon);
+}
+
+.ppv-access-pill.is-view {
+  background: var(--pp-oat);
+  color: var(--pp-ink-2);
+}
+
+.ppv-patient-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ppv-fact-chip {
+  padding: 0.2rem 0.62rem;
+  border-radius: 999px;
+  background: var(--pp-linen);
+  border: 1px solid var(--pp-rule);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--pp-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ppv-patient-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--pp-rule);
+}
+
+.ppv-owner-line {
+  font-size: 0.82rem;
+  color: var(--pp-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ppv-open-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--pp-teal);
+  flex-shrink: 0;
+}
+
+.ppv-arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--pp-teal-soft);
+  color: var(--pp-teal);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease, color 0.16s ease;
+}
+
+.ppv-patient-card:hover .ppv-arrow {
+  transform: translateX(3px);
+  background: var(--pp-teal);
+  color: #ffffff;
+}
+
+/* ---------- Loading & Empty States ---------- */
+.ppv-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1rem;
+}
+
+.ppv-skeleton {
+  height: 158px;
+  border-radius: 22px;
+  background: linear-gradient(90deg, var(--pp-oat) 25%, #f5efe4 50%, var(--pp-oat) 75%);
+  background-size: 200% 100%;
+  animation: ppv-shimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes ppv-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.ppv-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.55rem;
+  padding: 2.75rem 1.5rem;
+  border-radius: 24px;
+  border: 1.5px dashed var(--pp-rule-strong);
+  background: linear-gradient(180deg, #fffdf9 0%, var(--pp-linen) 100%);
+}
+
+.ppv-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--pp-teal-soft);
+  color: var(--pp-teal);
+}
+
+.ppv .ppv-empty h3 {
+  font-family: var(--pp-display);
+  font-size: 1.35rem;
+  color: var(--pp-ink);
+  margin-top: 0.2rem;
+}
+
+.ppv-empty p {
+  font-size: 0.92rem;
+  color: var(--pp-ink-2);
+  max-width: 46ch;
+}
+
+.ppv-reset-btn {
+  margin-top: 0.6rem;
+  min-height: 38px;
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--pp-forest);
+  background: var(--pp-forest);
+  color: var(--pp-on-dark);
+  font: 600 0.84rem/1 var(--pp-body);
+  cursor: pointer;
+}
+
+/* ---------- Mobile Bottom Tab Bar ---------- */
+.ppv-mobile-bar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .ppv {
+    grid-template-columns: 1fr;
+  }
+
+  .ppv-sidebar {
+    display: none;
+  }
+
+  .ppv-mobile-brand {
+    display: inline-flex;
+  }
+
+  .ppv-crumb {
+    display: none;
+  }
+
+  .ppv-content {
+    padding-bottom: 5.5rem;
+  }
+
+  .ppv-kpi-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .ppv-patient-grid,
+  .ppv-skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ppv-mobile-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--pp-rule);
+    padding: 0.45rem 0.75rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .ppv-mobile-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.35rem 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--pp-ink-2);
+    font: 600 0.72rem/1 var(--pp-body);
+    cursor: pointer;
+  }
+
+  .ppv-mobile-tab.is-active {
+    color: var(--pp-teal);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ppv,
+  .ppv *,
+  .ppv *::before,
+  .ppv *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

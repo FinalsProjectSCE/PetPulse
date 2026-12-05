@@ -40,9 +40,13 @@ tech_stack:
   frontend:
     framework: React 18 + Vite 6 (frontend/)
     design_system: >
-      Exam-paper sage (#e8ede6), pine ink (#132a25) and collar cobalt (#2c45f5); Fraunces display +
-      Instrument Sans body. Tokens live in :root in frontend/src/styles.css and are shared by every page.
-      Landing adds a three.js collar tag (CollarTag3D.jsx) and a CSS-3D record stack (landing.css).
+      "The Living Pet Passport" — source of truth in design-system/petpulse/MASTER.md.
+      Warm oat linen (#f8f4ed), obsidian forest (#0f1814), terracotta (#b5461f for Owners),
+      clinic teal (#0f766e / #5eead4 for Vets), burnished brass (#c9a44c);
+      Calistoga display + Inter body + JetBrains Mono metadata.
+      Shared tokens live in frontend/src/styles/tokens.css, imported by modular per-page stylesheets
+      in frontend/src/styles/ (strict page class prefixes: .pp-, .ppa-, .ppo-, .ppp-, .ppr-, .ppu-, .ppv-).
+      Keep CollarTag3D.jsx free-spinning physics intact.
   deployment_and_ci:
     hosting: none for now (runs locally; Render.com config was removed)
     ci_cd: .github/workflows/CICD.yml
@@ -124,59 +128,85 @@ repository_structure:
       tests.py: PET-11 (US-11) visits, rules, author line, access, prescriptions → medicines, all-or-nothing, delete keeps medicines
   frontend/:
     vite.config.js: Dev server on :5173, proxies /api and /media -> 127.0.0.1:8000
-    src/App.jsx: Auth state check (/api/auth/me/) + Landing / Auth / Role Dashboard routing
-    src/api.js: Fetch wrapper & JWT token storage helpers (sends FormData as multipart)
-    src/recordsChanged.js: notifyRecordsChanged(petId) / onRecordsChanged(petId, cb) — sections tell the medical file a record changed; tested in recordsChanged.test.js
-    src/medicalFile.js: Medical file month grouping (groupByMonth, monthLabel); tested in medicalFile.test.js
-    src/careNames.js: Vaccine/treatment name suggestions per species and category; tested in careNames.test.js
-    src/petAge.js: Pet age + local-date helpers (localToday, showDate) from YYYY-MM-DD strings (no UTC shift); tested in petAge.test.js
-    src/account.js: Account details form helpers (editableFields, formFrom, changedFields, needsPassword, clearError); tested in account.test.js
-    src/sharing.js: Sharing labels and rules (LEVELS, levelLabel, personLabel, roleLabel, isOwner, canEdit, canRecordCare, canChange, sharedBy, splitPets); tested in sharing.test.js
-    src/glance.js: At a glance lines (medLine, careLine with overdue in words, symptomLine); tested in glance.test.js
-    src/visits.js: Vet visit helpers (blankPrescription, prescriptionBody, lineErrors, visitDetails); tested in visits.test.js
-    src/reminders.js: Reminder type/repeat labels, defaultDueAt, reminderStatus, doneBody, the petpulse:due-changed event; tested in reminders.test.js
-    src/dueAlerts.js: Pure alert helpers (reminder/dose alert keys + kind, what's new, notification text); tested in dueAlerts.test.js
-    src/dashboard.js: Owner dashboard rules (greeting, relativeDay, petStatus, nextUp); tested in dashboard.test.js
-    src/fx3d.js: Pure 3D helpers (tiltAt for pet-card tilt, petTag maps a pet to its CollarTag3D); tested in fx3d.test.js
-    src/useTilt.js: Hook that tilts a pet card toward the mouse (mouse only, off with reduced motion)
-    src/useOpenReminders.js: Hook loading all open reminders for the Today strip and pet cards (refreshes on petpulse:due-changed)
-    src/useDueAlerts.js: Hook that polls due reminders + doses every 60 s, feeds the bell, shows browser notifications once
-    src/styles.css: Design tokens + auth/dashboard styles (landing-only styles in components/landing.css)
+    src/App.jsx: Auth state check (/api/auth/me/) + Living Pet Passport session splash + Landing / Auth / Role Dashboard routing
+    src/main.jsx: React 18 entry point
+    src/styles.css: Legacy base reset + remaining CRUD sub-form styles (retire dead selectors as forms migrate into src/styles/)
+    src/styles/:
+      tokens.css: Single source of truth for :root design tokens (mirrors design-system/petpulse/MASTER.md) + .pp-splash
+      landing.css: Landing page styles (.pp-*)
+      auth.css: AuthPage, ForgotPasswordForm, ResetPasswordPage styles (.ppa-*)
+      owner-dashboard.css: OwnerDashboard, PetList, TodaySummary, ReminderBell styles (.ppo-*)
+      pet-profile.css: PetProfile, RecordSection folder tabs, all 8 medical panel layouts & AtAGlance triage board (.ppp-*)
+      reminders-overview.css: Owner Reminders hub styles (.ppr-*)
+      account.css: Role-adaptive AccountDetailsCard & ChangePasswordCard studio styles (.ppu-*)
+      vet-dashboard.css: VetDashboard clinical portal & SharedPatients roster styles (.ppv-*)
+    src/ui/:
+      Icons.jsx: Shared inline SVG icon set + Sparkline (never embed structural emojis or ad-hoc SVGs in page components)
+      useLandingScroll.js: Smooth rAF full-viewport scroll glide + direction-aware viewport spawns for LandingPage
+      useAuthParticles.js: Auto-sleeping 60fps canvas particle arcs from auth inputs to the live credential card
+      AuthShowcase.jsx: Live obsidian-forest credential card & passport spine for AuthPage
+      PetProfileNav.jsx: Section metadata (icons + plain-English descriptions) and accessible folder tab dock
+      PetRecordCards.jsx: Shared medical record UI primitives (DateLeaf, TimelineNode, PersonAvatar, EmptyState)
+      AtAGlanceCards.jsx: Clinical triage status pill, semantic quadrants, and structured exam-room rows
+      RemindersOverviewCards.jsx: Notification pill, 3-tile bento summary, dose-due & calendar-leaf reminder cards
+      AccountCards.jsx: AccountSettingsHeader, AccountIdentityBanner, PasswordInput (show/hide), PasswordRuleChecklist
+      VetClinicCards.jsx: VetClinicHeader practice KPI strip, PatientRosterCard, PatientsEmptyState
+    src/lib/:
+      api.js: Fetch wrapper & JWT token storage helpers (sends FormData as multipart)
+      recordsChanged.js: notifyRecordsChanged(petId) / onRecordsChanged(petId, cb) cross-section refresh bus
+      medicalFile.js: Medical file month grouping (groupByMonth, monthLabel)
+      careNames.js: Vaccine/treatment name suggestions per species and category
+      petAge.js: Pet age + local-date helpers (localToday, showDate, showDateTime) from YYYY-MM-DD strings (no UTC shift)
+      account.js: Account details form helpers (editableFields, formFrom, changedFields, needsPassword, clearError)
+      sharing.js: Sharing labels and permission rules (LEVELS, levelLabel, personLabel, roleLabel, isOwner, canEdit, canRecordCare, canChange, sharedBy, splitPets)
+      glance.js: At a glance formatting lines (medLine, careLine with overdue in words, symptomLine)
+      visits.js: Vet visit helpers (blankPrescription, prescriptionBody, lineErrors, visitDetails)
+      reminders.js: Reminder type/repeat labels, defaultDueAt, reminderStatus, doneBody, petpulse:due-changed event
+      dueAlerts.js: Pure alert helpers (reminder/dose alert keys + kind, what's new, notification text)
+      dashboard.js: Owner dashboard rules (greeting, relativeDay, petStatus, nextUp)
+      fx3d.js: Pure 3D helpers (tiltAt for pet-card tilt, petTag maps a pet to its CollarTag3D)
+      weights.js: Weight history sorting, deltas, overall % change, and chart point scaling
+    src/hooks/:
+      useTilt.js: Hook that tilts a pet card toward the mouse (mouse only, off with reduced motion)
+      useOpenReminders.js: Hook loading all open reminders for the Today strip and pet cards (refreshes on petpulse:due-changed)
+      useDueAlerts.js: Hook that polls due reminders + doses every 60 s, feeds the bell, shows browser notifications once
+    src/tests/:
+      "*.test.js": 13 Node unit test suites (63 tests) covering all pure helpers in src/lib/ (auto-discovered by `npm test`)
     src/components/:
-      ThreeLayerShell.jsx: Page frame for auth + dashboards (centred sheet); also exports the PulseMark logo
-      LandingPage.jsx: Landing page (3D collar tag + pet switcher, 3D record stack with scan demo, owner/vet toggle, roadmap)
-      AuthPage.jsx: Sign-in & role-based registration form (Pet Owner vs Veterinarian)
+      ThreeLayerShell.jsx: Exports the PulseMark logo (legacy wrapper retired from all pages)
+      LandingPage.jsx: Landing page (free-spinning 3D collar tag + pet switcher, clinical folder + OCR scan demo, owner/vet sync board, roadmap)
+      AuthPage.jsx: Sign-in & role-based registration form (Pet Owner vs Veterinarian) with live credential showcase & particle stream
       ForgotPasswordForm.jsx: Request a password-reset link
       ResetPasswordPage.jsx: Set a new password from a reset link
-      OwnerDashboard.jsx: Pet Owner portal (My pets + Shared with me / add / pet page / edit, Reminders tab, Account settings) + reminder bell
-      PetList.jsx: Pet cards (species band, "Shared by …" on others' pets, status line: overdue / next reminder), empty state, PetAvatar, SPECIES labels
-      TodaySummary.jsx: Dashboard Today strip (doses due, overdue reminders, next up)
+      OwnerDashboard.jsx: Obsidian-forest sidebar + warm linen workspace (My pets + Shared with me, Reminders hub, Account settings, direct pet-section deep linking)
+      PetList.jsx: Pet passport cards (species band, "Shared by …" on others' pets, overdue/next status), empty state, PetAvatar, SPECIES labels
+      TodaySummary.jsx: Dashboard Today bento strip (doses due, overdue reminders, next up)
       PetForm.jsx: Shared add/edit pet form with photo picker
-      PetProfile.jsx: Pet page (backLabel + children slot for the vet portal, PET-10; species hero with one fact line and the pet's lazy 3D collar tag, edit + delete dialog + Sharing for the owner, "Shared by … · level" for others, medical file/vet visits/care/medications/symptoms/reminders sections)
-      RecordSection.jsx: Pet-page section that opens/closes from its title (arrow; closed at first), or from a #<id>-section link (the details dialog's "Edit in" link); onOpen callback; wraps every pet-page panel
-      MedicationsPanel.jsx: Pet's medications list + today's doses (mark / undo); "From the visit on …" for prescribed ones; reloads on recordsChanged
+      PetProfile.jsx: Warm ivory passport hero with free-spinning 3D collar tag + animated 8-tab clinical folder (accepts initialSection + children slot for vet AtAGlance)
+      RecordSection.jsx: Folder-tabbed sheet inside PetProfile (with PetSectionContext + #<id>-section hash deep links) and standalone accordion fallback
+      MedicationsPanel.jsx: Today's pill organizer tile board + 2-column apothecary Rx cards (mark/undo doses, reloads on recordsChanged)
       MedicationForm.jsx: Add/edit medication form
-      SymptomsPanel.jsx: Pet's symptom history + filter, resolve/reopen, delete, photo/video thumbnails
-      SymptomForm.jsx: Add/edit symptom form with photo/video picker (saves the record, then uploads files one by one)
+      SymptomsPanel.jsx: 2-column severity triage cards + status filter, resolve/reopen, delete, photo/video thumbnails
+      SymptomForm.jsx: Add/edit symptom form with photo/video picker (saves record, then uploads files one by one)
       AttachmentView.jsx: Fetches a symptom file with the token and shows it from a blob URL
-      MedicalFilePanel.jsx: Pet's medical file: one timeline by month, type filter (incl. vet visits, documents), newest/oldest dropdown, event details in a dialog (PET-19), reloads on recordsChanged
-      FileEventDetails.jsx: One timeline event's full details, fetched from the record's own endpoint (care, medications, symptoms + photos/video)
-      CarePanel.jsx: Pet's vaccinations & treatments: coming up (due status, record next dose) + history with category filter
-      CareForm.jsx: Add/edit vaccination or treatment form (name suggestions from careNames.js)
-      VisitsPanel.jsx: Pet's vet visits (newest first, author, details, prescribed medicines; add for edit access, edit/delete for the author)
-      VisitForm.jsx: Add/edit visit form; on add, prescription rows (each becomes a medicine), errors under each field and row
-      RemindersPanel.jsx: Pet's reminders (Upcoming / History), Pending/Overdue/Done badges, mark-done dialog (when + note), edit, delete dialog
+      MedicalFilePanel.jsx: Connected vertical clinical timeline spine by month, type filter, newest/oldest sort, event details dialog (PET-19)
+      FileEventDetails.jsx: One timeline event's full details fetched from its record endpoint
+      CarePanel.jsx: Passport stamp status grid (Coming up) + 2-column stamp history grid with category filter
+      CareForm.jsx: Add/edit vaccination or treatment form (name suggestions from src/lib/careNames.js)
+      VisitsPanel.jsx: Clinic folio cards with date leaf, structured detail sub-cells, and teal Rx prescription strip
+      VisitForm.jsx: Add/edit visit form; on add, prescription rows (each becomes a medicine), field & row errors
+      RemindersPanel.jsx: 2-column calendar date-leaf cards (Upcoming / History), status badges, mark-done dialog, edit/delete
       ReminderForm.jsx: Add/edit reminder form (type, title, date+time, repeat, linked medicine for Medication)
-      RemindersOverview.jsx: All-pets Reminders tab (Doses due / Overdue / Upcoming, enable notifications)
-      ReminderBell.jsx: Top-bar bell with the due count
-      VetDashboard.jsx: Veterinarian portal (home: welcome card + Shared patients, or the open patient: PetProfile with "Back to patients" + AtAGlance; Account settings)
-      SharedPatients.jsx: Vet portal list of pets shared with the vet (owner name, level badge); a card opens the patient (PET-10)
-      AtAGlance.jsx: The vet's At a glance card for a patient (four blocks with headings and empty texts, links to sections, reloads on recordsChanged)
-      SharingPanel.jsx: Pet page Sharing section (owner only): everyone with access (role tag), change level, remove with a confirm dialog
+      RemindersOverview.jsx: Multi-pet Care Schedule Hub (bento KPI filters, pet filter pills, due doses, overdue & upcoming cards that deep-link straight to pet Meds/Reminders)
+      ReminderBell.jsx: Top-bar bell with due count
+      VetDashboard.jsx: Clinical teal & obsidian-forest Vet portal (live sidebar quick-jump charts, practice overview strip, SharedPatients, PetProfile + AtAGlance, Account settings)
+      SharedPatients.jsx: Searchable & species-filterable 2-column clinical patient roster cards
+      AtAGlance.jsx: Exam-room clinical triage board (live status pill, collapsible, 4 color-coded quadrants with structured rows & deep links)
+      SharingPanel.jsx: 2-column Care Team directory grid with role avatars, inline permission selector, and remove confirm dialog
       ShareForm.jsx: Share a pet: exact email → Find shows name + role (+ clinic) → level → Share
       UserProfileMenu.jsx: Top-right profile dropdown menu
-      AccountDetailsCard.jsx: Your details card in Account settings (owners and vets): view, edit, field errors, password for email change (PET-20)
-      ChangePasswordCard.jsx: Password update card
+      AccountDetailsCard.jsx: Member passport identity banner + detail tiles / edit form with email-change password verification (PET-20)
+      ChangePasswordCard.jsx: Password update card with show/hide eye toggles & live requirement checklist
 
 completed_work:
   - Backend foundation, health/metrics endpoints (/api/health/, /api/metrics/), and unified SPA serving
@@ -205,6 +235,7 @@ completed_work:
       - PET-10 (US-10): Vet opens a shared patient: At a glance (summary endpoint) + the owner's sections with buttons by level. Documents join with PET-7. Docs in docs/PET-10-vet-medical-file/
       - PET-11 (US-11): Vet visit summaries (date, reason, diagnosis, treatment, recommendations, author) with prescriptions that become linked medicines in one save; Vet visits section, medical file events. Docs in docs/PET-11-visit-summary/
   - Owner dashboard + pet page refresh (Today strip, richer pet cards, pet hero, jump links, press/hover motion). Docs in docs/UI-owner-redesign/
+  - Full "Living Pet Passport" UI redesign & frontend modularization across Landing, Auth, OwnerDashboard, PetProfile (8 bespoke medical section layouts + AtAGlance triage board), RemindersOverview, Account Settings, and VetDashboard. Design spec in design-system/petpulse/MASTER.md; frontend/src/ organized into components/, ui/, styles/, lib/, hooks/, and tests/.
   - Each user story's spec.md, plan.md and todo.md live in docs/PET-<n>-<slug>/
 
 roadmap_milestones:
@@ -224,9 +255,14 @@ instructions_for_claude:
     frontend_dev: "cd frontend && npm run dev"
     backend_dev: ".venv/bin/python backend/manage.py runserver"
   coding_rules:
-    - Always run backend tests and frontend build after edits before claiming work is complete.
-    - Keep solutions minimal and idiomatic; reuse ThreeLayerShell, .layer-2-glass-stage, .layer-3-card, and the :root tokens in frontend/src/styles.css.
-    - Never break existing role-based routing (PET_OWNER -> OwnerDashboard, VETERINARIAN -> VetDashboard) or unauthenticated blocking on protected routes.
+    - Always run backend tests, frontend tests (`npm --prefix frontend test`), and frontend build (`npm --prefix frontend run build`) after edits before claiming work is complete.
+    - Before designing or modifying any UI page/component, ALWAYS read `design-system/petpulse/MASTER.md` and follow the "Living Pet Passport" design system (oat linen, obsidian forest, terracotta for Owners, clinic teal for Vets, Calistoga + Inter + JetBrains Mono, WCAG AA contrast, no emojis as structural UI icons, prefers-reduced-motion).
+    - Strict frontend modularity — keep styling, visual helpers, pure logic, hooks, and tests separated:
+        - Put page-scoped CSS in `frontend/src/styles/<page>.css` importing `./tokens.css` (with a strict class prefix per page), and delete superseded legacy rules from `frontend/src/styles.css`.
+        - Zero static inline `style={{ ... }}` in JSX (only dynamic runtime values such as CSS stagger vars, progress %, or pet enamel hex).
+        - Put shared SVG icons, purely presentational card sub-components, and visual/animation hooks in `frontend/src/ui/` so page components in `frontend/src/components/` stay short and focused on state, API calls, and business flow.
+        - Put pure domain/formatting functions in `frontend/src/lib/`, reusable data/interaction hooks in `frontend/src/hooks/`, and Node unit tests (`*.test.js`) in `frontend/src/tests/`.
+    - Never break existing role-based routing (PET_OWNER -> OwnerDashboard, VETERINARIAN -> VetDashboard), unauthenticated blocking on protected routes, or CollarTag3D.jsx's free-spinning physics.
     - Never commit secrets, .env files, db.sqlite3 changes unrelated to migrations, or generated build/static folders.
     - Reference Jira issue keys (e.g., PET-20) in commit messages so Jira Development & DORA tracking link commits/builds/deployments automatically.
     - Always understand what you are building, don't just generate code, feel free to grill me as much as you want.

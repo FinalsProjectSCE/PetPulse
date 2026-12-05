@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { apiFetch } from "../api";
-import { CATEGORY } from "../careNames";
-import { medLine } from "../glance";
-import { showDate, showDateTime } from "../petAge";
+import { apiFetch } from "../lib/api";
+import { CATEGORY } from "../lib/careNames";
+import { medLine } from "../lib/glance";
+import { showDate, showDateTime } from "../lib/petAge";
 import AttachmentView from "./AttachmentView";
 import { SEVERITY } from "./SymptomForm";
 

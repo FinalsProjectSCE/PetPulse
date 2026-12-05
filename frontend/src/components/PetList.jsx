@@ -1,8 +1,9 @@
 import React from "react";
-import { petStatus, relativeDay } from "../dashboard";
-import { petAge } from "../petAge";
-import { isOwner, sharedBy } from "../sharing";
-import useTilt from "../useTilt";
+import { petStatus, relativeDay } from "../lib/dashboard";
+import { petAge } from "../lib/petAge";
+import { isOwner, sharedBy } from "../lib/sharing";
+import useTilt from "../hooks/useTilt";
+import { IconPaw } from "../ui/Icons";
 
 export const SPECIES = { DOG: "Dog", CAT: "Cat", BIRD: "Bird", RABBIT: "Rabbit", OTHER: "Other" };
 
@@ -48,8 +49,11 @@ export default function PetList({ pets, reminders = [], onAdd, onOpen }) {
   if (pets.length === 0) {
     return (
       <div className="pet-empty">
+        <span className="pet-empty-icon" aria-hidden="true">
+          <IconPaw size={24} />
+        </span>
         <h3>Add your first pet</h3>
-        <p>Start a profile with their name, birth date and weight. You can add a photo and more details any time.</p>
+        <p>Start a living passport with their name, birth date and weight. You can add a photo and medical records any time.</p>
         <button type="button" className="btn-3d btn-inline" onClick={onAdd}>
           Add a pet
         </button>

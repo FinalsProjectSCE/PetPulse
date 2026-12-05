@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { apiBlob } from "../api";
+import { apiBlob } from "../lib/api";
 
 /** Shows a photo or video from a local blob URL, freed when the component goes away. */
 export function MediaPreview({ src, kind, label }) {

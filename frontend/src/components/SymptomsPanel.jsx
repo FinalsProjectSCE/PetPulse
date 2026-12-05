@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch, errorText } from "../api";
-import { showDateTime } from "../petAge";
-import { notifyRecordsChanged } from "../recordsChanged";
-import { canEdit } from "../sharing";
+import { apiFetch, errorText } from "../lib/api";
+import { showDateTime } from "../lib/petAge";
+import { notifyRecordsChanged } from "../lib/recordsChanged";
+import { canEdit } from "../lib/sharing";
 import AttachmentView from "./AttachmentView";
 import RecordSection from "./RecordSection";
 import SymptomForm, { SEVERITY } from "./SymptomForm";
+import { EmptyState } from "../ui/PetRecordCards";
+import { IconActivity } from "../ui/Icons";
 
 const FILTERS = [
   ["", "All"],
@@ -123,22 +125,40 @@ export default function SymptomsPanel({ pet }) {
           </div>
 
           {records?.length === 0 ? (
-            <p className="med-empty">{emptyText}</p>
+            <EmptyState
+              icon={IconActivity}
+              title={filter ? `No ${filter === "ONGOING" ? "ongoing" : "resolved"} symptoms` : "No symptoms recorded"}
+              body={emptyText}
+              action={
+                !filter && canEdit(pet) && (
+                  <button type="button" className="btn-3d btn-inline" onClick={() => setEditing("new")}>
+                    Add symptom
+                  </button>
+                )
+              }
+            />
           ) : (
-            <ul className="med-list">
-              {records?.map((record) => (
-                <li key={record.id} className={record.status === "RESOLVED" ? "med-card med-ended" : "med-card"}>
-                  <div className="med-card-main">
-                    <small>
-                      <time dateTime={record.occurred_at}>{showDateTime(record.occurred_at)}</time>
-                      {" · "}by {record.created_by}
-                    </small>
-                    <strong>{record.description}</strong>
-                    <span className="sym-tags">
-                      <span className={`sym-badge sym-${record.severity.toLowerCase()}`}>{SEVERITY[record.severity]}</span>
-                      <span className="sym-status">{record.status === "RESOLVED" ? "Resolved" : "Ongoing"}</span>
-                    </span>
-                    {record.notes && <small className="sym-notes">{record.notes}</small>}
+            <ul className="ppp-sym-grid">
+              {records?.map((record) => {
+                const sevClass = `sev-${record.severity.toLowerCase()}`;
+                const resolvedClass = record.status === "RESOLVED" ? " is-resolved" : "";
+                return (
+                  <li key={record.id} className={`ppp-sym-card ${sevClass}${resolvedClass}`}>
+                    <div className="ppp-sym-top">
+                      <span className="sym-tags">
+                        <span className={`sym-badge sym-${record.severity.toLowerCase()}`}>{SEVERITY[record.severity]}</span>
+                        <span className={`ppp-sym-state ${record.status === "RESOLVED" ? "is-resolved" : "is-ongoing"}`}>
+                          {record.status === "RESOLVED" ? "Resolved" : "Ongoing"}
+                        </span>
+                      </span>
+                      <time className="file-date" dateTime={record.occurred_at}>{showDateTime(record.occurred_at)}</time>
+                    </div>
+
+                    <strong className="ppp-sym-desc">{record.description}</strong>
+                    <span className="ppp-sym-by">Noted by {record.created_by}</span>
+
+                    {record.notes && <p className="ppp-card-note">{record.notes}</p>}
+
                     {record.attachments.length > 0 && (
                       <ul className="sym-files">
                         {record.attachments.map((attachment, i) => (
@@ -149,25 +169,26 @@ export default function SymptomsPanel({ pet }) {
                         ))}
                       </ul>
                     )}
-                  </div>
-                  {canEdit(pet) && record.mine && (
-                    <div className="med-card-actions">
-                      <button type="button" className="btn-line btn-small" onClick={() => toggleStatus(record)} disabled={busy}
-                        aria-label={`${record.status === "ONGOING" ? "Mark resolved" : "Reopen"}: ${record.description}`}>
-                        {record.status === "ONGOING" ? "Mark resolved" : "Reopen"}
-                      </button>
-                      <button type="button" className="btn-line btn-small" onClick={() => setEditing(record)}
-                        aria-label={`Edit ${record.description}`}>
-                        Edit
-                      </button>
-                      <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(record)}
-                        aria-label={`Delete ${record.description}`}>
-                        Delete
-                      </button>
-                    </div>
-                  )}
-                </li>
-              ))}
+
+                    {canEdit(pet) && record.mine && (
+                      <div className="ppp-card-foot">
+                        <button type="button" className="btn-line btn-small" onClick={() => toggleStatus(record)} disabled={busy}
+                          aria-label={`${record.status === "ONGOING" ? "Mark resolved" : "Reopen"}: ${record.description}`}>
+                          {record.status === "ONGOING" ? "Mark resolved" : "Reopen"}
+                        </button>
+                        <button type="button" className="btn-line btn-small" onClick={() => setEditing(record)}
+                          aria-label={`Edit ${record.description}`}>
+                          Edit
+                        </button>
+                        <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(record)}
+                          aria-label={`Delete ${record.description}`}>
+                          Delete
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </>

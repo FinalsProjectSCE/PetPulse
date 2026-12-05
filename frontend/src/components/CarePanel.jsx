@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch } from "../api";
-import { CATEGORY } from "../careNames";
-import { showDate } from "../petAge";
-import { notifyRecordsChanged } from "../recordsChanged";
-import { canEdit } from "../sharing";
+import { apiFetch } from "../lib/api";
+import { CATEGORY } from "../lib/careNames";
+import { showDate } from "../lib/petAge";
+import { notifyRecordsChanged } from "../lib/recordsChanged";
+import { canEdit } from "../lib/sharing";
 import CareForm from "./CareForm";
 import RecordSection from "./RecordSection";
+import { EmptyState } from "../ui/PetRecordCards";
+import { IconShield } from "../ui/Icons";
 
 const DUE = {
   OVERDUE: ["Overdue", "care-overdue"],
@@ -93,23 +95,24 @@ export default function CarePanel({ pet }) {
       ) : (
         <>
           {comingUp.length > 0 && (
-            <>
+            <div className="ppp-care-block">
               <h4 className="care-subtitle">Coming up</h4>
-              <ul className="med-list">
+              <ul className="ppp-stamp-grid">
                 {comingUp.map((record) => {
                   const [label, tone] = DUE[record.due_status];
                   return (
-                    <li key={record.id} className="med-card">
-                      <div className="med-card-main">
-                        <strong>{record.name}</strong>
-                        <span className="sym-tags">
-                          <span className={`sym-badge ${tone}`}>{label}</span>
-                          <span className="sym-status">Due {showDate(record.next_due)}</span>
-                        </span>
+                    <li key={record.id} className={`ppp-stamp-card ${tone}`}>
+                      <div className="ppp-stamp-top">
+                        <span className={`sym-badge ${tone}`}>{label}</span>
+                        <span className="ppp-stamp-cat">{CATEGORY[record.category]}</span>
+                      </div>
+                      <strong className="ppp-stamp-name">{record.name}</strong>
+                      <div className="ppp-stamp-dates">
+                        <span className="ppp-stamp-due">Due {showDate(record.next_due)}</span>
                         <small>Last given {showDate(record.given_on)}</small>
                       </div>
                       {canEdit(pet) && (
-                        <div className="med-card-actions">
+                        <div className="ppp-stamp-foot">
                           <button type="button" className="btn-line btn-small" onClick={() => setEditing({ nextDoseOf: record })}
                             aria-label={`Record next dose of ${record.name}`}>
                             Record next dose
@@ -120,55 +123,68 @@ export default function CarePanel({ pet }) {
                   );
                 })}
               </ul>
-            </>
+            </div>
           )}
 
-          <h4 className="care-subtitle">History</h4>
-          <div className="sym-filter" role="group" aria-label="Show vaccinations and treatments">
-            {FILTERS.map(([value, label]) => (
-              <button key={label} type="button" className="btn-line btn-small" aria-pressed={filter === value}
-                onClick={() => setFilter(value)}>
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {records && history.length === 0 ? (
-            <p className="med-empty">
-              {filter
-                ? `No ${CATEGORY[filter].toLowerCase()} records.`
-                : `Nothing recorded yet. Add ${pet.name}’s vaccinations and flea, tick or worm treatments to see when the next one is due.`}
-            </p>
-          ) : (
-            <ul className="med-list">
-              {history.map((record) => (
-                <li key={record.id} className="med-card">
-                  <div className="med-card-main">
-                    <small>
-                      <time dateTime={record.given_on}>{showDate(record.given_on)}</time>
-                      {" · "}{CATEGORY[record.category]}
-                      {record.given_by && ` · ${record.given_by}`}
-                    </small>
-                    <strong>{record.name}</strong>
-                    {record.next_due && <span>Next due {showDate(record.next_due)}</span>}
-                    {record.notes && <small className="sym-notes">{record.notes}</small>}
-                  </div>
-                  {canEdit(pet) && record.mine && (
-                    <div className="med-card-actions">
-                      <button type="button" className="btn-line btn-small" onClick={() => setEditing({ record })}
-                        aria-label={`Edit ${record.name} on ${showDate(record.given_on)}`}>
-                        Edit
-                      </button>
-                      <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(record)}
-                        aria-label={`Delete ${record.name} on ${showDate(record.given_on)}`}>
-                        Delete
-                      </button>
-                    </div>
-                  )}
-                </li>
+          <div className="ppp-care-block">
+            <h4 className="care-subtitle">Passport stamp history</h4>
+            <div className="sym-filter" role="group" aria-label="Show vaccinations and treatments">
+              {FILTERS.map(([value, label]) => (
+                <button key={label} type="button" className="btn-line btn-small" aria-pressed={filter === value}
+                  onClick={() => setFilter(value)}>
+                  {label}
+                </button>
               ))}
-            </ul>
-          )}
+            </div>
+
+            {records && history.length === 0 ? (
+              <EmptyState
+                icon={IconShield}
+                title={filter ? `No ${CATEGORY[filter].toLowerCase()} records` : "No passport stamps yet"}
+                body={
+                  filter
+                    ? `No ${CATEGORY[filter].toLowerCase()} records.`
+                    : `Add ${pet.name}’s vaccinations and flea, tick or worm treatments to track when the next dose is due.`
+                }
+                action={
+                  !filter && canEdit(pet) && (
+                    <button type="button" className="btn-3d btn-inline" onClick={() => setEditing({})}>
+                      Add record
+                    </button>
+                  )
+                }
+              />
+            ) : (
+              <ul className="ppp-care-grid">
+                {history.map((record) => (
+                  <li key={record.id} className="ppp-care-card">
+                    <div className="ppp-care-card-top">
+                      <span className="sym-badge file-vaccine">{CATEGORY[record.category]}</span>
+                      <time className="file-date" dateTime={record.given_on}>{showDate(record.given_on)}</time>
+                    </div>
+                    <strong className="ppp-care-card-name">{record.name}</strong>
+                    <div className="ppp-care-meta">
+                      {record.given_by && <span>Given by {record.given_by}</span>}
+                      {record.next_due && <span className="ppp-care-next">Next due {showDate(record.next_due)}</span>}
+                    </div>
+                    {record.notes && <p className="ppp-card-note">{record.notes}</p>}
+                    {canEdit(pet) && record.mine && (
+                      <div className="ppp-card-foot">
+                        <button type="button" className="btn-line btn-small" onClick={() => setEditing({ record })}
+                          aria-label={`Edit ${record.name} on ${showDate(record.given_on)}`}>
+                          Edit
+                        </button>
+                        <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(record)}
+                          aria-label={`Delete ${record.name} on ${showDate(record.given_on)}`}>
+                          Delete
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </>
       )}
 

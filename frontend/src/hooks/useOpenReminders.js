@@ -1,7 +1,7 @@
 // Owner dashboard: the open reminders of every pet (GET /api/reminders/), for the Today strip and the pet cards.
 import { useEffect, useState } from "react";
-import { apiFetch } from "./api";
-import { DUE_CHANGED } from "./reminders";
+import { apiFetch } from "../lib/api";
+import { DUE_CHANGED } from "../lib/reminders";
 
 /** Loads open reminders, and again when something changes (`petpulse:due-changed`) or `refreshKey` changes
  *  (the dashboard passes the bell's count, so a reminder turning overdue moves without a second poll). */

@@ -1,5 +1,5 @@
 import React from "react";
-import { nextUp, relativeDay } from "../dashboard";
+import { nextUp, relativeDay } from "../lib/dashboard";
 
 /** One count tile: a big number, or "All clear" in green when it's zero. */
 function CountTile({ count, label, clearLabel, onOpen, index }) {

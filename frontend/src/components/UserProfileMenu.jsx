@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch, clearStoredAuth } from "../api";
+import { apiFetch, clearStoredAuth } from "../lib/api";
 
 /**
  * Top-right collapsible 3D User Profile Dropdown Menu with 1-click Logout (US-23).
@@ -59,10 +59,9 @@ export default function UserProfileMenu({ user, onLogout }) {
             </strong>
             <div className="profile-dropdown-email">{user.email}</div>
             <span
-              className={`role-badge ${
+              className={`role-badge role-badge-spaced ${
                 user.role === "VETERINARIAN" ? "vet" : "owner"
               }`}
-              style={{ marginTop: "0.35rem" }}
             >
               {user.role === "VETERINARIAN" ? "Veterinarian" : "Pet owner"}
             </span>

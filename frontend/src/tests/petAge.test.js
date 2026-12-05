@@ -1,7 +1,7 @@
 // Run with: npm test (Node's built-in test runner, no dependencies).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { localDateTime, localToday, petAge, showDate, showDateTime } from "./petAge.js";
+import { localDateTime, localToday, petAge, showDate, showDateTime } from "../lib/petAge.js";
 
 const today = new Date(2026, 10, 17); // 17 Nov 2026, local time
 

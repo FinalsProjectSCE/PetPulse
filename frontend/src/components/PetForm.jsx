@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { apiFetch } from "../api";
-import { localToday } from "../petAge";
+import { apiFetch } from "../lib/api";
+import { localToday } from "../lib/petAge";
 import { PetAvatar, SPECIES } from "./PetList";
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // same limit as the API

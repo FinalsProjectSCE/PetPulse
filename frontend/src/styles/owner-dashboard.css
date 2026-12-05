@@ -1,0 +1,1026 @@
+/* PetPulse Owner Dashboard — "The Living Pet Passport" Workspace
+ * Uses shared tokens from ./tokens.css. Scoped strictly to .ppo so VetDashboard stays unaffected.
+ */
+@import "./tokens.css";
+
+.ppo {
+  min-height: 100dvh;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  background: var(--pp-linen);
+  color: var(--pp-ink);
+  font-family: var(--pp-body);
+  font-size: 0.96rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ppo *,
+.ppo *::before,
+.ppo *::after {
+  box-sizing: border-box;
+}
+
+.ppo :focus-visible {
+  outline: 3px solid var(--pp-teal);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.ppo h1,
+.ppo h2,
+.ppo h3 {
+  font-family: var(--pp-display);
+  font-weight: 400;
+  letter-spacing: -0.016em;
+  margin: 0;
+  color: var(--pp-ink);
+}
+
+.ppo p {
+  margin: 0;
+}
+
+.ppo-mono {
+  font-family: var(--pp-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ---------- Left Obsidian Forest Sidebar ---------- */
+.ppo-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  background: var(--pp-forest);
+  color: var(--pp-on-dark);
+  padding: 1.5rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  overflow-y: auto;
+  border-right: 1px solid rgba(244, 239, 230, 0.08);
+  background-image:
+    radial-gradient(90% 45% at 100% 0%, rgba(94, 234, 212, 0.13), transparent 70%),
+    radial-gradient(85% 40% at 0% 100%, rgba(201, 164, 76, 0.12), transparent 70%);
+}
+
+.ppo-sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.25rem;
+}
+
+.ppo-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font: 400 1.28rem/1 var(--pp-display);
+  color: var(--pp-on-dark);
+}
+
+.ppo-brand-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgba(94, 234, 212, 0.12);
+  border: 1px solid rgba(94, 234, 212, 0.28);
+  color: var(--pp-teal-bright);
+}
+
+.ppo-brand-badge svg {
+  width: 19px;
+  height: 10px;
+}
+
+.ppo-owner-seal {
+  font-family: var(--pp-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  border: 1.5px solid var(--pp-brass);
+  color: #f3d58c;
+  background: rgba(201, 164, 76, 0.14);
+  rotate: -3deg;
+}
+
+/* Primary Sidebar Navigation */
+.ppo-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ppo-nav-label {
+  color: var(--pp-on-dark-2);
+  opacity: 0.72;
+  padding: 0 0.75rem 0.3rem;
+}
+
+.ppo-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.72rem 0.85rem;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--pp-on-dark-2);
+  font: 500 0.92rem/1 var(--pp-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.ppo-nav-item:hover {
+  background: rgba(244, 239, 230, 0.07);
+  color: var(--pp-on-dark);
+}
+
+.ppo-nav-item.is-active {
+  background: rgba(248, 244, 237, 0.12);
+  color: var(--pp-on-dark);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--pp-terra);
+}
+
+.ppo-nav-item.is-active svg {
+  color: #f3d58c;
+}
+
+.ppo-nav-badge {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--pp-terra);
+  color: #ffffff;
+  font-family: var(--pp-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* Sidebar Quick Pet Passport Shortcuts */
+.ppo-quick-pets {
+  padding-top: 1rem;
+  border-top: 1px solid var(--pp-rule-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ppo-quick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.75rem 0.35rem;
+  color: var(--pp-on-dark-2);
+  opacity: 0.75;
+}
+
+.ppo-quick-add {
+  border: 0;
+  background: rgba(244, 239, 230, 0.08);
+  color: var(--pp-on-dark);
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ppo-quick-add:hover {
+  background: var(--pp-terra);
+  color: #ffffff;
+}
+
+.ppo-quick-pet {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--pp-on-dark-2);
+  font: 500 0.87rem/1.2 var(--pp-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ppo-quick-pet:hover {
+  background: rgba(244, 239, 230, 0.07);
+  color: var(--pp-on-dark);
+}
+
+.ppo-quick-pet.is-active {
+  background: rgba(94, 234, 212, 0.14);
+  color: var(--pp-teal-bright);
+  font-weight: 600;
+}
+
+.ppo-quick-pet-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ppo-quick-dot {
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f06a5c;
+  flex-shrink: 0;
+}
+
+.ppo-sidebar-foot {
+  margin-top: auto;
+  padding: 0.9rem 0.75rem 0.25rem;
+  border-top: 1px solid var(--pp-rule-dark);
+  font-size: 0.82rem;
+  color: var(--pp-on-dark-2);
+}
+
+.ppo-sidebar-foot strong {
+  display: block;
+  color: var(--pp-on-dark);
+  font-weight: 600;
+  margin-top: 0.15rem;
+}
+
+/* ---------- Right Main Warm Linen Workspace ---------- */
+.ppo-workspace {
+  min-width: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(50% 42% at 94% 4%, rgba(201, 164, 76, 0.13), transparent 70%),
+    radial-gradient(45% 38% at 6% 96%, rgba(15, 118, 110, 0.07), transparent 72%),
+    var(--pp-linen);
+}
+
+/* Sticky Frosted Topbar */
+.ppo-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem clamp(1.25rem, 3.5vw, 2.5rem);
+  background: rgba(248, 244, 237, 0.84);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--pp-rule);
+}
+
+.ppo-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.ppo-mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  font: 400 1.2rem/1 var(--pp-display);
+  color: var(--pp-ink);
+}
+
+.ppo-crumb {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  color: var(--pp-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ppo-crumb strong {
+  color: var(--pp-ink);
+  font-weight: 600;
+}
+
+.ppo-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+/* Main Container */
+.ppo-content {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.75rem clamp(1.25rem, 3.5vw, 2.5rem) 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  animation: ppo-enter 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ppo-enter {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------- Owner Home Hero Banner ---------- */
+.ppo-hero-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+
+.ppo-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--pp-teal);
+  margin-bottom: 0.35rem;
+}
+
+.ppo-hero-bar h1 {
+  font-size: clamp(1.85rem, 3vw, 2.55rem);
+  line-height: 1.08;
+}
+
+.ppo-hero-sub {
+  margin-top: 0.35rem;
+  color: var(--pp-ink-2);
+  font-size: 0.96rem;
+}
+
+/* ---------- Buttons inside Owner Workspace ---------- */
+.ppo-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.68rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pp-terra);
+  color: #ffffff;
+  font: 600 0.92rem/1 var(--pp-body);
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 10px 22px -12px rgba(181, 70, 31, 0.75);
+  transition: background-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+}
+
+.ppo-btn-primary:hover:not(:disabled) {
+  background: var(--pp-terra-hover);
+  transform: translateY(-1px);
+}
+
+.ppo-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.ppo-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+/* ---------- Today Summary Bento Strip ---------- */
+.ppo .today-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.ppo .today-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--pp-radius-md);
+  border: 1px solid var(--pp-rule);
+  background: var(--pp-card-solid);
+  text-align: left;
+  font-family: var(--pp-body);
+  color: var(--pp-ink);
+  box-shadow: var(--pp-shadow-card);
+  font-variant-numeric: tabular-nums;
+  animation: ppo-tile-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 65ms) both;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+@keyframes ppo-tile-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.ppo button.today-tile {
+  cursor: pointer;
+}
+
+.ppo button.today-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--pp-shadow-lift);
+  border-color: var(--pp-rule-strong);
+}
+
+.ppo .today-clear {
+  border-top: 3px solid var(--pp-teal);
+  background: linear-gradient(180deg, #f2fbf9 0%, #ffffff 48%);
+}
+
+.ppo .today-clear .today-value {
+  color: var(--pp-teal);
+}
+
+.ppo .today-alert {
+  border-top: 3px solid var(--pp-due);
+  background: linear-gradient(180deg, #fff5f4 0%, #ffffff 50%);
+}
+
+.ppo .today-alert .today-value {
+  color: var(--pp-due);
+}
+
+.ppo .today-next {
+  border-top: 3px solid var(--pp-brass);
+  background: linear-gradient(180deg, #fdfaf2 0%, #ffffff 50%);
+}
+
+.ppo .today-value {
+  font-family: var(--pp-display);
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.ppo .today-title {
+  font-family: var(--pp-display);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: var(--pp-ink);
+}
+
+.ppo .today-label {
+  font-size: 0.82rem;
+  color: var(--pp-ink-2);
+}
+
+/* ---------- Pet Passport Cards Grid ---------- */
+.ppo-section-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.ppo-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ppo-group-title {
+  font-family: var(--pp-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pp-ink-2);
+  margin: 0;
+}
+
+.ppo .pet-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.ppo .pet-grid li {
+  animation: ppo-tile-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 55ms) both;
+}
+
+.ppo .pet-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.2rem 1.15rem;
+  border-radius: var(--pp-radius-lg);
+  border: 1px solid var(--pp-rule);
+  background: var(--pp-card-solid);
+  text-align: left;
+  font-family: var(--pp-body);
+  color: var(--pp-ink);
+  cursor: pointer;
+  box-shadow: var(--pp-shadow-card);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.2s ease;
+}
+
+.ppo .pet-card:hover {
+  border-color: var(--pp-rule-strong);
+  box-shadow: var(--pp-shadow-lift);
+}
+
+.ppo .pet-card-band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--pp-terra);
+}
+
+.ppo .pet-tone-dog .pet-card-band {
+  background: var(--pp-terra);
+}
+
+.ppo .pet-tone-cat .pet-card-band {
+  background: var(--pp-teal);
+}
+
+.ppo .pet-tone-bird .pet-card-band {
+  background: var(--pp-brass);
+}
+
+.ppo .pet-tone-rabbit .pet-card-band {
+  background: #2f7a58;
+}
+
+.ppo .pet-tone-other .pet-card-band {
+  background: #2b4570;
+}
+
+.ppo .pet-avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--pp-display);
+  color: #f6f1df;
+  box-shadow: inset 0 0 0 2.5px var(--pp-brass), 0 6px 14px -8px rgba(22, 32, 28, 0.45);
+}
+
+.ppo .pet-avatar-sm {
+  width: 28px;
+  height: 28px;
+  font-size: 0.85rem;
+  box-shadow: inset 0 0 0 1.5px var(--pp-brass);
+}
+
+.ppo .pet-avatar-md {
+  width: 56px;
+  height: 56px;
+  font-size: 1.5rem;
+}
+
+.ppo .pet-avatar-lg {
+  width: 76px;
+  height: 76px;
+  font-size: 2rem;
+}
+
+.ppo .species-dog {
+  background: var(--pp-terra);
+}
+
+.ppo .species-cat {
+  background: var(--pp-teal);
+}
+
+.ppo .species-bird {
+  background: #9a6c17;
+}
+
+.ppo .species-rabbit {
+  background: #2f7a58;
+}
+
+.ppo .species-other {
+  background: #2b4570;
+}
+
+.ppo .pet-card-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.ppo .pet-card-text strong {
+  font-family: var(--pp-display);
+  font-size: 1.32rem;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--pp-ink);
+}
+
+.ppo .pet-card-text > span:not(.pet-status):not(.pet-card-shared) {
+  font-size: 0.86rem;
+  color: var(--pp-ink-2);
+}
+
+.ppo .pet-card-shared {
+  display: inline-flex;
+  align-self: flex-start;
+  font-family: var(--pp-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: var(--pp-teal-soft);
+  color: var(--pp-teal);
+  margin-top: 0.1rem;
+}
+
+.ppo .pet-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-start;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--pp-oat);
+  color: var(--pp-ink);
+}
+
+.ppo .pet-status-due {
+  background: var(--pp-due-bg);
+  color: var(--pp-due);
+}
+
+.ppo .pet-status-quiet {
+  background: var(--pp-linen);
+  color: var(--pp-ink-2);
+  font-weight: 500;
+}
+
+/* Empty Pet State */
+.ppo .pet-empty {
+  padding: 3rem 2rem;
+  border-radius: var(--pp-radius-lg);
+  border: 1.5px dashed var(--pp-rule-strong);
+  background: rgba(255, 255, 255, 0.72);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ppo .pet-empty-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--pp-terra-soft);
+  color: var(--pp-terra);
+  display: inline-grid;
+  place-items: center;
+  margin-bottom: 0.25rem;
+}
+
+.ppo .pet-empty h3 {
+  font-size: 1.55rem;
+}
+
+.ppo .pet-empty p {
+  max-width: 38ch;
+  color: var(--pp-ink-2);
+  font-size: 0.94rem;
+}
+
+/* ---------- Topbar Bell & Profile Menu (Living Passport Polish) ---------- */
+.ppo .rem-bell {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid var(--pp-rule);
+  background: var(--pp-card-solid);
+  color: var(--pp-ink);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.ppo .rem-bell:hover {
+  border-color: var(--pp-rule-strong);
+  background: var(--pp-oat);
+  transform: translateY(-1px);
+}
+
+.ppo .rem-bell-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--pp-terra);
+  color: #ffffff;
+  font-family: var(--pp-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  display: inline-grid;
+  place-items: center;
+  border: 2px solid var(--pp-linen);
+}
+
+.ppo .profile-trigger-3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 42px;
+  padding: 0.3rem 0.8rem 0.3rem 0.32rem;
+  border-radius: 999px;
+  border: 1px solid var(--pp-rule);
+  background: var(--pp-card-solid);
+  color: var(--pp-ink);
+  font: 600 0.88rem/1 var(--pp-body);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.ppo .profile-trigger-3d:hover {
+  border-color: var(--pp-rule-strong);
+  background: var(--pp-oat);
+}
+
+.ppo .avatar-circle-3d {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--pp-forest);
+  color: #f3d58c;
+  font: 600 0.82rem/1 var(--pp-body);
+  display: inline-grid;
+  place-items: center;
+  border: 1.5px solid var(--pp-brass);
+}
+
+.ppo .profile-dropdown-3d {
+  background: var(--pp-card-solid);
+  border: 1px solid var(--pp-rule);
+  border-radius: 18px;
+  box-shadow: 0 22px 48px -20px rgba(15, 24, 20, 0.32);
+  padding: 0.85rem;
+  min-width: 235px;
+}
+
+.ppo .role-badge.owner {
+  background: var(--pp-terra-soft);
+  color: var(--pp-terra);
+}
+
+.ppo .role-badge.vet {
+  background: var(--pp-teal-soft);
+  color: var(--pp-teal);
+}
+
+.role-badge-spaced {
+  margin-top: 0.35rem;
+}
+
+/* ---------- Shared Passport Card & Form Harmony inside Owner Workspace ---------- */
+/* Ensures RemindersOverview, PetForm, AccountDetailsCard, ChangePasswordCard, and PetProfile inherit the Living Passport polish seamlessly */
+.ppo .layer-3-card {
+  background: var(--pp-card-solid);
+  border: 1px solid var(--pp-rule);
+  border-radius: var(--pp-radius-lg);
+  padding: 1.75rem 1.85rem;
+  box-shadow: var(--pp-shadow-card);
+}
+
+.ppo .welcome-heading {
+  font-family: var(--pp-display);
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  font-weight: 400;
+  color: var(--pp-ink);
+  margin: 0 0 0.35rem;
+}
+
+.ppo .welcome-body {
+  color: var(--pp-ink-2);
+  font-size: 0.94rem;
+}
+
+.ppo .btn-3d {
+  background: var(--pp-terra);
+  color: #ffffff;
+  border: 0;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0.68rem 1.3rem;
+  font: 600 0.92rem/1 var(--pp-body);
+  box-shadow: 0 10px 22px -12px rgba(181, 70, 31, 0.75);
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
+
+.ppo .btn-3d:hover:not(:disabled) {
+  background: var(--pp-terra-hover);
+  transform: translateY(-1px);
+}
+
+.ppo .btn-line {
+  background: transparent;
+  color: var(--pp-ink);
+  border: 1.5px solid var(--pp-rule-strong);
+  border-radius: 999px;
+  font-family: var(--pp-body);
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ppo .btn-line:hover:not(:disabled) {
+  background: var(--pp-ink);
+  border-color: var(--pp-ink);
+  color: var(--pp-linen);
+}
+
+.ppo .btn-line-danger {
+  color: var(--pp-due);
+  border-color: rgba(168, 36, 28, 0.35);
+}
+
+.ppo .btn-line-danger:hover:not(:disabled) {
+  background: var(--pp-due);
+  border-color: var(--pp-due);
+  color: #ffffff;
+}
+
+.ppo .layer-3-input {
+  border-radius: var(--pp-radius-sm);
+  border: 1.5px solid var(--pp-rule);
+  background: var(--pp-linen);
+  color: var(--pp-ink);
+  font-family: var(--pp-body);
+  min-height: 44px;
+}
+
+.ppo .layer-3-input:focus {
+  outline: none;
+  background: var(--pp-card-solid);
+  border-color: var(--pp-teal);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+}
+
+.ppo .success-alert-3d {
+  background: var(--pp-ok-bg);
+  color: var(--pp-ok);
+  border: 1px solid rgba(15, 110, 74, 0.22);
+  border-radius: 14px;
+}
+
+.ppo .error-alert {
+  background: var(--pp-due-bg);
+  color: var(--pp-due);
+  border: 1px solid rgba(168, 36, 28, 0.22);
+  border-radius: 14px;
+}
+
+/* ---------- Mobile Bottom Tab Bar ---------- */
+.ppo-mobile-bar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .ppo {
+    grid-template-columns: 1fr;
+  }
+
+  .ppo-sidebar {
+    display: none;
+  }
+
+  .ppo-mobile-brand {
+    display: inline-flex;
+  }
+
+  .ppo-crumb {
+    display: none;
+  }
+
+  .ppo-workspace {
+    padding-bottom: 5.25rem;
+  }
+
+  .ppo-mobile-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
+    background: rgba(15, 24, 20, 0.94);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(244, 239, 230, 0.12);
+  }
+
+  .ppo-mobile-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--pp-on-dark-2);
+    font: 600 0.74rem/1 var(--pp-body);
+    cursor: pointer;
+  }
+
+  .ppo-mobile-tab.is-active {
+    background: rgba(244, 239, 230, 0.12);
+    color: #f3d58c;
+  }
+
+  .ppo-mobile-dot {
+    position: absolute;
+    top: 6px;
+    right: calc(50% - 16px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pp-terra);
+  }
+}
+
+@media (max-width: 720px) {
+  .ppo .today-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .ppo .layer-3-card {
+    padding: 1.35rem 1.2rem;
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ppo *,
+  .ppo *::before,
+  .ppo *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

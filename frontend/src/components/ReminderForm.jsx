@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { apiFetch, errorText } from "../api";
-import { localDateTime } from "../petAge";
-import { KINDS, REPEATS, defaultDueAt } from "../reminders";
+import { apiFetch, errorText } from "../lib/api";
+import { localDateTime } from "../lib/petAge";
+import { KINDS, REPEATS, defaultDueAt } from "../lib/reminders";
 
 function initialForm(reminder) {
   if (!reminder) {

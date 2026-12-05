@@ -1,0 +1,563 @@
+/* PetPulse Account Settings — "The Living Pet Passport" Identity & Security Studio
+ * Uses shared tokens from ./tokens.css. Scoped strictly to .ppu so it renders cleanly
+ * inside both OwnerDashboard and VetDashboard.
+ */
+@import "./tokens.css";
+
+.ppu-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  font-family: var(--pp-body);
+  color: var(--pp-ink);
+  animation: ppu-fade-in 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ppu-stack *,
+.ppu-stack *::before,
+.ppu-stack *::after,
+.ppu-card *,
+.ppu-card *::before,
+.ppu-card *::after {
+  box-sizing: border-box;
+}
+
+@keyframes ppu-fade-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------- Page Header ---------- */
+.ppu-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.ppu-eyebrow {
+  font-family: var(--pp-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pp-terra);
+}
+
+.ppu-eyebrow.is-vet {
+  color: var(--pp-teal);
+}
+
+.ppu-page-header .ppu-page-title {
+  font-family: var(--pp-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.55rem);
+  font-weight: 400;
+  line-height: 1.06;
+  color: var(--pp-ink);
+  margin: 0;
+}
+
+.ppu-page-sub {
+  margin: 0.1rem 0 0;
+  font-size: 0.96rem;
+  color: var(--pp-ink-2);
+  max-width: 56ch;
+}
+
+/* ---------- Elevated Studio Card Shell ---------- */
+.ppu-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+  padding: 1.65rem 1.85rem;
+  border-radius: var(--pp-radius-lg);
+  background: var(--pp-card-solid);
+  border: 1px solid var(--pp-rule);
+  box-shadow: var(--pp-shadow-card);
+  font-family: var(--pp-body);
+  color: var(--pp-ink);
+}
+
+.ppu-card-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--pp-terra);
+}
+
+.ppu-card-accent.is-vet {
+  background: var(--pp-teal);
+}
+
+.ppu-card-accent.is-security {
+  background: var(--pp-forest);
+}
+
+/* ---------- Member Passport Identity Banner ---------- */
+.ppu-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.15rem;
+  padding: 1.2rem 1.3rem;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #fffdf9 0%, #f5eee2 100%);
+  border: 1px solid var(--pp-rule);
+}
+
+.ppu-identity-main {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.ppu-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--pp-display);
+  font-size: 1.55rem;
+  color: #ffffff;
+  border: 3px solid var(--pp-card-solid);
+  box-shadow: 0 0 0 2px var(--pp-brass), 0 10px 20px -12px rgba(22, 32, 28, 0.35);
+}
+
+.ppu-avatar.is-owner {
+  background: var(--pp-terra);
+}
+
+.ppu-avatar.is-vet {
+  background: var(--pp-teal);
+}
+
+.ppu-identity-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  min-width: 0;
+}
+
+.ppu-identity-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ppu-role-pill {
+  padding: 0.16rem 0.6rem;
+  border-radius: 999px;
+  font-family: var(--pp-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ppu-role-pill.is-owner {
+  background: var(--pp-terra-soft);
+  color: var(--pp-terra);
+}
+
+.ppu-role-pill.is-vet {
+  background: var(--pp-teal-soft);
+  color: var(--pp-teal);
+}
+
+.ppu-handle {
+  font-family: var(--pp-mono);
+  font-size: 0.72rem;
+  color: var(--pp-ink-2);
+}
+
+.ppu-identity .ppu-identity-name {
+  font-family: var(--pp-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--pp-ink);
+  margin: 0;
+}
+
+.ppu-identity-email {
+  font-size: 0.86rem;
+  color: var(--pp-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- View Mode Detail Tiles ---------- */
+.ppu-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.85rem;
+}
+
+.ppu-detail-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  padding: 0.92rem 1.05rem;
+  border-radius: 16px;
+  background: var(--pp-linen);
+  border: 1px solid var(--pp-rule);
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.ppu-detail-tile:hover {
+  background: var(--pp-card-solid);
+  border-color: var(--pp-rule-strong);
+}
+
+.ppu-detail-label {
+  font-family: var(--pp-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--pp-ink-2);
+}
+
+.ppu-detail-value {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--pp-ink);
+  word-break: break-word;
+}
+
+.ppu-detail-value.is-muted {
+  color: var(--pp-ink-2);
+  font-weight: 500;
+  font-style: italic;
+}
+
+/* ---------- Security Card Header ---------- */
+.ppu-section-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--pp-rule);
+}
+
+.ppu-section-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  background: var(--pp-oat);
+  color: var(--pp-ink);
+}
+
+.ppu-card .ppu-section-title {
+  font-family: var(--pp-display);
+  font-size: 1.45rem;
+  font-weight: 400;
+  line-height: 1.12;
+  color: var(--pp-ink);
+  margin: 0;
+}
+
+.ppu-section-desc {
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+  color: var(--pp-ink-2);
+  max-width: 56ch;
+}
+
+/* ---------- Forms, Inputs & Password Toggles ---------- */
+.ppu-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.ppu-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem 1.1rem;
+}
+
+.ppu-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ppu-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--pp-ink);
+}
+
+.ppu-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--pp-ink-2);
+  line-height: 1.4;
+}
+
+.ppu-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--pp-radius-sm);
+  border: 1.5px solid var(--pp-rule);
+  background: var(--pp-linen);
+  color: var(--pp-ink);
+  font: 500 0.94rem/1.3 var(--pp-body);
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ppu-input:hover {
+  border-color: var(--pp-rule-strong);
+}
+
+.ppu-input:focus {
+  outline: none;
+  background: var(--pp-card-solid);
+  border-color: var(--pp-teal);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+}
+
+.ppu-input[aria-invalid="true"] {
+  border-color: var(--pp-due);
+  background: #fff9f8;
+}
+
+.ppu-pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ppu-pw-wrap .ppu-input {
+  padding-right: 2.75rem;
+}
+
+.ppu-pw-toggle {
+  position: absolute;
+  right: 0.4rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: var(--pp-ink-2);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ppu-pw-toggle:hover {
+  background: var(--pp-oat);
+  color: var(--pp-ink);
+}
+
+.ppu-field-error {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--pp-due);
+}
+
+/* Email change security callout */
+.ppu-email-verify {
+  padding: 1rem 1.1rem;
+  border-radius: 16px;
+  background: var(--pp-soon-bg);
+  border: 1px solid rgba(138, 79, 4, 0.25);
+  animation: ppu-fade-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ppu-email-verify .ppu-input {
+  background: var(--pp-card-solid);
+}
+
+/* Live password checklist */
+.ppu-pw-rules {
+  list-style: none;
+  margin: 0.1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ppu-pw-rules li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.26rem 0.72rem;
+  border-radius: 999px;
+  background: var(--pp-linen);
+  border: 1px solid var(--pp-rule);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--pp-ink-2);
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.ppu-pw-rules li.is-ok {
+  background: var(--pp-ok-bg);
+  border-color: rgba(15, 110, 74, 0.25);
+  color: var(--pp-ok);
+  font-weight: 600;
+}
+
+.ppu-pw-rules li.is-err {
+  background: var(--pp-due-bg);
+  border-color: rgba(168, 36, 28, 0.25);
+  color: var(--pp-due);
+  font-weight: 600;
+}
+
+.ppu-pw-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  flex-shrink: 0;
+}
+
+.ppu-pw-rules li.is-ok .ppu-pw-dot {
+  background: var(--pp-ok);
+  border-color: var(--pp-ok);
+  color: #ffffff;
+}
+
+/* ---------- Alerts & Action Buttons ---------- */
+.ppu-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  animation: ppu-fade-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ppu-alert.is-ok {
+  background: var(--pp-ok-bg);
+  color: var(--pp-ok);
+  border: 1px solid rgba(15, 110, 74, 0.24);
+}
+
+.ppu-alert.is-err {
+  background: var(--pp-due-bg);
+  color: var(--pp-due);
+  border: 1px solid rgba(168, 36, 28, 0.24);
+}
+
+.ppu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 0.35rem;
+}
+
+.ppu-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.65rem 1.35rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pp-terra);
+  color: #ffffff;
+  font: 600 0.9rem/1 var(--pp-body);
+  cursor: pointer;
+  box-shadow: 0 12px 24px -14px rgba(181, 70, 31, 0.75);
+  transition: background-color 0.16s ease, transform 0.15s ease;
+}
+
+.ppu-btn-primary:hover:not(:disabled) {
+  background: var(--pp-terra-hover);
+  transform: translateY(-1px);
+}
+
+.ppu-btn-primary.is-vet {
+  background: var(--pp-teal);
+  box-shadow: 0 12px 24px -14px rgba(15, 118, 110, 0.75);
+}
+
+.ppu-btn-primary.is-vet:hover:not(:disabled) {
+  background: var(--pp-teal-hover);
+}
+
+.ppu-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ppu-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  min-height: 40px;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--pp-rule-strong);
+  background: var(--pp-card-solid);
+  color: var(--pp-ink);
+  font: 600 0.86rem/1 var(--pp-body);
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.ppu-btn-outline:hover:not(:disabled) {
+  background: var(--pp-forest);
+  border-color: var(--pp-forest);
+  color: var(--pp-on-dark);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 720px) {
+  .ppu-card {
+    padding: 1.35rem 1.2rem;
+    border-radius: 20px;
+  }
+
+  .ppu-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ppu-identity {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ppu-stack,
+  .ppu-stack *,
+  .ppu-card,
+  .ppu-card * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

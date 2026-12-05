@@ -39,7 +39,7 @@ export function canRecordCare(pet) {
   return canEdit(pet) || pet.my_access === "RECORD";
 }
 
-/** Medicines and reminders (owner or author): the owner changes any; others with edit access only what they added. */
+/** Medicines, reminders, visits and documents (owner or author): the owner changes any; others with edit access only what they added. */
 export function canChange(pet, item) {
   return canEdit(pet) && (isOwner(pet) || item.mine);
 }

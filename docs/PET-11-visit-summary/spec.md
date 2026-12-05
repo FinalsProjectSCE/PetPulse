@@ -20,7 +20,7 @@ User story (US-11): As a vet or clinic staff member, I want to enter a treatment
 | AC3 | A prescription with medicine name, dose, frequency and duration | `prescriptions` lines on create: name, dosage, frequency (daily at set times / as needed), dose times, days. Each line becomes a `Medication` linked to the visit |
 | AC4 | Saved in the pet's medical file | Visit + its medicines saved in one transaction (NFR04); a "Vet visit" event on the timeline; prescribed medicines show as STARTED medicines |
 | AC5 | The owner can see the summary and prescription after saving | "Vet visits" section on the pet page for everyone with access; event details in the medical file; medicines in Medications with "From the visit on …" |
-| AC6 | Entered information can be updated according to permissions | Visit text: its author only, and only while they still have edit access. Prescribed medicines: the existing medicine rule (owner or author) in Medications |
+| AC6 | Entered information can be updated according to permissions | Visit text: the pet's owner any visit, others only the visits they wrote, and only while they still have edit access (changed 2026-12-05, see below). Prescribed medicines: the existing medicine rule (owner or author) in Medications |
 
 ## Decisions (from the design discussion)
 
@@ -35,7 +35,7 @@ User story (US-11): As a vet or clinic staff member, I want to enter a treatment
 
 `/api/pets/<pet_id>/visits/` — GET (list, newest first), POST · `/<id>/` — GET, PATCH, DELETE. Loaded through `accessible_pets`; no access → 404.
 
-- Read: any access. Write: edit access (`CanUsePetRecords`). PATCH/DELETE: the author only (others 403).
+- Read: any access. Write: edit access (`CanUsePetRecords`). PATCH/DELETE: the owner any visit, others only their own (`owner_or_author`; others 403).
 
 POST body:
 ```json
@@ -94,7 +94,7 @@ frontend/src/components/VisitsPanel.jsx, VisitForm.jsx (new); FileEventDetails, 
 
 ## Testing Strategy
 
-- `visits/tests.py`: create with 2 lines → 2 linked medicines with the right dates and author; a bad line saves nothing; field and date rules; at least one of the three; PATCH text only, PATCH with prescriptions 400; delete keeps medicines unlinked; author line for vet, owner, caregiver; access: owner and EDIT write, VIEW/RECORD 403 on write, no access 404, non-author 403 on PATCH/DELETE, signed out 401.
+- `visits/tests.py`: create with 2 lines → 2 linked medicines with the right dates and author; a bad line saves nothing; field and date rules; at least one of the three; PATCH text only, PATCH with prescriptions 400; delete keeps medicines unlinked; author line for vet, owner, caregiver; access: owner and EDIT write, VIEW/RECORD 403 on write, no access 404, owner changes/deletes any visit, other non-authors 403 on PATCH/DELETE, signed out 401.
 - `medical_file/tests.py`: a visit appears as a VET_VISIT event.
 - `visits.test.js`: `prescriptionBody`, `prescriptionLine`.
 
@@ -108,10 +108,14 @@ frontend/src/components/VisitsPanel.jsx, VisitForm.jsx (new); FileEventDetails, 
 
 1. A vet with edit access adds a visit with two prescriptions; the owner sees the visit in Vet visits and the medical file, and both medicines in Medications and At a glance.
 2. A bad prescription line shows its error on that line and saves nothing.
-3. Only the author edits or deletes a visit; VIEW/RECORD can't add one.
+3. The owner edits or deletes any visit, others only their own; VIEW/RECORD can't add one.
 4. Deleting a visit keeps its medicines.
 5. All tests and the build pass; `visits` is in INSTALLED_APPS, CI and the CLAUDE.md commands.
 
 ## Out of Scope (Deferred)
 
 - Attaching documents to a visit (PET-7), prescription PDF (PET-9), adding prescription lines to a saved visit, consultations (PET-14).
+
+## Change (2026-12-05)
+
+- **The owner can edit and delete any visit** (the open question from the PET-11 review, answered by the user). Visits now follow the medicine rule `owner_or_author`: before, a visit whose author deleted their account could never be removed. The visit keeps its author line ("Dr. … · Clinic") after the owner edits it.

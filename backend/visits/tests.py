@@ -125,14 +125,33 @@ class US11VisitAccessTests(VisitTestCase):
         self.assertEqual(self.client.get(visits_url(self.pet.id)).status_code, 404)
         self.assertEqual(APIClient().get(visits_url(self.pet.id)).status_code, 401)
 
-    def test_only_the_author_changes_or_deletes(self):
+    def test_owner_changes_or_deletes_any_visit(self):
+        """PET-11 ruling (2026-12-05): like medicines, the pet's owner can correct or remove a vet's visit."""
         grant(self.pet, self.vet, PetAccess.Level.EDIT)
         visit_id = self.add(self.vet).data["id"]
         owner = self.as_user(self.owner)
         self.assertFalse(owner.get(visits_url(self.pet.id, visit_id)).data["mine"])
-        self.assertEqual(owner.patch(visits_url(self.pet.id, visit_id), {"reason": "x"}, format="json").status_code, 403)
-        self.assertEqual(owner.delete(visits_url(self.pet.id, visit_id)).status_code, 403)
-        self.assertEqual(self.as_user(self.vet).delete(visits_url(self.pet.id, visit_id)).status_code, 204)
+        response = owner.patch(visits_url(self.pet.id, visit_id), {"reason": "Limping (corrected)"}, format="json")
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.data["author"], "Dr. David Cohen · Haifa Vet Center")  # still the vet's visit
+        self.assertEqual(owner.delete(visits_url(self.pet.id, visit_id)).status_code, 204)
+
+    def test_others_with_edit_access_change_only_their_own(self):
+        grant(self.pet, self.vet, PetAccess.Level.EDIT)
+        own_visit = self.add(self.owner).data["id"]
+        vet = self.as_user(self.vet)
+        response = vet.patch(visits_url(self.pet.id, own_visit), {"reason": "x"}, format="json")
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.data["detail"], "Only the pet's owner or the person who wrote this visit can change it.")
+        self.assertEqual(vet.delete(visits_url(self.pet.id, own_visit)).status_code, 403)
+        theirs = self.add(self.vet).data["id"]
+        self.assertEqual(self.as_user(self.vet).delete(visits_url(self.pet.id, theirs)).status_code, 204)
+
+    def test_owner_removes_a_visit_whose_author_deleted_their_account(self):
+        grant(self.pet, self.vet, PetAccess.Level.EDIT)
+        visit_id = self.add(self.vet).data["id"]
+        self.vet.delete()
+        self.assertEqual(self.as_user(self.owner).delete(visits_url(self.pet.id, visit_id)).status_code, 204)
 
     def test_author_downgraded_to_view_cannot_change(self):
         grant(self.pet, self.vet, PetAccess.Level.EDIT)

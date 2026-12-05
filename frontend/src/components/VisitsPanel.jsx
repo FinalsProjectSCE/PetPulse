@@ -4,7 +4,7 @@ import { medLine } from "../lib/glance";
 import { showDate } from "../lib/petAge";
 import { notifyRecordsChanged, onRecordsChanged } from "../lib/recordsChanged";
 import { announceDueChanged } from "../lib/reminders";
-import { canEdit } from "../lib/sharing";
+import { canChange, canEdit } from "../lib/sharing";
 import { visitDetails } from "../lib/visits";
 import RecordSection from "./RecordSection";
 import VisitForm from "./VisitForm";
@@ -13,7 +13,7 @@ import { IconCapsule, IconStethoscope } from "../ui/Icons";
 
 /**
  * PET-11 (US-11): the Vet visits section of a pet's page — visit summaries with their prescriptions, newest first.
- * People with edit access add visits; only the author edits or deletes one.
+ * People with edit access add visits; the owner edits or deletes any, others only their own.
  */
 export default function VisitsPanel({ pet }) {
   const [visits, setVisits] = useState(null); // null while loading
@@ -109,7 +109,7 @@ export default function VisitsPanel({ pet }) {
                     </div>
                     <strong className="ppp-visit-reason">{visit.reason}</strong>
                   </div>
-                  {canEdit(pet) && visit.mine && (
+                  {canChange(pet, visit) && (
                     <div className="ppp-card-actions">
                       <button type="button" className="btn-line btn-small" onClick={() => setEditing({ visit })}
                         aria-label={`Edit the visit on ${showDate(visit.visit_date)}`}>

@@ -3,7 +3,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework import exceptions, permissions, viewsets
 
 from medications.models import Medication
-from pets.access import accessible_pets
+from pets.access import accessible_pets, owner_or_author
 from pets.permissions import CanUsePetRecords
 
 from .models import VetVisit
@@ -11,7 +11,10 @@ from .serializers import VisitSerializer
 
 
 class VisitViewSet(viewsets.ModelViewSet):
-    """PET-11 (US-11): a pet's vet visits (/api/pets/<pet_id>/visits/). Edit access writes; only the author changes."""
+    """PET-11 (US-11): a pet's vet visits (/api/pets/<pet_id>/visits/).
+
+    Edit access writes; the owner changes any visit, others only what they wrote (like medicines).
+    """
 
     serializer_class = VisitSerializer
     permission_classes = [permissions.IsAuthenticated, CanUsePetRecords]
@@ -45,6 +48,6 @@ class VisitViewSet(viewsets.ModelViewSet):
         instance.delete()
 
     def check_author(self, visit: VetVisit):
-        """Only the person who wrote the visit changes or deletes it."""
-        if visit.created_by_id != self.request.user.id:
-            raise exceptions.PermissionDenied("Only the person who wrote this visit can change it.")
+        """The pet's owner changes any visit; anyone else with edit access only the visits they wrote."""
+        if not owner_or_author(self.request.user, self.get_pet(), visit):
+            raise exceptions.PermissionDenied("Only the pet's owner or the person who wrote this visit can change it.")

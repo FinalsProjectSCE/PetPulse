@@ -123,7 +123,7 @@ repository_structure:
     visits/:
       models.py: VetVisit (pet FK, visit_date, reason, diagnosis, treatment, recommendations, created_by); its prescriptions are Medication rows linked by Medication.visit (SET_NULL)
       serializers.py: VisitSerializer (date not future / not before birth, one of diagnosis/treatment/recommendations, author line, mine) + PrescriptionLineSerializer (MedicationSerializer rules + days); create saves the visit and its medicines in one transaction; prescriptions on create only
-      views.py: VisitViewSet nested under a pet via accessible_pets; edit access writes; author-only edit/delete
+      views.py: VisitViewSet nested under a pet via accessible_pets; edit access writes; owner-or-author edit/delete (like medicines)
       urls.py: /api/pets/<pet_id>/visits/ (CRUD)
       tests.py: PET-11 (US-11) visits, rules, author line, access, prescriptions → medicines, all-or-nothing, delete keeps medicines
     documents/:

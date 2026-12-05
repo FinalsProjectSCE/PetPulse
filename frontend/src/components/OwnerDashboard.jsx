@@ -1,19 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { apiFetch } from "../api";
-import { greeting } from "../dashboard";
+import { greeting, petStatus } from "../dashboard";
 import { splitPets } from "../sharing";
 import AccountDetailsCard from "./AccountDetailsCard";
 import ChangePasswordCard from "./ChangePasswordCard";
 import PetForm from "./PetForm";
-import PetList from "./PetList";
+import PetList, { PetAvatar } from "./PetList";
 import PetProfile from "./PetProfile";
 import ReminderBell from "./ReminderBell";
 import RemindersOverview from "./RemindersOverview";
 import TodaySummary from "./TodaySummary";
-import ThreeLayerShell, { PulseMark } from "./ThreeLayerShell";
+import { PulseMark } from "./ThreeLayerShell";
 import UserProfileMenu from "./UserProfileMenu";
 import useDueAlerts from "../useDueAlerts";
 import useOpenReminders from "../useOpenReminders";
+import { IconBell, IconPaw, IconPlus, IconSettings } from "../ui/Icons";
+import "../styles/owner-dashboard.css";
 
 export default function OwnerDashboard({ user, onLogout, onUserChanged }) {
   const [activeTab, setActiveTab] = useState("pets"); // "pets" | "reminders" | "settings"
@@ -60,53 +62,144 @@ export default function OwnerDashboard({ user, onLogout, onUserChanged }) {
     setView("list");
   }
 
+  const alertCount = dueAlerts.alerts.length;
+
   return (
-    <ThreeLayerShell variant="dashboard">
-      {/* LAYER 2: Responsive Frosted Glass Stage (Left Sidebar on Desktop, Top Header + Bottom Bar on Mobile) */}
-      <div className="layer-2-glass-stage adaptive-dashboard-stage">
-        {/* Desktop Sidebar / Mobile Sticky Top Header */}
-        <aside className="layer-2-brand-panel adaptive-sidebar">
-          <div className="sidebar-top-row">
-            <div className="brand-mark"><PulseMark />PetPulse</div>
-            <span className="role-badge owner">Pet owner</span>
+    <div className="ppo">
+      {/* Left Obsidian Forest Navigation Rail */}
+      <aside className="ppo-sidebar" aria-label="Workspace navigation">
+        <div className="ppo-sidebar-brand">
+          <span className="ppo-brand">
+            <span className="ppo-brand-badge" aria-hidden="true">
+              <PulseMark />
+            </span>
+            PetPulse
+          </span>
+          <span className="ppo-owner-seal">OWNER</span>
+        </div>
+
+        <nav className="ppo-nav" aria-label="Main sections">
+          <span className="ppo-mono ppo-nav-label">WORKSPACE</span>
+          <button
+            type="button"
+            className={`ppo-nav-item ${activeTab === "pets" && view === "list" ? "is-active" : ""}`}
+            onClick={() => openTab("pets")}
+          >
+            <IconPaw />
+            <span>My pets</span>
+          </button>
+          <button
+            type="button"
+            className={`ppo-nav-item ${activeTab === "reminders" ? "is-active" : ""}`}
+            onClick={() => openTab("reminders")}
+          >
+            <IconBell />
+            <span>Reminders</span>
+            {alertCount > 0 && (
+              <span className="ppo-nav-badge" aria-label={`${alertCount} due`}>
+                {alertCount > 9 ? "9+" : alertCount}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            className={`ppo-nav-item ${activeTab === "settings" ? "is-active" : ""}`}
+            onClick={() => openTab("settings")}
+          >
+            <IconSettings />
+            <span>Account settings</span>
+          </button>
+        </nav>
+
+        {/* Quick Passport Shortcuts */}
+        {pets && (
+          <div className="ppo-quick-pets">
+            <div className="ppo-quick-head">
+              <span className="ppo-mono">PASSPORTS</span>
+              <button
+                type="button"
+                className="ppo-quick-add"
+                aria-label="Add a pet"
+                title="Add a pet"
+                onClick={() => {
+                  setActiveTab("pets");
+                  setView("add");
+                }}
+              >
+                <IconPlus />
+              </button>
+            </div>
+            {pets.map((p) => {
+              const st = petStatus(openReminders, p.id);
+              const isSelected = activeTab === "pets" && (view === "pet" || view === "edit") && petId === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={`ppo-quick-pet ${isSelected ? "is-active" : ""}`}
+                  onClick={() => openPet(p.id)}
+                >
+                  <PetAvatar pet={p} size="sm" />
+                  <span className="ppo-quick-pet-name">{p.name}</span>
+                  {st.overdue > 0 && <span className="ppo-quick-dot" aria-label={`${st.overdue} overdue`} />}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="ppo-sidebar-foot">
+          <span className="ppo-mono">SIGNED IN</span>
+          <strong>@{user.username}</strong>
+        </div>
+      </aside>
+
+      {/* Right Warm Linen Workspace */}
+      <div className="ppo-workspace">
+        <header className="ppo-topbar">
+          <div className="ppo-topbar-left">
+            <span className="ppo-mobile-brand">
+              <span className="ppo-brand-badge" aria-hidden="true">
+                <PulseMark />
+              </span>
+              PetPulse
+            </span>
+            <div className="ppo-crumb">
+              {activeTab === "pets" && view === "pet" && currentPet ? (
+                <>
+                  <span>My pets</span>
+                  <span aria-hidden="true">/</span>
+                  <strong>{currentPet.name}</strong>
+                </>
+              ) : activeTab === "pets" && view === "add" ? (
+                <>
+                  <span>My pets</span>
+                  <span aria-hidden="true">/</span>
+                  <strong>Add a pet</strong>
+                </>
+              ) : activeTab === "pets" && view === "edit" && currentPet ? (
+                <>
+                  <span>My pets</span>
+                  <span aria-hidden="true">/</span>
+                  <strong>Edit {currentPet.name}</strong>
+                </>
+              ) : activeTab === "reminders" ? (
+                <strong>Reminders</strong>
+              ) : activeTab === "settings" ? (
+                <strong>Account settings</strong>
+              ) : (
+                <strong>My pets</strong>
+              )}
+            </div>
           </div>
 
-          <nav className="desktop-side-nav">
-            <button
-              type="button"
-              className={`side-nav-item ${activeTab === "pets" ? "active" : ""}`}
-              onClick={() => openTab("pets")}
-            >
-              My pets
-            </button>
-            <button
-              type="button"
-              className={`side-nav-item ${activeTab === "reminders" ? "active" : ""}`}
-              onClick={() => openTab("reminders")}
-            >
-              Reminders
-            </button>
-            <button
-              type="button"
-              className={`side-nav-item ${activeTab === "settings" ? "active" : ""}`}
-              onClick={() => openTab("settings")}
-            >
-              Account settings
-            </button>
-          </nav>
-
-          <div className="sidebar-footer">
-            Signed in as <strong>@{user.username}</strong>
-          </div>
-        </aside>
-
-        {/* Main Content Area containing Top-Right Profile Dropdown + LAYER 3 Active Tab Card */}
-        <section className="adaptive-main-content">
-          <div className="workspace-topbar">
-            <ReminderBell count={dueAlerts.alerts.length} onOpen={() => openTab("reminders")} />
+          <div className="ppo-topbar-right">
+            <ReminderBell count={alertCount} onOpen={() => openTab("reminders")} />
             <UserProfileMenu user={user} onLogout={onLogout} />
           </div>
+        </header>
 
+        <main key={`${activeTab}-${view}-${petId ?? ""}`} className="ppo-content">
           {activeTab === "pets" && view === "pet" && currentPet && (
             <PetProfile
               pet={currentPet}
@@ -126,70 +219,102 @@ export default function OwnerDashboard({ user, onLogout, onUserChanged }) {
           )}
 
           {activeTab === "pets" && view === "list" && (
-            <div className="layer-3-card">
-              <div className="section-head">
+            <>
+              <div className="ppo-hero-bar">
                 <div>
-                  <h2 className="welcome-heading">{greeting(new Date().getHours())}, {user.first_name || user.username}.</h2>
-                  <p className="welcome-body">Here’s what your pets need today.</p>
+                  <span className="ppo-mono ppo-hero-eyebrow">LIVING PET PASSPORTS</span>
+                  <h1>
+                    {greeting(new Date().getHours())}, {user.first_name || user.username}.
+                  </h1>
+                  <p className="ppo-hero-sub">Here’s what your pets need today.</p>
                 </div>
                 {myPets.length > 0 && (
-                  <button type="button" className="btn-3d btn-inline" onClick={() => setView("add")}>
+                  <button type="button" className="ppo-btn-primary" onClick={() => setView("add")}>
+                    <IconPlus />
                     Add a pet
                   </button>
                 )}
               </div>
-              {loadError && <div className="error-alert" role="alert">Couldn't load your pets: {loadError}</div>}
-              {pets === null && !loadError && <p className="welcome-body">Loading your pets…</p>}
-              {pets?.length > 0 && (
-                <TodaySummary doseCount={doseCount} reminders={openReminders}
-                  onOpenReminders={() => openTab("reminders")} onOpenPet={openPet} />
+
+              {loadError && (
+                <div className="error-alert" role="alert">
+                  Couldn't load your pets: {loadError}
+                </div>
               )}
-              {sharedPets.length > 0 && <h3 className="care-subtitle">My pets</h3>}
-              {pets && <PetList pets={myPets} reminders={openReminders} onAdd={() => setView("add")} onOpen={openPet} />}
+              {pets === null && !loadError && <p className="ppo-hero-sub">Loading your pets…</p>}
+
+              {pets?.length > 0 && (
+                <TodaySummary
+                  doseCount={doseCount}
+                  reminders={openReminders}
+                  onOpenReminders={() => openTab("reminders")}
+                  onOpenPet={openPet}
+                />
+              )}
+
+              {pets && (
+                <section className="ppo-section-group" aria-label="My pets">
+                  {sharedPets.length > 0 && (
+                    <div className="ppo-group-head">
+                      <h2 className="ppo-group-title">My pets ({myPets.length})</h2>
+                    </div>
+                  )}
+                  <PetList pets={myPets} reminders={openReminders} onAdd={() => setView("add")} onOpen={openPet} />
+                </section>
+              )}
+
               {sharedPets.length > 0 && (
-                <section aria-labelledby="shared-pets-title" className="shared-pets">
-                  <h3 id="shared-pets-title" className="care-subtitle">Shared with me</h3>
+                <section aria-labelledby="shared-pets-title" className="ppo-section-group">
+                  <div className="ppo-group-head">
+                    <h2 id="shared-pets-title" className="ppo-group-title">
+                      Shared with me ({sharedPets.length})
+                    </h2>
+                  </div>
                   <PetList pets={sharedPets} reminders={openReminders} onOpen={openPet} />
                 </section>
               )}
-            </div>
+            </>
           )}
 
           {activeTab === "reminders" && <RemindersOverview onOpenPet={openPet} notifications={dueAlerts} />}
 
           {activeTab === "settings" && (
-            <>
+            <div className="ppo-settings-stack">
               <AccountDetailsCard user={user} onUserChanged={onUserChanged} />
               <ChangePasswordCard />
-            </>
+            </div>
           )}
-        </section>
-
-        {/* Mobile Sticky Bottom Tab Bar (Visible on <768px) */}
-        <nav className="mobile-bottom-bar">
-          <button
-            type="button"
-            className={`mobile-tab-item ${activeTab === "pets" ? "active" : ""}`}
-            onClick={() => openTab("pets")}
-          >
-            <span>My pets</span>
-          </button>
-          <button
-            type="button"
-            className={`mobile-tab-item ${activeTab === "reminders" ? "active" : ""}`}
-            onClick={() => openTab("reminders")}
-          >
-            <span>Reminders</span>
-          </button>
-          <button
-            type="button"
-            className={`mobile-tab-item ${activeTab === "settings" ? "active" : ""}`}
-            onClick={() => openTab("settings")}
-          >
-            <span>Settings</span>
-          </button>
-        </nav>
+        </main>
       </div>
-    </ThreeLayerShell>
+
+      {/* Mobile Sticky Bottom Tab Bar */}
+      <nav className="ppo-mobile-bar" aria-label="Mobile navigation">
+        <button
+          type="button"
+          className={`ppo-mobile-tab ${activeTab === "pets" ? "is-active" : ""}`}
+          onClick={() => openTab("pets")}
+        >
+          <IconPaw />
+          <span>My pets</span>
+        </button>
+        <button
+          type="button"
+          className={`ppo-mobile-tab ${activeTab === "reminders" ? "is-active" : ""}`}
+          onClick={() => openTab("reminders")}
+        >
+          <IconBell />
+          <span>Reminders</span>
+          {alertCount > 0 && <span className="ppo-mobile-dot" aria-hidden="true" />}
+        </button>
+        <button
+          type="button"
+          className={`ppo-mobile-tab ${activeTab === "settings" ? "is-active" : ""}`}
+          onClick={() => openTab("settings")}
+        >
+          <IconSettings />
+          <span>Settings</span>
+        </button>
+      </nav>
+    </div>
   );
 }

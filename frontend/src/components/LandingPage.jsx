@@ -1,5 +1,14 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { PulseMark } from "./ThreeLayerShell";
+import useLandingScroll from "../ui/useLandingScroll";
+import {
+  IconArrowRight,
+  IconCheck,
+  IconChevronDown,
+  IconFlip,
+  IconScan,
+  Sparkline,
+} from "../ui/Icons";
 import "../styles/landing.css";
 
 // three.js is ~500 kB; only the landing page pays for it.
@@ -124,71 +133,6 @@ const ROADMAP = [
   },
 ];
 
-function IconFlip() {
-  return (
-    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 10a7 7 0 0 1 12.2-4.6L17 7.2" />
-      <path d="M17 3.5v3.7h-3.7" />
-      <path d="M17 10a7 7 0 0 1-12.2 4.6L3 12.8" />
-      <path d="M3 16.5v-3.7h3.7" />
-    </svg>
-  );
-}
-
-function IconScan() {
-  return (
-    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 6.5V4.5A1.5 1.5 0 0 1 4.5 3h2" />
-      <path d="M13.5 3h2A1.5 1.5 0 0 1 17 4.5v2" />
-      <path d="M17 13.5v2a1.5 1.5 0 0 1-1.5 1.5h-2" />
-      <path d="M6.5 17h-2A1.5 1.5 0 0 1 3 15.5v-2" />
-      <path d="M4.5 10h11" />
-    </svg>
-  );
-}
-
-function IconCheck() {
-  return (
-    <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4.5 10.5l3.5 3.5 7.5-8" />
-    </svg>
-  );
-}
-
-function IconArrowRight() {
-  return (
-    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 10h12" />
-      <path d="M11 5l5 5-5 5" />
-    </svg>
-  );
-}
-
-function IconChevronDown() {
-  return (
-    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 7.5l5 5 5-5" />
-    </svg>
-  );
-}
-
-function Sparkline({ values }) {
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const coords = values.map((v, i) => [
-    (i / (values.length - 1)) * 100,
-    27 - ((v - min) / (max - min || 1)) * 21,
-  ]);
-  const pts = coords.map(([x, y]) => `${x},${y}`).join(" ");
-  const [lastX, lastY] = coords[coords.length - 1];
-  return (
-    <svg className="pp-spark" viewBox="0 0 104 32" preserveAspectRatio="none" aria-hidden="true">
-      <polyline points={pts} fill="none" stroke="currentColor" strokeWidth="2.2" vectorEffect="non-scaling-stroke" />
-      <circle cx={lastX} cy={lastY} r="3" fill="currentColor" />
-    </svg>
-  );
-}
-
 export default function LandingPage({ onGoToAuth }) {
   const [petId, setPetId] = useState("milo");
   const [tagFlipped, setTagFlipped] = useState(false);
@@ -197,309 +141,17 @@ export default function LandingPage({ onGoToAuth }) {
   const [vetShared, setVetShared] = useState({ milo: true, luna: true, rocky: true });
   const [activeTab, setActiveTab] = useState("vax");
   const [scan, setScan] = useState("idle"); // idle | scanning | done
-  const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("hero");
-  const [motionReady, setMotionReady] = useState(false);
-  const scrollerRef = useRef(null);
   const scanTimerRef = useRef(null);
-  const scrollDirRef = useRef("down");
-  const glideRef = useRef({
-    raf: null,
-    animating: false,
-    index: 0,
-    dir: 0,
-    startedAt: 0,
-    cooldownUntil: 0,
-    wheelAccum: 0,
-    wheelResetTimer: null,
-  });
   const pet = PETS[petId];
 
-  function easeInOutCubic(t) {
-    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  }
-
-  function isDesktopSnapMode() {
-    const scroller = scrollerRef.current;
-    return Boolean(
-      scroller &&
-        scroller.scrollHeight > scroller.clientHeight + 4 &&
-        window.innerWidth > 960 &&
-        window.innerHeight >= 680
-    );
-  }
-
-  function getNearestSectionIndex() {
-    const scroller = scrollerRef.current;
-    if (!scroller) return 0;
-    const top = scroller.scrollTop;
-    let bestIdx = 0;
-    let bestDist = Infinity;
-    SECTIONS.forEach((sec, i) => {
-      const el = document.getElementById(sec.id);
-      if (!el) return;
-      const dist = Math.abs(el.offsetTop - top);
-      if (dist < bestDist) {
-        bestDist = dist;
-        bestIdx = i;
-      }
-    });
-    return bestIdx;
-  }
-
-  function glideToIndex(nextIndex) {
-    const scroller = scrollerRef.current;
-    const clamped = Math.max(0, Math.min(SECTIONS.length - 1, nextIndex));
-    const targetSec = SECTIONS[clamped];
-    const targetEl = document.getElementById(targetSec.id);
-    if (!scroller || !targetEl) return;
-
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    const g = glideRef.current;
-    const currentIdx = isDesktopSnapMode() ? getNearestSectionIndex() : g.index;
-
-    if (clamped !== currentIdx) {
-      scrollDirRef.current = clamped > currentIdx ? "down" : "up";
-    }
-
-    if (!isDesktopSnapMode() || reduceMotion) {
-      g.index = clamped;
-      setActiveSection(targetSec.id);
-      targetEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-      return;
-    }
-
-    if (g.raf !== null) {
-      cancelAnimationFrame(g.raf);
-      g.raf = null;
-    }
-
-    const startY = scroller.scrollTop;
-    const targetY = targetEl.offsetTop;
-    const distance = targetY - startY;
-    const jumps = Math.max(1, Math.abs(clamped - currentIdx));
-
-    g.index = clamped;
-    g.dir = Math.sign(distance);
-    setActiveSection(targetSec.id);
-
-    if (Math.abs(distance) < 2) {
-      scroller.scrollTop = targetY;
-      g.animating = false;
-      return;
-    }
-
-    // Weighted cinematic glide: 780ms for 1 section, capped at 1020ms for multi-section jumps
-    const duration = Math.min(1020, 780 + (jumps - 1) * 100);
-    const startTime = performance.now();
-    g.animating = true;
-    g.startedAt = startTime;
-    g.cooldownUntil = startTime + duration + 110;
-
-    function step(now) {
-      const t = Math.min(1, (now - startTime) / duration);
-      scroller.scrollTop = startY + distance * easeInOutCubic(t);
-      if (t < 1) {
-        g.raf = requestAnimationFrame(step);
-      } else {
-        scroller.scrollTop = targetY;
-        if (!targetEl.dataset.enter) targetEl.dataset.enter = scrollDirRef.current;
-        g.raf = null;
-        g.animating = false;
-      }
-    }
-    g.raf = requestAnimationFrame(step);
-  }
+  const { scrollerRef, scrolled, activeSection, motionReady, scrollToSection } =
+    useLandingScroll(SECTIONS);
 
   useEffect(() => {
     return () => {
       if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
-      if (glideRef.current.raf !== null) cancelAnimationFrame(glideRef.current.raf);
-      if (glideRef.current.wheelResetTimer) clearTimeout(glideRef.current.wheelResetTimer);
     };
   }, []);
-
-  // Scroll choreography: smooth custom eased section glide, progress bar, active nav spy,
-  // and directional viewport-entry reveals (`data-enter="down"|"up"`, cleared ONLY when 100% offscreen).
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    const isContainerScrollable = () => scroller.scrollHeight > scroller.clientHeight + 4;
-
-    let rafId = null;
-    let lastTop = scroller.scrollTop || window.scrollY;
-    function updateScroll() {
-      rafId = null;
-      if (isContainerScrollable()) {
-        const cur = scroller.scrollTop;
-        if (!glideRef.current.animating && Math.abs(cur - lastTop) > 2) {
-          scrollDirRef.current = cur > lastTop ? "down" : "up";
-        }
-        lastTop = cur;
-        const max = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
-        const progress = Math.min(1, Math.max(0, cur / max));
-        scroller.style.setProperty("--pp-scroll", progress.toFixed(4));
-        setScrolled(cur > 20);
-      } else {
-        const cur = window.scrollY;
-        if (Math.abs(cur - lastTop) > 2) {
-          scrollDirRef.current = cur > lastTop ? "down" : "up";
-        }
-        lastTop = cur;
-        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const progress = Math.min(1, Math.max(0, cur / max));
-        scroller.style.setProperty("--pp-scroll", progress.toFixed(4));
-        setScrolled(cur > 20);
-      }
-    }
-    function onScroll() {
-      if (rafId === null) rafId = requestAnimationFrame(updateScroll);
-    }
-    updateScroll();
-    scroller.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    // Keep desktop container aligned cleanly if the viewport is resized
-    function onResize() {
-      onScroll();
-      if (isDesktopSnapMode() && !glideRef.current.animating) {
-        const sec = SECTIONS[glideRef.current.index];
-        const el = sec && document.getElementById(sec.id);
-        if (el) scroller.scrollTop = el.offsetTop;
-      }
-    }
-    window.addEventListener("resize", onResize, { passive: true });
-
-    // Custom silky wheel handler for desktop full-viewport mode
-    function onWheel(e) {
-      if (e.ctrlKey || reduceMotion || !isDesktopSnapMode()) return;
-      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-
-      e.preventDefault();
-      // Normalize line/page wheel deltas so every Windows mouse & trackpad responds consistently
-      const dy =
-        e.deltaMode === 1
-          ? e.deltaY * 32
-          : e.deltaMode === 2
-          ? e.deltaY * window.innerHeight
-          : e.deltaY;
-      const dir = Math.sign(dy);
-      if (!dir) return;
-
-      const g = glideRef.current;
-      const now = performance.now();
-
-      // Absorb trackpad momentum while gliding, but allow deliberate direction reversal after 320ms
-      if (g.animating || now < g.cooldownUntil) {
-        const reversing = dir !== g.dir && now - g.startedAt > 320 && Math.abs(dy) > 16;
-        if (!reversing) return;
-      }
-
-      g.wheelAccum += dy;
-      if (g.wheelResetTimer) clearTimeout(g.wheelResetTimer);
-      g.wheelResetTimer = setTimeout(() => {
-        g.wheelAccum = 0;
-      }, 150);
-
-      if (Math.abs(g.wheelAccum) >= 24) {
-        const stepDir = Math.sign(g.wheelAccum);
-        g.wheelAccum = 0;
-        const baseIdx = g.animating ? g.index : getNearestSectionIndex();
-        const target = Math.max(0, Math.min(SECTIONS.length - 1, baseIdx + stepDir));
-        if (target !== baseIdx) {
-          glideToIndex(target);
-        }
-      }
-    }
-    scroller.addEventListener("wheel", onWheel, { passive: false });
-
-    // Smooth keyboard section navigation (PageDown/PageUp & ArrowDown/ArrowUp outside widgets)
-    function onKeyDown(e) {
-      if (reduceMotion || !isDesktopSnapMode()) return;
-      const tag = document.activeElement?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (document.activeElement?.getAttribute("role") === "tab") return;
-
-      const baseIdx = glideRef.current.animating ? glideRef.current.index : getNearestSectionIndex();
-      if (e.key === "PageDown" || (e.key === "ArrowDown" && !document.activeElement?.classList.contains("pp-tag-canvas"))) {
-        if (baseIdx < SECTIONS.length - 1) {
-          e.preventDefault();
-          glideToIndex(baseIdx + 1);
-        }
-      } else if (e.key === "PageUp" || (e.key === "ArrowUp" && !document.activeElement?.classList.contains("pp-tag-canvas"))) {
-        if (baseIdx > 0) {
-          e.preventDefault();
-          glideToIndex(baseIdx - 1);
-        }
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-
-    // Observe sections for active nav spy AND directional viewport-entry reveals.
-    // Crucial: `data-enter` is stamped when a section enters >=20% onscreen and cleared ONLY when 100% offscreen,
-    // so the outgoing section NEVER vanishes while still visible.
-    const obsRoot = isContainerScrollable() ? scroller : null;
-    const sectionEls = SECTIONS.map((s) => document.getElementById(s.id)).filter(Boolean);
-
-    if (reduceMotion) {
-      sectionEls.forEach((el) => {
-        el.dataset.enter = "down";
-      });
-    } else {
-      setMotionReady(true);
-      const heroEl = document.getElementById("hero");
-      if (heroEl) heroEl.dataset.enter = "down";
-    }
-
-    const sectionObserver = new IntersectionObserver(
-      (entries) => {
-        const minRatio = isDesktopSnapMode() ? 0.2 : 0.06;
-        entries.forEach((entry) => {
-          const el = entry.target;
-          if (!reduceMotion) {
-            if (entry.isIntersecting && entry.intersectionRatio >= minRatio) {
-              if (!el.dataset.enter) {
-                el.dataset.enter = scrollDirRef.current;
-              }
-            } else if (!entry.isIntersecting) {
-              // Only reset once completely offscreen so leaving sections stay 100% intact
-              delete el.dataset.enter;
-            }
-          }
-        });
-
-        if (glideRef.current.animating) return;
-        const visible = entries
-          .filter((e) => e.isIntersecting && e.intersectionRatio >= 0.45)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          const id = visible[0].target.id;
-          const idx = SECTIONS.findIndex((s) => s.id === id);
-          if (idx !== -1) glideRef.current.index = idx;
-          setActiveSection(id);
-        }
-      },
-      { root: obsRoot, threshold: [0, 0.06, 0.2, 0.45, 0.7] }
-    );
-    sectionEls.forEach((s) => sectionObserver.observe(s));
-
-    return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      scroller.removeEventListener("scroll", onScroll);
-      scroller.removeEventListener("wheel", onWheel);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("keydown", onKeyDown);
-      sectionObserver.disconnect();
-    };
-  }, []);
-
-  function scrollToSection(id) {
-    const idx = SECTIONS.findIndex((s) => s.id === id);
-    if (idx !== -1) glideToIndex(idx);
-  }
 
   function runScan() {
     if (scanTimerRef.current) clearTimeout(scanTimerRef.current);

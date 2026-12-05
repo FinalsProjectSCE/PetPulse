@@ -54,34 +54,40 @@ export default function ChangePasswordCard() {
       {error && <div className="error-alert">{error}</div>}
       {successMsg && <div className="success-alert-3d">{successMsg}</div>}
 
-      <form onSubmit={handleSubmit} style={{ maxWidth: "460px" }}>
-        <label>Current password</label>
+      <form className="account-form" onSubmit={handleSubmit}>
+        <label htmlFor="cp-current">Current password</label>
         <input
+          id="cp-current"
           type="password"
           className="layer-3-input"
           value={formData.current_password}
           onChange={(e) => updateField("current_password", e.target.value)}
           placeholder="Enter current password"
+          autoComplete="current-password"
           required
         />
 
-        <label>New password</label>
+        <label htmlFor="cp-new">New password</label>
         <input
+          id="cp-new"
           type="password"
           className="layer-3-input"
           value={formData.new_password}
           onChange={(e) => updateField("new_password", e.target.value)}
           placeholder="Enter new password"
+          autoComplete="new-password"
           required
         />
 
-        <label>Confirm new password</label>
+        <label htmlFor="cp-confirm">Confirm new password</label>
         <input
+          id="cp-confirm"
           type="password"
           className="layer-3-input"
           value={formData.new_password_confirm}
           onChange={(e) => updateField("new_password_confirm", e.target.value)}
           placeholder="Confirm new password"
+          autoComplete="new-password"
           required
         />
 

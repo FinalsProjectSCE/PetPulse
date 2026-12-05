@@ -150,12 +150,15 @@ Keep styling strictly separated from React components and modular per page:
    - One dedicated, class-prefixed CSS file per page/domain:
      - `frontend/src/styles/landing.css` (`.pp-*`) — **Done**
      - `frontend/src/styles/auth.css` (`.ppa-*`) — **Done** (`AuthPage`, `ForgotPasswordForm`, `ResetPasswordPage`)
-     - `frontend/src/styles/owner-dashboard.css` (`.ppo-*`) — Planned (`OwnerDashboard`, `PetList`, `AtAGlance`, `TodaySummary`, `RemindersOverview`)
+     - `frontend/src/styles/owner-dashboard.css` (`.ppo-*`) — **Done** (`OwnerDashboard`, `PetList`, `TodaySummary`, `RemindersOverview`, `ReminderBell`, `PetForm`, `UserProfileMenu`)
      - `frontend/src/styles/pet-profile.css` (`.ppp-*`) — Planned (`PetProfile`, `MedicalFilePanel`, `CarePanel`, `MedicationsPanel`, `WeightPanel`, `SymptomsPanel`, `VisitsPanel`, `RemindersPanel`, `SharingPanel`)
      - `frontend/src/styles/vet-dashboard.css` (`.ppv-*`) — Planned (`VetDashboard`, `SharedPatients`)
      - `frontend/src/styles/account.css` (`.ppu-*`) — Planned (`AccountDetailsCard`, `ChangePasswordCard`, `UserProfileMenu`)
-2. **Zero static inline styles in JSX:** Never put static layout/color `style={{ ... }}` objects inside React components—move them into the page's stylesheet. Only truly dynamic runtime values (e.g., progress bar `%` width, pet enamel hex, staggered `--pp-delay`) may use `style`.
-3. **Remove superseded legacy CSS immediately:** Each time a page or panel is migrated to its modular stylesheet in `frontend/src/styles/`, audit and delete its dead legacy selectors from `frontend/src/styles.css` (verifying no other unstyled component still references them) until legacy `styles.css` can be retired completely.
+2. **Dedicated `frontend/src/ui/` folder for visual helpers & animation hooks:**
+   - Keep page components in `frontend/src/components/` strictly focused on page state, API calls, and form/business logic.
+   - Place shared SVG icons (`src/ui/Icons.jsx`), animation/canvas/scroll hooks (`src/ui/useLandingScroll.js`, `src/ui/useAuthParticles.js`), and purely presentational showcase panels (`src/ui/AuthShowcase.jsx`) in `frontend/src/ui/`.
+3. **Zero static inline styles in JSX:** Never put static layout/color `style={{ ... }}` objects inside React components—move them into the page's stylesheet. Only truly dynamic runtime values (e.g., progress bar `%` width, pet enamel hex, staggered `--pp-delay`) may use `style`.
+4. **Remove superseded legacy CSS immediately:** Each time a page or panel is migrated to its modular stylesheet in `frontend/src/styles/`, audit and delete its dead legacy selectors from `frontend/src/styles.css` (verifying no other unstyled component still references them) until legacy `styles.css` can be retired completely.
 
 ---
 

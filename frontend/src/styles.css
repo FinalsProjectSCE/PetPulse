@@ -189,6 +189,9 @@ label {
   background: var(--ok-tint);
   color: var(--ok);
 }
+.role-badge-spaced {
+  margin-top: 0.35rem;
+}
 
 /* ---------- Shared dashboard helpers (Auth styles moved to src/styles/auth.css) ---------- */
 .back-to-home-btn {
@@ -955,33 +958,6 @@ select.layer-3-input {
 .rem-row:hover {
   border-color: var(--ink);
 }
-.rem-bell {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  background: var(--sheet);
-  color: var(--ink);
-  border: 1.5px solid var(--rule);
-  border-radius: 999px;
-  cursor: pointer;
-}
-.rem-bell:hover {
-  border-color: var(--ink);
-}
-.rem-bell-count {
-  position: absolute;
-  top: -0.3rem;
-  right: -0.3rem;
-  min-width: 1.3rem;
-  padding: 0.05rem 0.3rem;
-  background: var(--due);
-  color: #fff;
-  border-radius: 999px;
-  font: 700 0.75rem/1.2 var(--body);
-}
 .rem-notice {
   margin: 0 0 0.75rem;
   color: var(--ok);
@@ -1047,130 +1023,12 @@ video.sym-media {
   margin-bottom: 1rem;
 }
 
-/* ---------- Owner dashboard + pet page refresh (docs/UI-owner-redesign) ---------- */
-/* Species tones: one hue per species, used for the card band, the hero and the avatar. */
+/* Species tones: one hue per species, used for pet hero and avatar. (Owner home cards moved to src/styles/owner-dashboard.css) */
 .pet-tone-dog { --species: var(--cobalt); }
 .pet-tone-cat { --species: #b4325c; }
 .pet-tone-bird { --species: var(--soon); }
 .pet-tone-rabbit { --species: var(--ok); }
 .pet-tone-other { --species: var(--ink-2); }
-
-/* Pet cards: species band behind a cut-out avatar, and one status line */
-.pet-grid {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 0.9rem;
-}
-.pet-card-band {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3.4rem;
-  background: color-mix(in srgb, var(--species, var(--ink-2)) 18%, var(--sheet));
-}
-.pet-card .pet-avatar {
-  position: relative; /* above the band */
-  border: 3px solid var(--sheet);
-}
-.pet-card-text {
-  gap: 0.15rem;
-}
-.pet-card-text strong {
-  font-size: 1.4rem;
-}
-.pet-status {
-  margin-top: 0.45rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-.pet-status-due {
-  color: var(--due);
-}
-.pet-status-quiet {
-  font-weight: 500;
-  color: var(--ink-2);
-}
-
-/* Today strip */
-.today-strip {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.6fr;
-  gap: 0.75rem;
-  margin: 0.25rem 0 1.75rem;
-}
-.today-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 0.2rem;
-  min-height: 6.5rem;
-  padding: 1rem 1.1rem;
-  background: var(--sheet);
-  color: var(--ink);
-  border: 1px solid var(--rule);
-  border-radius: 18px;
-  font: inherit;
-  text-align: left;
-  transition: transform 160ms var(--ease-out), box-shadow 200ms ease;
-}
-button.today-tile {
-  cursor: pointer;
-}
-.today-value {
-  font: 560 2.1rem/1 var(--display);
-  font-variation-settings: "SOFT" 100;
-}
-.today-label {
-  font-size: 0.85rem;
-  color: var(--ink-2);
-}
-.today-alert {
-  background: var(--due-tint);
-  border-color: transparent;
-}
-.today-alert .today-value {
-  color: var(--due);
-}
-.today-alert .today-label {
-  color: #7d241c;
-}
-.today-clear .today-value {
-  font-size: 1.35rem;
-  color: var(--ok);
-}
-.today-next {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
-}
-.today-next .today-label {
-  color: var(--on-ink-2);
-}
-.today-title {
-  font: 560 1.3rem/1.2 var(--display);
-  font-variation-settings: "SOFT" 100;
-  overflow-wrap: anywhere;
-}
-
-/* Press and hover feedback for the big tappable things. Hover lift only with a real pointer. */
-.pet-card:active,
-button.today-tile:active {
-  transform: scale(0.97);
-}
-@media (hover: hover) and (pointer: fine) {
-  .pet-card:hover,
-  button.today-tile:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lift);
-  }
-  .pet-card:hover {
-    border-color: var(--ink-2);
-  }
-  .pet-card:hover:active,
-  button.today-tile:hover:active {
-    transform: scale(0.97);
-  }
-}
 
 /* Pet page: hero, jump links, sections as cards */
 .pet-hero {
@@ -1216,12 +1074,6 @@ button.today-tile:active {
   }
 }
 @media (max-width: 640px) {
-  .today-strip {
-    grid-template-columns: 1fr 1fr;
-  }
-  .today-next {
-    grid-column: 1 / -1;
-  }
   .pet-hero {
     padding: 1.1rem;
   }
@@ -1715,11 +1567,7 @@ button.file-event {
   align-items: center;
   gap: 0.9rem;
 }
-/* PET-21: pets shared with me */
-.shared-pets {
-  margin-top: 2rem;
-}
-.pet-card-shared,
+/* PET-21: shared pet subtitle */
 .pet-shared-line {
   color: var(--ink-2);
   font-size: 0.85rem;

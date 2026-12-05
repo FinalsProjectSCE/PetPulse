@@ -1,42 +1,8 @@
 import React, { useState } from "react";
 import { apiFetch } from "../api";
 import { PulseMark } from "./ThreeLayerShell";
+import { IconAlert, IconArrowLeft, IconEye } from "../ui/Icons";
 import "../styles/auth.css";
-
-function IconEye({ open }) {
-  return open ? (
-    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z" />
-      <circle cx="10" cy="10" r="2.5" />
-    </svg>
-  ) : (
-    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 3l14 14" />
-      <path d="M8.5 8.6a2.5 2.5 0 0 0 3 3" />
-      <path d="M5.6 5.8C3.5 7.2 2 10 2 10s3 5.5 8 5.5c1.5 0 2.9-.4 4.1-1.1" />
-      <path d="M17.2 12.1C17.7 11.2 18 10 18 10s-3-5.5-8-5.5c-.6 0-1.2.1-1.8.2" />
-    </svg>
-  );
-}
-
-function IconAlert() {
-  return (
-    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="10" cy="10" r="8" />
-      <path d="M10 6.5v4.2" />
-      <circle cx="10" cy="13.8" r="0.6" fill="currentColor" />
-    </svg>
-  );
-}
-
-function IconArrowLeft() {
-  return (
-    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M16 10H4" />
-      <path d="M9 5l-5 5 5 5" />
-    </svg>
-  );
-}
 
 /** US-22 (AC4–AC6): set a new password from the emailed link (/reset-password?uid=…&token=…). */
 export default function ResetPasswordPage({ uid, token, onDone, onRequestNewLink, onBackToSignIn }) {
@@ -84,9 +50,7 @@ export default function ResetPasswordPage({ uid, token, onDone, onRequestNewLink
               </span>
               PetPulse
             </span>
-            <span className="ppa-mono ppa-recovery-tag">
-              PASSWORD RECOVERY
-            </span>
+            <span className="ppa-mono ppa-recovery-tag">PASSWORD RECOVERY</span>
           </div>
 
           <div className="ppa-form-head">
@@ -114,9 +78,7 @@ export default function ResetPasswordPage({ uid, token, onDone, onRequestNewLink
               )}
 
               <div className="ppa-field">
-                <label className="ppa-label" htmlFor="new-password">
-                  New password
-                </label>
+                <label className="ppa-label" htmlFor="new-password">New password</label>
                 <div className="ppa-input-wrap">
                   <input
                     id="new-password"
@@ -144,9 +106,7 @@ export default function ResetPasswordPage({ uid, token, onDone, onRequestNewLink
               </div>
 
               <div className="ppa-field">
-                <label className="ppa-label" htmlFor="new-password-confirm">
-                  Confirm new password
-                </label>
+                <label className="ppa-label" htmlFor="new-password-confirm">Confirm new password</label>
                 <input
                   id="new-password-confirm"
                   type={showPw ? "text" : "password"}

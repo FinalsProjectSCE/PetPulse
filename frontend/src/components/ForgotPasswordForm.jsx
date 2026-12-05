@@ -1,33 +1,6 @@
 import React, { useState } from "react";
 import { apiFetch } from "../api";
-
-function IconCheckCircle() {
-  return (
-    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="10" cy="10" r="8" />
-      <path d="M6.8 10.2l2.2 2.2 4.4-4.8" />
-    </svg>
-  );
-}
-
-function IconAlert() {
-  return (
-    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="10" cy="10" r="8" />
-      <path d="M10 6.5v4.2" />
-      <circle cx="10" cy="13.8" r="0.6" fill="currentColor" />
-    </svg>
-  );
-}
-
-function IconArrowLeft() {
-  return (
-    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M16 10H4" />
-      <path d="M9 5l-5 5 5 5" />
-    </svg>
-  );
-}
+import { IconAlert, IconArrowLeft, IconCheckCircle } from "../ui/Icons";
 
 /** US-22 (AC1, AC2, AC6): ask for a password reset link by email. */
 export default function ForgotPasswordForm({ initialEmail = "", onBack }) {

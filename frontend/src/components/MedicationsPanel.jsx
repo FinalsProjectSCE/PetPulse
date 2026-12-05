@@ -6,6 +6,8 @@ import { announceDueChanged } from "../reminders";
 import { canChange, canEdit, canRecordCare } from "../sharing";
 import MedicationForm from "./MedicationForm";
 import RecordSection from "./RecordSection";
+import { EmptyState } from "../ui/PetRecordCards";
+import { IconCapsule, IconCheck, IconClock } from "../ui/Icons";
 
 function schedule(med) {
   return med.frequency === "DAILY" ? `daily at ${med.dose_times.join(", ")}` : "as needed";
@@ -113,36 +115,61 @@ export default function MedicationsPanel({ pet }) {
       {loadError && <div className="error-alert" role="alert">{loadError}</div>}
 
       {!editing && (daily.length > 0 || asNeeded.length > 0) && (
-        <div className="med-today">
-          <h4 className="med-today-title">Today</h4>
+        <div className="ppp-dose-board">
+          <div className="ppp-dose-board-head">
+            <span className="ppp-dose-board-icon" aria-hidden="true">
+              <IconClock />
+            </span>
+            <div>
+              <h4 className="ppp-dose-board-title">Today’s dose organizer</h4>
+              <p className="ppp-dose-board-sub">Tap a slot as soon as {pet.name} takes it.</p>
+            </div>
+          </div>
           {doseError && <div className="error-alert" role="alert">{doseError}</div>}
-          <ul className="dose-list">
+          <ul className="ppp-dose-grid">
             {daily.flatMap((med) =>
               med.today.map(({ time, dose }) => (
-                <li key={`${med.id}-${time}`} className={dose ? "dose-row dose-done" : "dose-row"}>
-                  <span className="dose-time">{time}</span>
-                  <span className="dose-med"><strong>{med.name}</strong> {med.dosage}</span>
-                  {dose ? givenLine(med, dose) : canRecordCare(pet) && (
-                    <button type="button" className="btn-line btn-small" onClick={() => markGiven(med, time)} disabled={busy}
-                      aria-label={`Mark ${med.name} ${time} as given`}>
-                      Mark as given
-                    </button>
-                  )}
+                <li key={`${med.id}-${time}`} className={dose ? "ppp-dose-tile is-done" : "ppp-dose-tile"}>
+                  <div className="ppp-dose-tile-top">
+                    <span className="ppp-dose-time-pill">{time}</span>
+                    {dose && (
+                      <span className="ppp-dose-check" aria-hidden="true">
+                        <IconCheck />
+                      </span>
+                    )}
+                  </div>
+                  <div className="ppp-dose-tile-body">
+                    <strong>{med.name}</strong>
+                    <span className="ppp-dose-dosage">{med.dosage}</span>
+                  </div>
+                  <div className="ppp-dose-tile-foot">
+                    {dose ? givenLine(med, dose) : canRecordCare(pet) && (
+                      <button type="button" className="btn-line btn-small" onClick={() => markGiven(med, time)} disabled={busy}
+                        aria-label={`Mark ${med.name} ${time} as given`}>
+                        Mark as given
+                      </button>
+                    )}
+                  </div>
                 </li>
               ))
             )}
             {asNeeded.map((med) => (
-              <li key={med.id} className="dose-row">
-                <span className="dose-time">As needed</span>
-                <span className="dose-med">
-                  <strong>{med.name}</strong> {med.dosage}
+              <li key={med.id} className="ppp-dose-tile is-prn">
+                <div className="ppp-dose-tile-top">
+                  <span className="ppp-dose-time-pill">As needed</span>
+                </div>
+                <div className="ppp-dose-tile-body">
+                  <strong>{med.name}</strong>
+                  <span className="ppp-dose-dosage">{med.dosage}</span>
                   {med.today.map(({ dose }) => <span key={dose.id} className="dose-log">{givenLine(med, dose)}</span>)}
-                </span>
+                </div>
                 {med.is_active && canRecordCare(pet) && (
-                  <button type="button" className="btn-line btn-small" onClick={() => markGiven(med, null)} disabled={busy}
-                    aria-label={`Log a dose of ${med.name}`}>
-                    Log a dose
-                  </button>
+                  <div className="ppp-dose-tile-foot">
+                    <button type="button" className="btn-line btn-small" onClick={() => markGiven(med, null)} disabled={busy}
+                      aria-label={`Log a dose of ${med.name}`}>
+                      Log a dose
+                    </button>
+                  </div>
                 )}
               </li>
             ))}
@@ -162,32 +189,70 @@ export default function MedicationsPanel({ pet }) {
           }}
         />
       ) : meds?.length === 0 ? (
-        <p className="med-empty">No medications yet. Add one to keep track of {pet.name}’s doses.</p>
+        <EmptyState
+          icon={IconCapsule}
+          title="No medications on file"
+          body={`Add ${pet.name}’s prescriptions or supplements to track daily doses and schedules.`}
+          action={
+            canEdit(pet) && (
+              <button type="button" className="btn-3d btn-inline" onClick={() => setEditing("new")}>
+                Add medication
+              </button>
+            )
+          }
+        />
       ) : (
-        <ul className="med-list">
-          {meds?.map((med) => (
-            <li key={med.id} className={med.is_active ? "med-card" : "med-card med-ended"}>
-              <div className="med-card-main">
-                <strong>{med.name}</strong>
-                <span>{med.dosage}, {schedule(med)}</span>
-                <small>{period(med)}</small>
-                {!med.is_active && <small className="med-inactive">Not active today</small>}
-                {med.notes && <small>{med.notes}</small>}
-                {med.visit_date && <small>From the visit on {showDate(med.visit_date)}</small>}
-              </div>
-              {canChange(pet, med) && (
-                <div className="med-card-actions">
-                  <button type="button" className="btn-line btn-small" onClick={() => setEditing(med)} aria-label={`Edit ${med.name}`}>
-                    Edit
-                  </button>
-                  <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(med)} aria-label={`Delete ${med.name}`}>
-                    Delete
-                  </button>
+        <div className="ppp-rx-section">
+          <h4 className="care-subtitle">Prescriptions &amp; courses</h4>
+          <ul className="ppp-rx-grid">
+            {meds?.map((med) => (
+              <li key={med.id} className={med.is_active ? "ppp-rx-card is-active" : "ppp-rx-card is-ended"}>
+                <div className="ppp-rx-top">
+                  <span className={`ppp-rx-status ${med.is_active ? "is-active" : "is-ended"}`}>
+                    <span className="ppp-rx-dot" aria-hidden="true" />
+                    {med.is_active ? "Active" : "Not active today"}
+                  </span>
+                  <span className="ppp-rx-freq">{med.frequency === "DAILY" ? "Daily" : "As needed"}</span>
                 </div>
-              )}
-            </li>
-          ))}
-        </ul>
+
+                <div className="ppp-rx-main">
+                  <strong className="ppp-rx-name">{med.name}</strong>
+                  <span className="ppp-rx-dosage">{med.dosage}</span>
+                </div>
+
+                <div className="ppp-rx-times">
+                  {med.frequency === "DAILY" ? (
+                    med.dose_times.map((t) => (
+                      <span key={t} className="ppp-rx-time-chip">
+                        <IconClock />
+                        {t}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="ppp-rx-time-chip">{schedule(med)}</span>
+                  )}
+                </div>
+
+                <div className="ppp-rx-meta">
+                  <span>{period(med)}</span>
+                  {med.visit_date && <span className="ppp-rx-visit-tag">From visit {showDate(med.visit_date)}</span>}
+                </div>
+                {med.notes && <p className="ppp-card-note">{med.notes}</p>}
+
+                {canChange(pet, med) && (
+                  <div className="ppp-card-foot">
+                    <button type="button" className="btn-line btn-small" onClick={() => setEditing(med)} aria-label={`Edit ${med.name}`}>
+                      Edit
+                    </button>
+                    <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(med)} aria-label={`Delete ${med.name}`}>
+                      Delete
+                    </button>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <dialog ref={dialogRef} className="pet-dialog" aria-labelledby="med-delete-title">

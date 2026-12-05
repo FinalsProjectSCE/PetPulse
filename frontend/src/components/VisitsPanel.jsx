@@ -8,6 +8,8 @@ import { canEdit } from "../sharing";
 import { visitDetails } from "../visits";
 import RecordSection from "./RecordSection";
 import VisitForm from "./VisitForm";
+import { DateLeaf, EmptyState } from "../ui/PetRecordCards";
+import { IconCapsule, IconStethoscope } from "../ui/Icons";
 
 /**
  * PET-11 (US-11): the Vet visits section of a pet's page — visit summaries with their prescriptions, newest first.
@@ -80,49 +82,74 @@ export default function VisitsPanel({ pet }) {
           }}
         />
       ) : visits && visits.length === 0 ? (
-        <p className="med-empty">No vet visits yet. After a visit, add what the vet found and prescribed.</p>
+        <EmptyState
+          icon={IconStethoscope}
+          title="No vet visits logged yet"
+          body={`After a clinic checkup, record what the vet found and prescribed so ${pet.name}’s chart stays complete.`}
+          action={
+            canEdit(pet) && (
+              <button type="button" className="btn-3d btn-inline" onClick={() => setEditing({})}>
+                Add first visit
+              </button>
+            )
+          }
+        />
       ) : (
-        <ul className="med-list">
-          {(visits ?? []).map((visit) => (
-            <li key={visit.id} className="med-card">
-              <div className="med-card-main">
-                <small>
-                  <time dateTime={visit.visit_date}>{showDate(visit.visit_date)}</time> · by {visit.author}
-                </small>
-                <strong>{visit.reason}</strong>
-                <dl className="visit-details">
-                  {visitDetails(visit).map(([label, text]) => (
-                    <div key={label}>
-                      <dt>{label}</dt>
-                      <dd>{text}</dd>
+        <ul className="ppp-visit-grid">
+          {(visits ?? []).map((visit) => {
+            const fields = visitDetails(visit);
+            return (
+              <li key={visit.id} className="ppp-visit-card">
+                <div className="ppp-visit-head">
+                  <DateLeaf iso={visit.visit_date} showYear tone="teal" />
+                  <div className="ppp-visit-title-wrap">
+                    <div className="ppp-visit-meta">
+                      <time dateTime={visit.visit_date}>{showDate(visit.visit_date)}</time>
+                      <span className="ppp-visit-author">by {visit.author}</span>
                     </div>
-                  ))}
-                  {visit.prescriptions.length > 0 && (
-                    <div>
-                      <dt>Prescribed</dt>
-                      <dd>
-                        <ul className="visit-rx-list">
-                          {visit.prescriptions.map((med) => <li key={med.id}>{medLine(med)}</li>)}
-                        </ul>
-                      </dd>
+                    <strong className="ppp-visit-reason">{visit.reason}</strong>
+                  </div>
+                  {canEdit(pet) && visit.mine && (
+                    <div className="ppp-card-actions">
+                      <button type="button" className="btn-line btn-small" onClick={() => setEditing({ visit })}
+                        aria-label={`Edit the visit on ${showDate(visit.visit_date)}`}>
+                        Edit
+                      </button>
+                      <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(visit)}
+                        aria-label={`Delete the visit on ${showDate(visit.visit_date)}`}>
+                        Delete
+                      </button>
                     </div>
                   )}
-                </dl>
-              </div>
-              {canEdit(pet) && visit.mine && (
-                <div className="med-card-actions">
-                  <button type="button" className="btn-line btn-small" onClick={() => setEditing({ visit })}
-                    aria-label={`Edit the visit on ${showDate(visit.visit_date)}`}>
-                    Edit
-                  </button>
-                  <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(visit)}
-                    aria-label={`Delete the visit on ${showDate(visit.visit_date)}`}>
-                    Delete
-                  </button>
                 </div>
-              )}
-            </li>
-          ))}
+
+                {fields.length > 0 && (
+                  <dl className="ppp-visit-fields">
+                    {fields.map(([label, text]) => (
+                      <div key={label} className="ppp-visit-field">
+                        <dt>{label}</dt>
+                        <dd>{text}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+
+                {visit.prescriptions.length > 0 && (
+                  <div className="ppp-visit-rx">
+                    <span className="ppp-visit-rx-label">
+                      <IconCapsule />
+                      Prescribed
+                    </span>
+                    <ul className="ppp-visit-rx-pills">
+                      {visit.prescriptions.map((med) => (
+                        <li key={med.id}>{medLine(med)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
 

@@ -6,6 +6,8 @@ import { onRecordsChanged } from "../recordsChanged";
 import { sectionLinkLabel } from "../sharing";
 import FileEventDetails from "./FileEventDetails";
 import RecordSection from "./RecordSection";
+import { EmptyState, TimelineNode } from "../ui/PetRecordCards";
+import { IconArrowRight, IconTimeline } from "../ui/Icons";
 
 // Event type → [label, badge tone]. Each story adds one timeline source (vet visits: PET-11; documents: PET-7).
 const TYPES = {
@@ -91,42 +93,62 @@ export default function MedicalFilePanel({ pet }) {
       </div>
 
       {events && shown.length === 0 && (
-        <p className="med-empty">
-          {filter
-            ? `No ${FILTERS.find(([value]) => value === filter)[1].toLowerCase()} in ${pet.name}’s file.`
-            : `Nothing in ${pet.name}’s medical file yet. Add a vaccination, medicine or symptom below.`}
-        </p>
+        <EmptyState
+          icon={IconTimeline}
+          title={filter ? `No ${FILTERS.find(([value]) => value === filter)[1].toLowerCase()} yet` : "Your timeline starts here"}
+          body={
+            filter
+              ? `No ${FILTERS.find(([value]) => value === filter)[1].toLowerCase()} in ${pet.name}’s file.`
+              : `Nothing in ${pet.name}’s medical file yet. Add a vaccination, medicine or symptom in the tabs above.`
+          }
+        />
       )}
 
-      {months.map((month) => (
-        <section key={month.month} className="file-month" aria-label={month.label}>
-          <h4 className="care-subtitle">{month.label}</h4>
-          <ul className="file-list">
-            {month.events.map((item) => {
-              const [typeLabel, tone] = TYPES[item.type];
-              return (
-                <li key={item.id}>
-                  <button type="button" className="file-event" aria-haspopup="dialog" onClick={() => showEvent(item)}>
-                    <time className="file-date" dateTime={item.date}>
-                      {showDate(item.date)}
-                      {item.time && ` ${item.time}`}
-                    </time>
-                    <span className="file-main">
-                      <span className="sym-tags">
-                        <span className={`sym-badge ${tone}`}>{typeLabel}</span>
-                        <span className="sym-status">{WHAT[item.event]}</span>
-                      </span>
-                      <strong>{item.title}</strong>
-                      {item.detail && <small>{item.detail}</small>}
-                    </span>
-                    <span className="section-chevron file-chevron" aria-hidden="true" />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+      {months.length > 0 && (
+        <div className="ppp-timeline">
+          {months.map((month) => (
+            <section key={month.month} className="ppp-tl-month" aria-label={month.label}>
+              <div className="ppp-tl-month-head">
+                <h4 className="ppp-tl-month-pill">{month.label}</h4>
+                <span className="ppp-tl-month-count">
+                  {month.events.length} {month.events.length === 1 ? "entry" : "entries"}
+                </span>
+              </div>
+              <ul className="ppp-tl-list">
+                {month.events.map((item) => {
+                  const [typeLabel, tone] = TYPES[item.type];
+                  return (
+                    <li key={item.id} className="ppp-tl-item">
+                      <TimelineNode type={item.type} tone={tone} />
+                      <button type="button" className="ppp-tl-card" aria-haspopup="dialog" onClick={() => showEvent(item)}>
+                        <span className="ppp-tl-card-top">
+                          <span className="sym-tags">
+                            <span className={`sym-badge ${tone}`}>{typeLabel}</span>
+                            <span className="sym-status">{WHAT[item.event]}</span>
+                          </span>
+                          <time className="file-date" dateTime={item.date}>
+                            {showDate(item.date)}
+                            {item.time && ` · ${item.time}`}
+                          </time>
+                        </span>
+                        <span className="ppp-tl-card-body">
+                          <span className="ppp-tl-card-text">
+                            <strong>{item.title}</strong>
+                            {item.detail && <small className="ppp-tl-detail">{item.detail}</small>}
+                          </span>
+                          <span className="ppp-tl-arrow" aria-hidden="true">
+                            <IconArrowRight />
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
 
       <dialog ref={dialogRef} className="pet-dialog file-dialog" aria-labelledby="file-dialog-title"
         onClose={() => setSelected(null)}>

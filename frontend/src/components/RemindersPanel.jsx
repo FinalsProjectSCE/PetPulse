@@ -5,6 +5,8 @@ import { KINDS, REPEATS, announceDueChanged, doneBody, fixableInDoneDialog, remi
 import { canChange, canEdit, canRecordCare } from "../sharing";
 import RecordSection from "./RecordSection";
 import ReminderForm from "./ReminderForm";
+import { DateLeaf, EmptyState } from "../ui/PetRecordCards";
+import { IconBell, IconRepeat } from "../ui/Icons";
 
 const FILTERS = [
   ["open", "Upcoming"],
@@ -169,54 +171,82 @@ export default function RemindersPanel({ pet }) {
           <p className="rem-notice" role="status">{notice}</p>
 
           {reminders?.length === 0 ? (
-            <p className="med-empty">{emptyText}</p>
+            <EmptyState
+              icon={IconBell}
+              title={filter === "done" ? "No completed reminders yet" : "All caught up"}
+              body={emptyText}
+              action={
+                filter !== "done" && canEdit(pet) && (
+                  <button type="button" className="btn-3d btn-inline" onClick={() => openForm("new")}>
+                    Add reminder
+                  </button>
+                )
+              }
+            />
           ) : (
-            <ul className="med-list">
+            <ul className="ppp-rem-grid">
               {reminders?.map((r) => {
-                const [statusLabel, statusTone] = STATUS[reminderStatus(r)];
+                const statusKey = reminderStatus(r);
+                const [statusLabel, statusTone] = STATUS[statusKey];
+                const leafTone = r.done_at ? "ok" : r.is_due ? "due" : "soon";
+                const cardClass = r.done_at ? "ppp-rem-card is-done" : r.is_due ? "ppp-rem-card is-due" : "ppp-rem-card";
                 return (
-                <li key={r.id} className={r.done_at ? "med-card med-ended" : r.is_due ? "med-card rem-due" : "med-card"}>
-                  <div className="med-card-main">
-                    <span className="sym-tags">
-                      <span className="sym-badge rem-kind">{KINDS[r.kind]}</span>
-                      <span className={`sym-badge ${statusTone}`}>{statusLabel}</span>
-                    </span>
-                    <strong>{r.title}</strong>
-                    <span>
-                      <time dateTime={r.due_at}>{showDateTime(r.due_at)}</time>
-                      {r.repeat !== "NONE" && ` · ${REPEATS[r.repeat]}`}
-                    </span>
-                    {/* due_at comes in the server's time zone, so its date is the day the server's rule uses */}
-                    {!r.done_at && !r.can_mark_done && <small>Can be marked done from {showDate(r.due_at.slice(0, 10))}</small>}
-                    {r.medication_name && <small>Linked to {r.medication_name}</small>}
-                    {r.done_at && <small>Done {showDateTime(r.done_at)} by {r.done_by}</small>}
-                    {r.done_notes && <small className="sym-notes">Note: {r.done_notes}</small>}
-                    {r.notes && <small className="sym-notes">{r.notes}</small>}
-                  </div>
-                  <div className="med-card-actions">
-                    {!r.done_at && (
-                      <>
-                        {r.can_mark_done && canRecordCare(pet) && (
-                          <button type="button" className="btn-3d btn-inline btn-small" onClick={() => askDone(r)} disabled={busy}
-                            aria-label={`Mark ${r.title} as done`}>
-                            Mark done
-                          </button>
-                        )}
-                        {canChange(pet, r) && (
-                          <button type="button" className="btn-line btn-small" onClick={() => openForm(r)} aria-label={`Edit ${r.title}`}>
-                            Edit
-                          </button>
-                        )}
-                      </>
-                    )}
-                    {canChange(pet, r) && (
-                      <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(r)}
-                        aria-label={`Delete ${r.title}`}>
-                        Delete
-                      </button>
-                    )}
-                  </div>
-                </li>
+                  <li key={r.id} className={cardClass}>
+                    <div className="ppp-rem-head">
+                      <DateLeaf iso={r.due_at} showTime tone={leafTone} />
+                      <div className="ppp-rem-main">
+                        <span className="sym-tags">
+                          <span className="sym-badge rem-kind">{KINDS[r.kind]}</span>
+                          <span className={`sym-badge ${statusTone}`}>{statusLabel}</span>
+                        </span>
+                        <strong className="ppp-rem-title">{r.title}</strong>
+                        <span className="ppp-rem-when">
+                          <time dateTime={r.due_at}>{showDateTime(r.due_at)}</time>
+                          {r.repeat !== "NONE" && (
+                            <span className="ppp-rem-repeat">
+                              <IconRepeat />
+                              {REPEATS[r.repeat]}
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="ppp-rem-meta">
+                      {/* due_at comes in the server's time zone, so its date is the day the server's rule uses */}
+                      {!r.done_at && !r.can_mark_done && (
+                        <small>Can be marked done from {showDate(r.due_at.slice(0, 10))}</small>
+                      )}
+                      {r.medication_name && <span className="ppp-rem-link-chip">Linked to {r.medication_name}</span>}
+                      {r.done_at && <small className="ppp-rem-done-line">Done {showDateTime(r.done_at)} by {r.done_by}</small>}
+                      {r.done_notes && <p className="ppp-card-note">Note: {r.done_notes}</p>}
+                      {r.notes && <p className="ppp-card-note">{r.notes}</p>}
+                    </div>
+
+                    <div className="ppp-card-foot">
+                      {!r.done_at && (
+                        <>
+                          {r.can_mark_done && canRecordCare(pet) && (
+                            <button type="button" className="btn-3d btn-inline btn-small" onClick={() => askDone(r)} disabled={busy}
+                              aria-label={`Mark ${r.title} as done`}>
+                              Mark done
+                            </button>
+                          )}
+                          {canChange(pet, r) && (
+                            <button type="button" className="btn-line btn-small" onClick={() => openForm(r)} aria-label={`Edit ${r.title}`}>
+                              Edit
+                            </button>
+                          )}
+                        </>
+                      )}
+                      {canChange(pet, r) && (
+                        <button type="button" className="btn-line btn-line-danger btn-small" onClick={() => askToDelete(r)}
+                          aria-label={`Delete ${r.title}`}>
+                          Delete
+                        </button>
+                      )}
+                    </div>
+                  </li>
                 );
               })}
             </ul>

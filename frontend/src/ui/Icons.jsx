@@ -229,6 +229,37 @@ export function IconTrash() {
   );
 }
 
+export function IconDocument() {
+  return (
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5.5 2.8h6.2l3.8 3.8v10.6a1.4 1.4 0 0 1-1.4 1.4H5.5a1.4 1.4 0 0 1-1.4-1.4V4.2a1.4 1.4 0 0 1 1.4-1.4Z" />
+      <path d="M11.5 2.8V7h4" />
+      <path d="M7.2 10.8h5.6" />
+      <path d="M7.2 13.8h3.8" />
+    </svg>
+  );
+}
+
+export function IconClock() {
+  return (
+    <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="10" cy="10" r="7.5" />
+      <path d="M10 5.8V10l2.8 1.8" />
+    </svg>
+  );
+}
+
+export function IconRepeat() {
+  return (
+    <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14.5 3.8l2.2 2.2-2.2 2.2" />
+      <path d="M3.5 9.2V8a2 2 0 0 1 2-2h11.2" />
+      <path d="M5.5 16.2L3.3 14l2.2-2.2" />
+      <path d="M16.5 10.8V12a2 2 0 0 1-2 2H3.3" />
+    </svg>
+  );
+}
+
 export function Sparkline({ values, className = "pp-spark" }) {
   const min = Math.min(...values);
   const max = Math.max(...values);

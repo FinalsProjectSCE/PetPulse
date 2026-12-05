@@ -317,13 +317,22 @@
 }
 
 .ppp .glance-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
   font-family: var(--pp-mono);
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--pp-ink-2);
+  color: var(--pp-teal);
   margin: 0 0 0.55rem;
+}
+
+.ppp .glance-title svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .ppp .glance-list {

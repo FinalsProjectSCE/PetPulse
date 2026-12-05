@@ -270,6 +270,15 @@ export function IconLock() {
   );
 }
 
+export function IconSearch() {
+  return (
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="9.2" cy="9.2" r="5.6" />
+      <path d="M13.5 13.5l3.3 3.3" />
+    </svg>
+  );
+}
+
 export function Sparkline({ values, className = "pp-spark" }) {
   const min = Math.min(...values);
   const max = Math.max(...values);

@@ -200,73 +200,7 @@ label {
   font-size: 0.875rem;
 }
 
-/* ---------- Dashboards ---------- */
-.adaptive-dashboard-stage {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  min-height: 78vh;
-}
-
-.adaptive-sidebar {
-  padding: 1.75rem 1.25rem;
-  display: flex;
-  flex-direction: column;
-}
-
-.sidebar-top-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.desktop-side-nav {
-  margin: 2.5rem 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.side-nav-item {
-  width: 100%;
-  text-align: left;
-  padding: 0.7rem 0.9rem;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: var(--on-ink-2);
-  font: 600 0.95rem var(--body);
-  cursor: pointer;
-}
-.side-nav-item:hover {
-  color: var(--paper);
-  background: rgba(232, 237, 230, 0.08);
-}
-.side-nav-item.active {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.sidebar-footer {
-  font-size: 0.85rem;
-  color: var(--on-ink-2);
-}
-
-.adaptive-main-content {
-  padding: 1.5rem 2.25rem 2.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.workspace-topbar {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.6rem;
-  position: relative;
-  z-index: 40;
-}
-
+/* ---------- Shared dashboard card headings ---------- */
 .welcome-heading {
   margin: 0.9rem 0 0.5rem;
   font-size: clamp(1.8rem, 3vw, 2.4rem);
@@ -278,25 +212,6 @@ label {
   max-width: 38rem;
   color: var(--ink-2);
   line-height: 1.55;
-}
-
-.user-info-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.25rem 2rem;
-}
-.info-pill {
-  border-top: 1px solid var(--rule);
-  padding-top: 0.6rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.info-label {
-  font-size: 0.85rem;
-  color: var(--ink-2);
 }
 
 /* Profile menu */
@@ -627,53 +542,8 @@ select.layer-3-input {
     align-items: flex-start;
   }
 
-  .adaptive-dashboard-stage {
-    display: flex;
-    flex-direction: column;
-    min-height: calc(100vh - 1.5rem);
-  }
-  .adaptive-sidebar {
-    padding: 1rem 1.25rem;
-  }
-  .sidebar-top-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .desktop-side-nav,
-  .sidebar-footer {
-    display: none;
-  }
-  .adaptive-main-content {
-    padding: 1rem;
-    flex: 1;
-  }
   .layer-3-card {
     padding: 1.25rem;
-  }
-  .user-info-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .mobile-bottom-bar {
-    display: flex;
-    gap: 0.25rem;
-    padding: 0.5rem;
-    background: var(--ink);
-  }
-  .mobile-tab-item {
-    flex: 1;
-    padding: 0.7rem;
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    color: var(--on-ink-2);
-    font: 600 0.9rem var(--body);
-    cursor: pointer;
-  }
-  .mobile-tab-item.active {
-    background: var(--paper);
-    color: var(--ink);
   }
 }
 
@@ -1402,28 +1272,13 @@ button.file-event {
   background: var(--cobalt-tint);
   color: var(--cobalt-ink);
 }
-.shared-patient {
-  align-items: center;
-  gap: 0.9rem;
-}
 /* PET-21: shared pet subtitle */
 .pet-shared-line {
   color: var(--ink-2);
   font-size: 0.85rem;
   font-weight: 600;
 }
-/* PET-10: the vet's patient page — clickable patient cards and "At a glance" */
-button.shared-patient {
-  width: 100%;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-button.shared-patient:hover,
-button.shared-patient:focus-visible {
-  border-color: var(--cobalt);
-}
+/* PET-10: "At a glance" fallback layout */
 .glance-card {
   margin-bottom: 1.25rem;
 }

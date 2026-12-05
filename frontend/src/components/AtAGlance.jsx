@@ -3,12 +3,16 @@ import { apiFetch } from "../api";
 import { careLine, medLine, symptomLine } from "../glance";
 import { showDate } from "../petAge";
 import { onRecordsChanged } from "../recordsChanged";
+import { IconActivity, IconCapsule, IconShield, IconTimeline } from "../ui/Icons";
 
-/** One block of the card: a heading, then the lines (each a link to the section that holds the record) or an empty text. */
-function GlanceBlock({ id, title, items, empty }) {
+/** One block of the card: a heading with icon, then the lines (each a link to the section that holds the record) or an empty text. */
+function GlanceBlock({ id, title, icon: Icon, items, empty }) {
   return (
     <section className="glance-block" aria-labelledby={`glance-${id}`}>
-      <h4 id={`glance-${id}`} className="glance-title">{title}</h4>
+      <h4 id={`glance-${id}`} className="glance-title">
+        {Icon && <Icon />}
+        {title}
+      </h4>
       {items.length === 0 ? (
         <p className="glance-empty">{empty}</p>
       ) : (
@@ -56,15 +60,15 @@ export default function AtAGlance({ pet, onAccessLost }) {
       {!summary && !error && <p className="glance-empty" role="status">Loading the summary…</p>}
       {summary && (
         <div className="glance-grid">
-          <GlanceBlock id="meds" title="Active medicines" empty="No active medicines."
+          <GlanceBlock id="meds" title="Active medicines" icon={IconCapsule} empty="No active medicines."
             items={summary.active_medications.map((m) => ({ key: m.id, section: "meds", text: medLine(m) }))} />
-          <GlanceBlock id="care" title="Vaccinations & treatments due" empty="Nothing overdue or due in the next 30 days."
+          <GlanceBlock id="care" title="Vaccinations & treatments due" icon={IconShield} empty="Nothing overdue or due in the next 30 days."
             items={summary.care_attention.map((c) => ({
               key: c.id, section: "care", text: careLine(c), alert: c.due_status === "OVERDUE",
             }))} />
-          <GlanceBlock id="symptoms" title="Open symptoms" empty="No open symptoms."
+          <GlanceBlock id="symptoms" title="Open symptoms" icon={IconActivity} empty="No open symptoms."
             items={summary.open_symptoms.map((s) => ({ key: s.id, section: "symptoms", text: symptomLine(s) }))} />
-          <GlanceBlock id="latest" title="Latest in the file" empty="Nothing recorded yet."
+          <GlanceBlock id="latest" title="Latest in the file" icon={IconTimeline} empty="Nothing recorded yet."
             items={summary.recent_events.map((e) => ({
               key: e.id, section: e.section, text: `${showDate(e.date)} · ${e.title}`,
             }))} />

@@ -1,17 +1,33 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { apiFetch } from "../api";
 import AccountDetailsCard from "./AccountDetailsCard";
 import AtAGlance from "./AtAGlance";
 import ChangePasswordCard from "./ChangePasswordCard";
+import { PetAvatar } from "./PetList";
 import PetProfile from "./PetProfile";
 import SharedPatients from "./SharedPatients";
-import ThreeLayerShell, { PulseMark } from "./ThreeLayerShell";
+import { PulseMark } from "./ThreeLayerShell";
 import UserProfileMenu from "./UserProfileMenu";
 import { AccountSettingsHeader } from "../ui/AccountCards";
+import { IconClinic, IconSettings } from "../ui/Icons";
+import { VetClinicHeader } from "../ui/VetClinicCards";
+import "../styles/vet-dashboard.css";
 
 export default function VetDashboard({ user, onLogout, onUserChanged }) {
   const [activeTab, setActiveTab] = useState("home"); // "home" | "settings"
+  const [patients, setPatients] = useState(null); // null while loading
+  const [loadError, setLoadError] = useState("");
   const [patient, setPatient] = useState(null); // PET-10: the shared pet being viewed, or null for the list
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    apiFetch("/pets/")
+      .then((data) => {
+        setPatients(data);
+        setLoadError("");
+      })
+      .catch((err) => setLoadError(err.message));
+  }, []);
 
   function openHome() {
     setActiveTab("home");
@@ -20,98 +36,144 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
   }
 
   function openPatient(pet) {
+    setActiveTab("home");
     setNotice("");
     setPatient(pet);
   }
 
+  /** Sync updates made inside a patient's chart (e.g. a new weight) back to the sidebar & roster. */
+  function handlePatientChanged(updated) {
+    setPatient(updated);
+    setPatients((prev) => prev && prev.map((p) => (p.id === updated.id ? updated : p)));
+  }
+
   /** The owner removed access while the page was open: back to the list, saying why. */
   function accessLost() {
-    setNotice(`${patient.name}’s owner no longer shares this file with you.`);
+    const lost = patient;
+    setNotice(`${lost.name}’s owner no longer shares this file with you.`);
     setPatient(null);
+    setPatients((prev) => prev && prev.filter((p) => p.id !== lost.id));
   }
 
   return (
-    <ThreeLayerShell variant="dashboard">
-      {/* LAYER 2: Responsive Frosted Glass Stage (Left Sidebar on Desktop, Top Header + Bottom Bar on Mobile) */}
-      <div className="layer-2-glass-stage adaptive-dashboard-stage">
-        {/* Desktop Sidebar / Mobile Sticky Top Header */}
-        <aside className="layer-2-brand-panel adaptive-sidebar">
-          <div className="sidebar-top-row">
-            <div className="brand-mark"><PulseMark />PetPulse for vets</div>
-            <span className="role-badge vet">Veterinarian</span>
+    <div className="ppv">
+      {/* Left Obsidian Forest Clinical Navigation Rail */}
+      <aside className="ppv-sidebar" aria-label="Clinic navigation">
+        <div className="ppv-sidebar-brand">
+          <span className="ppv-brand">
+            <span className="ppv-brand-badge" aria-hidden="true">
+              <PulseMark />
+            </span>
+            PetPulse
+          </span>
+          <span className="ppv-vet-seal">VET</span>
+        </div>
+
+        <nav className="ppv-nav" aria-label="Main sections">
+          <span className="ppv-mono ppv-nav-label">CLINIC</span>
+          <button
+            type="button"
+            className={`ppv-nav-item ${activeTab === "home" && !patient ? "is-active" : ""}`}
+            onClick={openHome}
+          >
+            <IconClinic />
+            <span>Patients</span>
+            {patients && patients.length > 0 && (
+              <span className="ppv-nav-count">{patients.length}</span>
+            )}
+          </button>
+          <button
+            type="button"
+            className={`ppv-nav-item ${activeTab === "settings" ? "is-active" : ""}`}
+            onClick={() => setActiveTab("settings")}
+          >
+            <IconSettings />
+            <span>Account settings</span>
+          </button>
+        </nav>
+
+        {/* Quick-Jump Shared Patients Roster */}
+        {patients && patients.length > 0 && (
+          <div className="ppv-quick-patients">
+            <div className="ppv-quick-head">
+              <span className="ppv-mono">SHARED CHARTS</span>
+            </div>
+            {patients.map((p) => {
+              const isSelected = activeTab === "home" && patient?.id === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={`ppv-quick-pet ${isSelected ? "is-active" : ""}`}
+                  onClick={() => openPatient(p)}
+                >
+                  <PetAvatar pet={p} size="sm" />
+                  <span className="ppv-quick-pet-text">
+                    <span className="ppv-quick-pet-name">{p.name}</span>
+                    <span className="ppv-quick-pet-owner">{p.owner_name}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="ppv-sidebar-foot">
+          <span className="ppv-mono">LICENSED CLINICIAN</span>
+          <strong>Dr. {user.last_name || user.username}</strong>
+          <small>Lic. {user.license_number || "pending"}</small>
+        </div>
+      </aside>
+
+      {/* Right Warm Linen Clinical Workspace */}
+      <div className="ppv-workspace">
+        <header className="ppv-topbar">
+          <div className="ppv-topbar-left">
+            <span className="ppv-mobile-brand">
+              <span className="ppv-brand-badge" aria-hidden="true">
+                <PulseMark />
+              </span>
+              PetPulse
+            </span>
+            <div className="ppv-crumb">
+              {activeTab === "home" && patient ? (
+                <>
+                  <span>Clinic</span>
+                  <span aria-hidden="true">/</span>
+                  <strong>{patient.name}</strong>
+                </>
+              ) : activeTab === "settings" ? (
+                <strong>Account settings</strong>
+              ) : (
+                <strong>Clinic · Shared patients</strong>
+              )}
+            </div>
           </div>
 
-          <nav className="desktop-side-nav">
-            <button
-              type="button"
-              className={`side-nav-item ${activeTab === "home" ? "active" : ""}`}
-              onClick={openHome}
-            >
-              Clinic
-            </button>
-            <button
-              type="button"
-              className={`side-nav-item ${activeTab === "settings" ? "active" : ""}`}
-              onClick={() => setActiveTab("settings")}
-            >
-              Account settings
-            </button>
-          </nav>
-
-          <div className="sidebar-footer">
-            Dr. {user.last_name || user.username}, license {user.license_number || "pending"}
-          </div>
-        </aside>
-
-        {/* Main Content Area containing Top-Right Profile Dropdown + LAYER 3 Active Tab Card */}
-        <section className="adaptive-main-content">
-          <div className="workspace-topbar">
+          <div className="ppv-topbar-right">
             <UserProfileMenu user={user} onLogout={onLogout} />
           </div>
+        </header>
 
+        <main key={`${activeTab}-${patient?.id ?? ""}`} className="ppv-content">
           {activeTab === "home" && patient && (
-            <PetProfile pet={patient} backLabel="Back to patients" onBack={() => setPatient(null)} onPetChanged={setPatient}>
+            <PetProfile
+              pet={patient}
+              backLabel="Back to patients"
+              onBack={() => setPatient(null)}
+              onPetChanged={handlePatientChanged}
+            >
               <AtAGlance pet={patient} onAccessLost={accessLost} />
             </PetProfile>
           )}
 
           {activeTab === "home" && !patient && (
             <>
-              <div className="layer-3-card interactive">
-                <span className="role-badge vet">
-                  Veterinarian (וטרינר)
-                </span>
-                <h2 className="welcome-heading">
-                  Hi, Dr. {user.last_name || user.username}.
-                </h2>
-                <p className="welcome-body">
-                  Pets whose owners gave you access are listed under Shared patients. Open one to see
-                  its file at a glance and its full history. Consultations arrive in a later release.
-                </p>
-
-                <div className="user-info-grid">
-                  <div className="info-pill">
-                    <span className="info-label">Veterinarian</span>
-                    <strong>
-                      Dr. {user.first_name} {user.last_name || user.username}
-                    </strong>
-                  </div>
-                  <div className="info-pill">
-                    <span className="info-label">License number</span>
-                    <strong>{user.license_number || "—"}</strong>
-                  </div>
-                  <div className="info-pill">
-                    <span className="info-label">Clinic</span>
-                    <strong>{user.clinic_name || "Not specified"}</strong>
-                  </div>
-                  <div className="info-pill">
-                    <span className="info-label">Email</span>
-                    <strong>{user.email}</strong>
-                  </div>
-                </div>
+              <VetClinicHeader user={user} patientCount={patients ? patients.length : null} />
+              <div role="status">
+                {notice && <div className="ppv-notice">{notice}</div>}
               </div>
-              <div role="status">{notice && <div className="success-alert-3d">{notice}</div>}</div>
-              <SharedPatients onOpen={openPatient} />
+              <SharedPatients pets={patients} error={loadError} onOpen={openPatient} />
             </>
           )}
 
@@ -122,26 +184,28 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
               <ChangePasswordCard role={user.role} />
             </div>
           )}
-        </section>
-
-        {/* Mobile Sticky Bottom Tab Bar (Visible on <768px) */}
-        <nav className="mobile-bottom-bar">
-          <button
-            type="button"
-            className={`mobile-tab-item ${activeTab === "home" ? "active" : ""}`}
-            onClick={openHome}
-          >
-            <span>Clinic</span>
-          </button>
-          <button
-            type="button"
-            className={`mobile-tab-item ${activeTab === "settings" ? "active" : ""}`}
-            onClick={() => setActiveTab("settings")}
-          >
-            <span>Settings</span>
-          </button>
-        </nav>
+        </main>
       </div>
-    </ThreeLayerShell>
+
+      {/* Mobile Sticky Bottom Tab Bar */}
+      <nav className="ppv-mobile-bar" aria-label="Mobile navigation">
+        <button
+          type="button"
+          className={`ppv-mobile-tab ${activeTab === "home" ? "is-active" : ""}`}
+          onClick={openHome}
+        >
+          <IconClinic />
+          <span>Clinic</span>
+        </button>
+        <button
+          type="button"
+          className={`ppv-mobile-tab ${activeTab === "settings" ? "is-active" : ""}`}
+          onClick={() => setActiveTab("settings")}
+        >
+          <IconSettings />
+          <span>Settings</span>
+        </button>
+      </nav>
+    </div>
   );
 }

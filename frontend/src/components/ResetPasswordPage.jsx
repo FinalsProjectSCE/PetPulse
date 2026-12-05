@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { apiFetch } from "../api";
 import { PulseMark } from "./ThreeLayerShell";
-import "./auth.css";
+import "../styles/auth.css";
 
 function IconEye({ open }) {
   return open ? (
@@ -84,7 +84,7 @@ export default function ResetPasswordPage({ uid, token, onDone, onRequestNewLink
               </span>
               PetPulse
             </span>
-            <span className="ppa-mono" style={{ color: "var(--ppa-ink-2)" }}>
+            <span className="ppa-mono ppa-recovery-tag">
               PASSWORD RECOVERY
             </span>
           </div>
@@ -169,7 +169,7 @@ export default function ResetPasswordPage({ uid, token, onDone, onRequestNewLink
           )}
 
           <div className="ppa-foot-switch">
-            <button type="button" className="ppa-back-btn" onClick={onBackToSignIn} style={{ margin: "0 auto" }}>
+            <button type="button" className="ppa-back-btn ppa-back-center" onClick={onBackToSignIn}>
               <IconArrowLeft />
               Back to sign in
             </button>

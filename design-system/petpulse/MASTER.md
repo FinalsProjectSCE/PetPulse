@@ -1,8 +1,8 @@
 # PetPulse Design System — "The Living Pet Passport"
 
 > **Global Source of Truth (`MASTER.md`)** for PetPulse UI/UX.  
-> Crafted with `ui-ux-pro-max` and established on the Landing Page ([LandingPage.jsx](../../frontend/src/components/LandingPage.jsx), [landing.css](../../frontend/src/components/landing.css), [CollarTag3D.jsx](../../frontend/src/components/CollarTag3D.jsx)).  
-> Use this file when styling `AuthPage`, `ResetPasswordPage`, `OwnerDashboard`, `VetDashboard`, and all future views so the entire app shares one unmistakable identity.
+> Crafted with `ui-ux-pro-max` and established in [tokens.css](../../frontend/src/styles/tokens.css), [landing.css](../../frontend/src/styles/landing.css), and [auth.css](../../frontend/src/styles/auth.css).  
+> Use this file when styling `OwnerDashboard`, `VetDashboard`, and all future views so the entire app shares one unmistakable identity.
 
 ---
 
@@ -141,17 +141,36 @@ These implementation details were refined to feel cinematic and bug-free:
 
 ---
 
-## 8. Rollout Blueprint for Future Pages
+## 8. Modular CSS Architecture & Legacy Cleanup Rules (Mandatory for All Pages)
 
-When styling the rest of PetPulse after features are complete, keep the exact tokens above and adjust **density & motion** per page (creating overrides in `design-system/petpulse/pages/<page>.md` if needed):
+Keep styling strictly separated from React components and modular per page:
 
-| Page / Area | Recommended Layout & Density | Accent Priority | Motion Tier |
-|-------------|------------------------------|-----------------|-------------|
-| **AuthPage & ResetPasswordPage** | Split-card passport frame (obsidian forest brand panel + crisp white form sheet on warm oat linen). Standard density. | Terracotta primary submit, teal focus rings & role switcher. | Subtle (`200ms` fade/press). No scroll hijacking. |
-| **OwnerDashboard & Pet Panels** (`PetProfile`, `MedicalFilePanel`, `WeightPanel`, `MedicationsPanel`, `RemindersPanel`, `SymptomsPanel`, `VetAccessPanel`) | Spacious header with pet selector pills + brass-rimmed tag badge; tabbed linen clinical folder for pet records; dense (`--density 7`) scannable cards & `tabular-nums` tables/charts. | Terracotta primary owner actions, teal clinic badges, semantic `ok`/`soon`/`due` status pills. | Calm micro-motion (`150–250ms` tab/drawer transitions, no scroll-snap). |
-| **VetDashboard & SharedPatients** | Clean clinical split-view (patient roster left + active exam-room chart right), high-clarity blood/weight/symptom timeline, quick prescription & note actions. | Clinic Teal primary (`#0f766e`), obsidian forest header accents, clear urgent-alert badges. | Minimal / instant clinical responsiveness. |
+1. **Dedicated `frontend/src/styles/` folder:**
+   - `frontend/src/styles/tokens.css` — Global shared CSS custom properties (`:root`). Every page stylesheet imports `./tokens.css` instead of duplicating hex values or font stacks.
+   - One dedicated, class-prefixed CSS file per page/domain:
+     - `frontend/src/styles/landing.css` (`.pp-*`) — **Done**
+     - `frontend/src/styles/auth.css` (`.ppa-*`) — **Done** (`AuthPage`, `ForgotPasswordForm`, `ResetPasswordPage`)
+     - `frontend/src/styles/owner-dashboard.css` (`.ppo-*`) — Planned (`OwnerDashboard`, `PetList`, `AtAGlance`, `TodaySummary`, `RemindersOverview`)
+     - `frontend/src/styles/pet-profile.css` (`.ppp-*`) — Planned (`PetProfile`, `MedicalFilePanel`, `CarePanel`, `MedicationsPanel`, `WeightPanel`, `SymptomsPanel`, `VisitsPanel`, `RemindersPanel`, `SharingPanel`)
+     - `frontend/src/styles/vet-dashboard.css` (`.ppv-*`) — Planned (`VetDashboard`, `SharedPatients`)
+     - `frontend/src/styles/account.css` (`.ppu-*`) — Planned (`AccountDetailsCard`, `ChangePasswordCard`, `UserProfileMenu`)
+2. **Zero static inline styles in JSX:** Never put static layout/color `style={{ ... }}` objects inside React components—move them into the page's stylesheet. Only truly dynamic runtime values (e.g., progress bar `%` width, pet enamel hex, staggered `--pp-delay`) may use `style`.
+3. **Remove superseded legacy CSS immediately:** Each time a page or panel is migrated to its modular stylesheet in `frontend/src/styles/`, audit and delete its dead legacy selectors from `frontend/src/styles.css` (verifying no other unstyled component still references them) until legacy `styles.css` can be retired completely.
+
+---
+
+## 9. Rollout Status & Blueprint for Remaining Pages
+
+Keep the exact tokens from `tokens.css` and tune **density & motion** per page (creating overrides in `design-system/petpulse/pages/<page>.md` if needed):
+
+| Page / Area | Stylesheet | Status & Layout Direction | Accent Priority | Motion Tier |
+|-------------|------------|---------------------------|-----------------|-------------|
+| **LandingPage** | `src/styles/landing.css` | **Done** — Full-viewport eased glide sections, adaptive glass pill nav, free-spinning 3D collar tag, tabbed clinical folder + OCR scanner, live Owner ↔ Vet sync board. | Terracotta CTA + Clinic Teal clinical tags + Brass accents. | Cinematic (`780ms` glide + directional viewport spawns). |
+| **AuthPage, ForgotPasswordForm & ResetPasswordPage** | `src/styles/auth.css` | **Done** — Full-bleed edge-to-edge split (obsidian forest live account credential card + warm linen form studio), curved passport spine, live field-to-passport canvas particle stream, WCAG AA inline & summary errors. | Role-adaptive: Terracotta for Owners, Clinic Teal for Vets. | Tactile (`200–400ms` sliding pill, ink-stamp seal, 60fps auto-sleeping particle arcs). |
+| **OwnerDashboard & Pet Panels** (`PetList`, `PetProfile`, `AtAGlance`, `TodaySummary`, `MedicalFilePanel`, `CarePanel`, `MedicationsPanel`, `WeightPanel`, `SymptomsPanel`, `VisitsPanel`, `RemindersPanel`, `SharingPanel`) | `src/styles/owner-dashboard.css` + `src/styles/pet-profile.css` | **Next** — Spacious header with pet selector pills + brass-rimmed tag badge; tabbed linen clinical folder for pet records; dense (`--density 7`) scannable cards & `tabular-nums` tables/charts. | Terracotta primary owner actions, teal clinic badges, semantic `ok`/`soon`/`due` status pills. | Calm micro-motion (`150–250ms` tab/drawer transitions, no scroll-snap). |
+| **VetDashboard & SharedPatients** | `src/styles/vet-dashboard.css` | **Planned** — Clean clinical split-view (patient roster left + active exam-room chart right), high-clarity blood/weight/symptom/visit timeline, quick prescription & note actions. | Clinic Teal primary (`#0f766e`), obsidian forest header accents, clear urgent-alert badges. | Minimal / instant clinical responsiveness. |
 
 ---
 
 ### Quick Prompt for Future Sessions
-> *"Read `design-system/petpulse/MASTER.md` and use `/ui-ux-pro-max` to restyle `[Page Name]` so it matches our Living Pet Passport design system while keeping all existing logic and tests intact."*
+> *"Read `design-system/petpulse/MASTER.md` and use `/ui-ux-pro-max` to restyle `[Page Name]` into its own modular stylesheet in `frontend/src/styles/`, remove its superseded legacy CSS from `frontend/src/styles.css`, and keep all existing logic and tests intact."*

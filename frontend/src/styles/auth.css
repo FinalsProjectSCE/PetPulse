@@ -1,39 +1,39 @@
 /* PetPulse Auth — "The Living Pet Passport" Full-Bleed Split Experience
- * Shares MASTER.md tokens (oat linen, obsidian forest, terracotta, clinic teal, brass).
- * Strictly scoped to .ppa so Dashboards remain untouched until Phase 3/4.
+ * Uses shared tokens from ./tokens.css. Strictly scoped to .ppa.
  */
+@import "./tokens.css";
 
 .ppa {
-  --ppa-linen: #f8f4ed;
-  --ppa-oat: #efe7da;
-  --ppa-card: #ffffff;
-  --ppa-forest: #0f1814;
-  --ppa-forest-2: #17241e;
-  --ppa-ink: #16201c;
-  --ppa-ink-2: #4b5953;
-  --ppa-on-dark: #f4efe6;
-  --ppa-on-dark-2: #b4c2bb;
-  --ppa-rule: rgba(22, 32, 28, 0.11);
-  --ppa-rule-strong: rgba(22, 32, 28, 0.24);
-  --ppa-rule-dark: rgba(244, 239, 230, 0.14);
+  --ppa-linen: var(--pp-linen);
+  --ppa-oat: var(--pp-oat);
+  --ppa-card: var(--pp-card-solid);
+  --ppa-forest: var(--pp-forest);
+  --ppa-forest-2: var(--pp-forest-2);
+  --ppa-ink: var(--pp-ink);
+  --ppa-ink-2: var(--pp-ink-2);
+  --ppa-on-dark: var(--pp-on-dark);
+  --ppa-on-dark-2: var(--pp-on-dark-2);
+  --ppa-rule: var(--pp-rule);
+  --ppa-rule-strong: var(--pp-rule-strong);
+  --ppa-rule-dark: var(--pp-rule-dark);
 
-  --ppa-terra: #b5461f;
-  --ppa-terra-hover: #963717;
-  --ppa-terra-soft: #fae8df;
-  --ppa-teal: #0f766e;
-  --ppa-teal-hover: #115e59;
-  --ppa-teal-bright: #5eead4;
-  --ppa-teal-soft: #d9f3ef;
-  --ppa-brass: #c9a44c;
+  --ppa-terra: var(--pp-terra);
+  --ppa-terra-hover: var(--pp-terra-hover);
+  --ppa-terra-soft: var(--pp-terra-soft);
+  --ppa-teal: var(--pp-teal);
+  --ppa-teal-hover: var(--pp-teal-hover);
+  --ppa-teal-bright: var(--pp-teal-bright);
+  --ppa-teal-soft: var(--pp-teal-soft);
+  --ppa-brass: var(--pp-brass);
 
-  --ppa-ok: #0f6e4a;
-  --ppa-ok-bg: #dcf4e8;
-  --ppa-due: #a8241c;
-  --ppa-due-bg: #fbe0dd;
+  --ppa-ok: var(--pp-ok);
+  --ppa-ok-bg: var(--pp-ok-bg);
+  --ppa-due: var(--pp-due);
+  --ppa-due-bg: var(--pp-due-bg);
 
-  --ppa-display: "Calistoga", "Fraunces", Georgia, serif;
-  --ppa-body: "Inter", "Instrument Sans", system-ui, -apple-system, sans-serif;
-  --ppa-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --ppa-display: var(--pp-display);
+  --ppa-body: var(--pp-body);
+  --ppa-mono: var(--pp-mono);
 
   position: relative;
   min-height: 100dvh;
@@ -688,6 +688,14 @@
 
 .ppa-back-btn:hover svg {
   transform: translateX(-3px);
+}
+
+.ppa-back-center {
+  margin: 0 auto;
+}
+
+.ppa-recovery-tag {
+  color: var(--ppa-ink-2);
 }
 
 /* Mode Segmented Switch with Sliding Pill Thumb */

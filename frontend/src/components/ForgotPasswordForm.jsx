@@ -97,7 +97,7 @@ export default function ForgotPasswordForm({ initialEmail = "", onBack }) {
       )}
 
       <div className="ppa-foot-switch">
-        <button type="button" className="ppa-back-btn" onClick={onBack} style={{ margin: "0 auto" }}>
+        <button type="button" className="ppa-back-btn ppa-back-center" onClick={onBack}>
           <IconArrowLeft />
           Back to sign in
         </button>

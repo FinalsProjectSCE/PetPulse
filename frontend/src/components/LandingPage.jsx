@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { PulseMark } from "./ThreeLayerShell";
-import "./landing.css";
+import "../styles/landing.css";
 
 // three.js is ~500 kB; only the landing page pays for it.
 // If the chunk fails to download, render nothing instead of crashing the whole page.

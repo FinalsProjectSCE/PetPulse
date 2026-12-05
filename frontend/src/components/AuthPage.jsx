@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { apiFetch, setStoredAuth } from "../api";
 import ForgotPasswordForm from "./ForgotPasswordForm";
 import { PulseMark } from "./ThreeLayerShell";
-import "./auth.css";
+import "../styles/auth.css";
 
 const FIELD_META = {
   first_name: { id: "auth-first-name", label: "First name" },

@@ -6,4 +6,4 @@ compatibility_date = "2026-12-01"
 
 [vars]
 # Where functions/api/[[path]].js forwards /api/* (the Render service URL).
-BACKEND_ORIGIN = "https://petpulse-api.onrender.com"
+BACKEND_ORIGIN = "https://petpulse-api-4plj.onrender.com"

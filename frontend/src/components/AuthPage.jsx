@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { apiFetch, setStoredAuth } from "../api";
 import ForgotPasswordForm from "./ForgotPasswordForm";
 import { PulseMark } from "./ThreeLayerShell";
@@ -97,6 +97,282 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const alertRef = useRef(null);
+  const splitRef = useRef(null);
+  const canvasRef = useRef(null);
+  const spineRef = useRef(null);
+  const targetsRef = useRef({});
+  const particleSysRef = useRef({
+    particles: [],
+    sparks: [],
+    filaments: [],
+    raf: null,
+    lastEmit: 0,
+  });
+
+  // High-DPI 60fps canvas particle stream: arcs luminous particles from the active input across the seam to the exact target slot.
+  // Automatically sleeps when idle (0% CPU) and respects prefers-reduced-motion.
+  useEffect(() => {
+    const split = splitRef.current;
+    const canvas = canvasRef.current;
+    if (!split || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    function resize() {
+      const rect = split.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    const ro = new ResizeObserver(resize);
+    ro.observe(split);
+    resize();
+
+    return () => {
+      ro.disconnect();
+      const sys = particleSysRef.current;
+      if (sys.raf !== null) {
+        cancelAnimationFrame(sys.raf);
+        sys.raf = null;
+      }
+      sys.particles = [];
+      sys.sparks = [];
+      sys.filaments = [];
+    };
+  }, []);
+
+  function runParticleLoop() {
+    const sys = particleSysRef.current;
+    if (sys.raf !== null) return;
+    const canvas = canvasRef.current;
+    const split = splitRef.current;
+    if (!canvas || !split) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    function tick(now) {
+      const rect = split.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      // 1. Subtle glowing bezier filaments linking input -> target
+      for (let i = sys.filaments.length - 1; i >= 0; i--) {
+        const f = sys.filaments[i];
+        const age = (now - f.born) / f.life;
+        if (age >= 1) {
+          sys.filaments.splice(i, 1);
+          continue;
+        }
+        const alpha = Math.sin(age * Math.PI) * 0.22;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(f.sx, f.sy);
+        ctx.quadraticCurveTo(f.cx, f.cy, f.ex, f.ey);
+        const grad = ctx.createLinearGradient(f.sx, f.sy, f.ex, f.ey);
+        grad.addColorStop(0, f.colorA);
+        grad.addColorStop(0.5, f.colorB);
+        grad.addColorStop(1, f.colorA);
+        ctx.strokeStyle = grad;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 2. Traveling bezier particles with luminous comet tails
+      for (let i = sys.particles.length - 1; i >= 0; i--) {
+        const p = sys.particles[i];
+        if (now < p.start) continue;
+        const rawT = (now - p.start) / p.duration;
+        if (rawT >= 1) {
+          // Spawn micro landing sparks & pulse target text
+          for (let s = 0; s < 4; s++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 0.7 + Math.random() * 1.4;
+            sys.sparks.push({
+              x: p.ex,
+              y: p.ey,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              born: now,
+              life: 280 + Math.random() * 140,
+              color: p.color,
+              r: 1.5 + Math.random() * 1.1,
+            });
+          }
+          if (p.isLead && p.targetEl?.animate) {
+            p.targetEl.animate(
+              [
+                { filter: "brightness(1)", textShadow: "0 0 0 transparent" },
+                { filter: "brightness(1.38)", textShadow: `0 0 14px ${p.glow}` },
+                { filter: "brightness(1)", textShadow: "0 0 0 transparent" },
+              ],
+              { duration: 420, easing: "ease-out" }
+            );
+          }
+          sys.particles.splice(i, 1);
+          continue;
+        }
+
+        // Smooth cubic ease-in-out
+        const t = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+        const inv = 1 - t;
+        const x = inv * inv * p.sx + 2 * inv * t * p.cx + t * t * p.ex;
+        const y = inv * inv * p.sy + 2 * inv * t * p.cy + t * t * p.ey;
+
+        p.trail.push({ x, y });
+        if (p.trail.length > 7) p.trail.shift();
+
+        // Draw smooth fading comet trail
+        for (let k = 1; k < p.trail.length; k++) {
+          const prev = p.trail[k - 1];
+          const curr = p.trail[k];
+          const frac = k / p.trail.length;
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.lineTo(curr.x, curr.y);
+          ctx.strokeStyle = p.color;
+          ctx.globalAlpha = frac * 0.52 * Math.sin(rawT * Math.PI);
+          ctx.lineWidth = p.size * frac * 1.3;
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+
+        // Draw glowing particle core
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, Math.sin(rawT * Math.PI) * 1.8);
+        ctx.shadowColor = p.glow;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(x, y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 3. Landing micro-sparks
+      for (let i = sys.sparks.length - 1; i >= 0; i--) {
+        const sp = sys.sparks[i];
+        const age = (now - sp.born) / sp.life;
+        if (age >= 1) {
+          sys.sparks.splice(i, 1);
+          continue;
+        }
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.94;
+        sp.vy *= 0.94;
+        ctx.save();
+        ctx.globalAlpha = (1 - age) * 0.85;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r * (1 - age * 0.5), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (sys.particles.length > 0 || sys.sparks.length > 0 || sys.filaments.length > 0) {
+        sys.raf = requestAnimationFrame(tick);
+      } else {
+        sys.raf = null;
+        spineRef.current?.classList.remove("is-streaming");
+      }
+    }
+
+    sys.raf = requestAnimationFrame(tick);
+  }
+
+  function emitFieldParticles(field, sourceEl, nextRole) {
+    if (window.innerWidth <= 980) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+
+    const split = splitRef.current;
+    if (!split || !sourceEl) return;
+
+    const sys = particleSysRef.current;
+    const now = performance.now();
+    if (field !== "role" && now - sys.lastEmit < 45) return;
+    sys.lastEmit = now;
+
+    const vetMode =
+      mode === "register" &&
+      ((nextRole ?? formData.role) === "VETERINARIAN");
+
+    // Map each form field to its exact visual destination on the left account preview card
+    let targetKey = "name";
+    if (field === "first_name" || field === "last_name") targetKey = "name";
+    else if (field === "clinic_name") targetKey = "meta";
+    else if (field === "username") targetKey = mode === "register" ? "meta" : "name";
+    else if (field === "license_number") targetKey = "row1";
+    else if (field === "role") targetKey = "seal";
+    else if (field === "email") targetKey = "row2";
+    else if (field === "phone_number") targetKey = "contact";
+    else if (field === "password" || field === "password_confirm") targetKey = "security";
+
+    const targetEl = targetsRef.current[targetKey] || targetsRef.current.name;
+    if (!targetEl) return;
+
+    const stageRect = split.getBoundingClientRect();
+    const fromRect = sourceEl.getBoundingClientRect();
+    const toRect = targetEl.getBoundingClientRect();
+
+    const sx = fromRect.left - stageRect.left + 10;
+    const sy = fromRect.top - stageRect.top + fromRect.height * 0.5;
+    const ex = toRect.left - stageRect.left + Math.min(toRect.width * 0.55, 110);
+    const ey = toRect.top - stageRect.top + toRect.height * 0.5;
+
+    const midX = (sx + ex) * 0.5;
+    const baseArc = (sy + ey) * 0.5 - 38;
+
+    const palette = vetMode || field === "license_number" || field === "clinic_name"
+      ? [
+          { color: "#5eead4", glow: "rgba(94, 234, 212, 0.85)" },
+          { color: "#f3d58c", glow: "rgba(243, 213, 140, 0.8)" },
+        ]
+      : [
+          { color: "#f3d58c", glow: "rgba(243, 213, 140, 0.85)" },
+          { color: "#e8784e", glow: "rgba(232, 120, 78, 0.8)" },
+        ];
+
+    // Add a delicate fading curved filament guide
+    sys.filaments.push({
+      sx,
+      sy,
+      cx: midX,
+      cy: baseArc,
+      ex,
+      ey,
+      born: now,
+      life: 620,
+      colorA: palette[0].color,
+      colorB: palette[1].color,
+    });
+
+    const count = field === "role" ? 9 : 4;
+    for (let i = 0; i < count; i++) {
+      const swatch = palette[i % palette.length];
+      sys.particles.push({
+        sx: sx + (Math.random() - 0.5) * 10,
+        sy: sy + (Math.random() - 0.5) * 14,
+        cx: midX + (Math.random() - 0.5) * 56,
+        cy: baseArc + (Math.random() - 0.5) * 68,
+        ex: ex + (Math.random() - 0.5) * 18,
+        ey: ey + (Math.random() - 0.5) * 10,
+        start: now + i * 24,
+        duration: 540 + Math.random() * 190,
+        size: i === 0 ? 3.2 : 1.9 + Math.random() * 1.4,
+        color: swatch.color,
+        glow: swatch.glow,
+        trail: [],
+        isLead: i === 0,
+        targetEl,
+      });
+    }
+
+    spineRef.current?.classList.add("is-streaming");
+    runParticleLoop();
+  }
 
   const [formData, setFormData] = useState({
     username: "",
@@ -111,8 +387,11 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
     clinic_name: "",
   });
 
-  function updateField(field, value) {
+  function updateField(field, value, sourceEl) {
     setFormData((prev) => ({ ...prev, [field]: value }));
+    if (sourceEl && value !== formData[field]) {
+      emitFieldParticles(field, sourceEl, field === "role" ? value : undefined);
+    }
     if (fieldErrors[field]) {
       setFieldErrors((prev) => {
         const next = { ...prev };
@@ -180,6 +459,37 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
       ? formData.password === formData.password_confirm
       : null;
 
+  // Live registration completion counter for the account preview card
+  const requiredChecks =
+    mode === "register"
+      ? [
+          Boolean(formData.first_name.trim()),
+          Boolean(formData.last_name.trim()),
+          Boolean(formData.email.trim()),
+          Boolean(formData.username.trim()),
+          Boolean(formData.password && formData.password === formData.password_confirm),
+          ...(isVet ? [Boolean(formData.license_number.trim())] : []),
+        ]
+      : [];
+  const completedCount = requiredChecks.filter(Boolean).length;
+  const totalRequired = requiredChecks.length;
+  const completionPct = totalRequired ? Math.round((completedCount / totalRequired) * 100) : 0;
+
+  const passwordStatusText =
+    mode === "register"
+      ? passwordsMatch === true
+        ? "Matched & ready"
+        : passwordsMatch === false
+        ? "Mismatch"
+        : formData.password.length >= 8
+        ? "Entered"
+        : formData.password.length > 0
+        ? "Typing…"
+        : "Not set"
+      : formData.password.length > 0
+      ? "Entered"
+      : "Waiting";
+
   function renderFieldError(name) {
     if (!fieldErrors[name]) return null;
     return (
@@ -191,23 +501,46 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
 
   return (
     <div className="ppa">
-      <div className="ppa-ambient" aria-hidden="true" />
+      <main ref={splitRef} className="ppa-split">
+        <canvas ref={canvasRef} className="ppa-particle-canvas" aria-hidden="true" />
 
-      <main className="ppa-frame">
-        {/* LEFT: Obsidian Forest Living Passport Showcase */}
-        <aside className="ppa-showcase">
-          <div>
-            <div className="ppa-brand-row ppa-stagger" style={{ "--ppa-delay": "30ms" }}>
-              <span className="ppa-brand">
-                <span className="ppa-brand-badge" aria-hidden="true">
-                  <PulseMark />
-                </span>
-                PetPulse
+        {/* LEFT HALF: Full-Bleed Obsidian Forest Living Stage */}
+        <aside className="ppa-stage">
+          <div className="ppa-stage-bg" aria-hidden="true" />
+
+          {/* Curved Passport Spine merging both halves (softly illuminates as particles stream across) */}
+          <svg
+            ref={spineRef}
+            className={`ppa-seam-curve ${isVet ? "is-vet" : ""}`}
+            viewBox="0 0 48 1000"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M48,0 L48,1000 L18,1000 C42,760 2,580 18,500 C34,420 2,240 18,0 Z"
+              fill="var(--ppa-linen)"
+            />
+            <path
+              className="ppa-spine-line"
+              d="M18,1000 C42,760 2,580 18,500 C34,420 2,240 18,0"
+              fill="none"
+              strokeWidth="1.75"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+
+          <div className="ppa-brand-row ppa-stagger" style={{ "--ppa-delay": "30ms" }}>
+            <span className="ppa-brand">
+              <span className="ppa-brand-badge" aria-hidden="true">
+                <PulseMark />
               </span>
-              <span className="ppa-mono ppa-serial">PASSPORT · 2026</span>
-            </div>
+              PetPulse
+            </span>
+            <span className="ppa-mono ppa-serial">PASSPORT · 2026</span>
+          </div>
 
-            <div key={`copy-${mode}-${isVet}`} className="ppa-hero-copy ppa-stagger" style={{ "--ppa-delay": "80ms" }}>
+          <div className="ppa-stage-inner">
+            <div key={`copy-${mode}-${isVet}`} className="ppa-stagger" style={{ "--ppa-delay": "75ms" }}>
               <p className="ppa-mono ppa-kicker">
                 <span className="ppa-kicker-dot" aria-hidden="true" />
                 {mode === "forgot"
@@ -246,89 +579,188 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
               </p>
             </div>
 
-            {/* Live Credential / Passport Preview Card */}
-            <div
-              key={`preview-${mode}-${isVet}`}
-              className={`ppa-preview-card is-sheen ppa-stagger ${isVet ? "is-vet" : ""}`}
-              style={{ "--ppa-delay": "150ms" }}
-              aria-hidden="true"
-            >
-              {mode === "register" ? (
-                <>
-                  <div className="ppa-preview-top">
-                    <div>
-                      <span className="ppa-mono ppa-preview-type">
-                        {isVet ? "CLINIC CREDENTIAL" : "OWNER PASSPORT"}
+            {/* Live Account Credential Card (100% focused on the active auth flow) */}
+            <div className="ppa-bento" aria-hidden="true">
+              <div
+                key={`preview-${mode}-${isVet}`}
+                className={`ppa-preview-card is-sheen ppa-stagger ${isVet ? "is-vet" : ""}`}
+                style={{ "--ppa-delay": "140ms" }}
+              >
+                {mode === "register" ? (
+                  <>
+                    <div className="ppa-preview-top">
+                      <div>
+                        <span className="ppa-mono ppa-preview-type">
+                          {isVet ? "CLINIC CREDENTIAL" : "OWNER ACCOUNT"}
+                        </span>
+                        <div
+                          ref={(el) => (targetsRef.current.name = el)}
+                          className={`ppa-preview-name ${!fullName ? "is-placeholder" : ""}`}
+                        >
+                          {isVet
+                            ? fullName
+                              ? `Dr. ${fullName}`
+                              : "Your full name"
+                            : fullName || "Your full name"}
+                        </div>
+                        <div
+                          ref={(el) => (targetsRef.current.meta = el)}
+                          className="ppa-preview-meta"
+                        >
+                          {isVet
+                            ? [
+                                formData.clinic_name.trim() || "Clinic name",
+                                formData.username.trim() ? `@${formData.username.trim()}` : null,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")
+                            : formData.username.trim()
+                            ? `@${formData.username.trim()}`
+                            : "@username"}
+                        </div>
+                      </div>
+                      <span ref={(el) => (targetsRef.current.seal = el)} className="ppa-seal">
+                        {isVet ? "VET" : "OWNER"}
                       </span>
-                      <div className="ppa-preview-name">
-                        {isVet
-                          ? fullName
-                            ? `Dr. ${fullName}`
-                            : "Dr. Noa Cohen"
-                          : fullName || "Noa Cohen"}
-                      </div>
-                      <div className="ppa-preview-meta">
-                        {isVet
-                          ? formData.clinic_name.trim() || "Central Vet Clinic"
-                          : formData.username.trim()
-                          ? `@${formData.username.trim()}`
-                          : "Ready to add your first pet"}
-                      </div>
                     </div>
-                    <span className="ppa-seal">{isVet ? "VET" : "OWNER"}</span>
-                  </div>
 
-                  <dl className="ppa-preview-rows">
-                    <div>
-                      <dt>{isVet ? "LICENSE" : "ROLE"}</dt>
-                      <dd>{isVet ? formData.license_number.trim() || "VET-IL-8842" : "Pet owner"}</dd>
+                    <dl className="ppa-preview-rows">
+                      <div>
+                        <dt>{isVet ? "LICENSE" : "ROLE"}</dt>
+                        <dd
+                          ref={(el) => (targetsRef.current.row1 = el)}
+                          className={isVet && !formData.license_number.trim() ? "is-placeholder" : ""}
+                        >
+                          {isVet ? formData.license_number.trim() || "Required for vets" : "Pet owner"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>EMAIL</dt>
+                        <dd
+                          ref={(el) => (targetsRef.current.row2 = el)}
+                          className={!formData.email.trim() ? "is-placeholder" : ""}
+                        >
+                          {formData.email.trim() || "name@example.com"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>PHONE</dt>
+                        <dd
+                          ref={(el) => (targetsRef.current.contact = el)}
+                          className={!formData.phone_number.trim() ? "is-placeholder" : ""}
+                        >
+                          {formData.phone_number.trim() || "Optional"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>PASSWORD</dt>
+                        <dd
+                          ref={(el) => (targetsRef.current.security = el)}
+                          className={!formData.password ? "is-placeholder" : ""}
+                        >
+                          {passwordStatusText}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div className="ppa-progress">
+                      <div className="ppa-progress-head">
+                        <span className="ppa-mono">ACCOUNT SETUP</span>
+                        <span className="ppa-mono">
+                          {completedCount} / {totalRequired} READY
+                        </span>
+                      </div>
+                      <div className="ppa-progress-track">
+                        <div
+                          className={`ppa-progress-fill ${isVet ? "is-vet" : ""}`}
+                          style={{ width: `${completionPct}%` }}
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <dt>ACCESS</dt>
-                      <dd>{isVet ? "Shared charts + Rx" : "Full pet records"}</dd>
+                  </>
+                ) : mode === "forgot" ? (
+                  <>
+                    <div className="ppa-preview-top">
+                      <div>
+                        <span className="ppa-mono ppa-preview-type">PASSWORD RECOVERY</span>
+                        <div className="ppa-preview-name">Reset your access</div>
+                        <div className="ppa-preview-meta">One-time verification link</div>
+                      </div>
+                      <span className="ppa-seal">1 HR</span>
                     </div>
-                  </dl>
-                </>
-              ) : (
-                <>
-                  <div className="ppa-preview-top">
-                    <div>
-                      <span className="ppa-mono ppa-preview-type">SAMPLE LIVE RECORD</span>
-                      <div className="ppa-preview-name">Milo</div>
-                      <div className="ppa-preview-meta">Golden retriever · ID PP-4821</div>
+                    <dl className="ppa-preview-rows">
+                      <div>
+                        <dt>DELIVERY</dt>
+                        <dd>Registered email</dd>
+                      </div>
+                      <div>
+                        <dt>SECURITY</dt>
+                        <dd>Single-use token</dd>
+                      </div>
+                    </dl>
+                  </>
+                ) : (
+                  <>
+                    <div className="ppa-preview-top">
+                      <div>
+                        <span className="ppa-mono ppa-preview-type">ACCOUNT PORTAL</span>
+                        <div
+                          ref={(el) => (targetsRef.current.name = el)}
+                          className={`ppa-preview-name ${!formData.username.trim() ? "is-placeholder" : ""}`}
+                        >
+                          {formData.username.trim() || "Your PetPulse account"}
+                        </div>
+                        <div
+                          ref={(el) => (targetsRef.current.meta = el)}
+                          className="ppa-preview-meta"
+                        >
+                          Sign in as pet owner or veterinarian
+                        </div>
+                      </div>
+                      <span ref={(el) => (targetsRef.current.seal = el)} className="ppa-seal">
+                        ACCESS
+                      </span>
                     </div>
-                    <span className="ppa-seal">SYNCED</span>
-                  </div>
-                  <dl className="ppa-preview-rows">
-                    <div>
-                      <dt>NEXT VACCINE</dt>
-                      <dd>Rabies · 14 days</dd>
-                    </div>
-                    <div>
-                      <dt>CLINIC CHART</dt>
-                      <dd>Dr. Alon Cohen</dd>
-                    </div>
-                  </dl>
-                </>
-              )}
+                    <dl className="ppa-preview-rows">
+                      <div>
+                        <dt>SESSION</dt>
+                        <dd ref={(el) => (targetsRef.current.row1 = el)}>Encrypted JWT</dd>
+                      </div>
+                      <div>
+                        <dt>PASSWORD</dt>
+                        <dd
+                          ref={(el) => (targetsRef.current.security = el)}
+                          className={!formData.password ? "is-placeholder" : ""}
+                        >
+                          {passwordStatusText}
+                        </dd>
+                      </div>
+                    </dl>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
-          <ul className="ppa-trust-list ppa-stagger" style={{ "--ppa-delay": "220ms" }}>
+          <ul className="ppa-telemetry ppa-stagger" style={{ "--ppa-delay": "310ms" }}>
             <li>
-              <strong>Complete medical timeline</strong>
-              Visits, vaccines, labs, and prescriptions in one order.
+              <span className="ppa-telemetry-dot" aria-hidden="true" />
+              Encrypted JWT sessions
             </li>
             <li>
-              <strong>Role-scoped sharing</strong>
-              Owners control who views or edits each pet’s file.
+              <span className="ppa-telemetry-dot" aria-hidden="true" />
+              Role-scoped pet sharing
+            </li>
+            <li>
+              <span className="ppa-telemetry-dot" aria-hidden="true" />
+              Owner ↔ Clinic sync
             </li>
           </ul>
         </aside>
 
-        {/* RIGHT: Crisp Tactile Form Sheet */}
-        <section className="ppa-sheet" aria-label="Authentication">
-          <div className="ppa-sheet-top">
+        {/* RIGHT HALF: Full-Bleed Warm Linen Form Studio */}
+        <section className="ppa-studio" aria-label="Authentication">
+          <div className="ppa-studio-top">
             {onBackToLanding ? (
               <button type="button" className="ppa-back-btn" onClick={onBackToLanding}>
                 <IconArrowLeft />
@@ -365,13 +797,15 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
             )}
           </div>
 
-          {mode === "forgot" ? (
-            <ForgotPasswordForm
-              initialEmail={formData.username.includes("@") ? formData.username : ""}
-              onBack={() => switchMode("login")}
-            />
-          ) : (
-            <div key={mode} className="ppa-panel-fade">
+          <div className="ppa-studio-center">
+            <div className="ppa-form-card">
+              {mode === "forgot" ? (
+                <ForgotPasswordForm
+                  initialEmail={formData.username.includes("@") ? formData.username : ""}
+                  onBack={() => switchMode("login")}
+                />
+              ) : (
+                <div key={mode} className="ppa-panel-fade">
               <div className="ppa-form-head">
                 <h2>{mode === "login" ? "Sign in" : "Create your account"}</h2>
                 <p>
@@ -423,7 +857,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
                             formData.role === "PET_OWNER" ? "is-selected" : ""
                           }`}
                           aria-pressed={formData.role === "PET_OWNER"}
-                          onClick={() => updateField("role", "PET_OWNER")}
+                          onClick={(e) => updateField("role", "PET_OWNER", e.currentTarget)}
                         >
                           <span className="ppa-role-icon" aria-hidden="true">
                             <IconPaw />
@@ -440,7 +874,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
                             formData.role === "VETERINARIAN" ? "is-selected" : ""
                           }`}
                           aria-pressed={formData.role === "VETERINARIAN"}
-                          onClick={() => updateField("role", "VETERINARIAN")}
+                          onClick={(e) => updateField("role", "VETERINARIAN", e.currentTarget)}
                         >
                           <span className="ppa-role-icon" aria-hidden="true">
                             <IconClinic />
@@ -462,7 +896,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
                           id="auth-first-name"
                           className="ppa-input"
                           value={formData.first_name}
-                          onChange={(e) => updateField("first_name", e.target.value)}
+                          onChange={(e) => updateField("first_name", e.target.value, e.target)}
                           placeholder="Noa"
                           autoComplete="given-name"
                           aria-invalid={Boolean(fieldErrors.first_name)}
@@ -480,7 +914,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
                           id="auth-last-name"
                           className="ppa-input"
                           value={formData.last_name}
-                          onChange={(e) => updateField("last_name", e.target.value)}
+                          onChange={(e) => updateField("last_name", e.target.value, e.target)}
                           placeholder="Cohen"
                           autoComplete="family-name"
                           aria-invalid={Boolean(fieldErrors.last_name)}
@@ -501,7 +935,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
                           type="email"
                           className="ppa-input"
                           value={formData.email}
-                          onChange={(e) => updateField("email", e.target.value)}
+                          onChange={(e) => updateField("email", e.target.value, e.target)}
                           placeholder="name@example.com"
                           autoComplete="email"
                           aria-invalid={Boolean(fieldErrors.email)}
@@ -520,7 +954,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
                           type="tel"
                           className="ppa-input"
                           value={formData.phone_number}
-                          onChange={(e) => updateField("phone_number", e.target.value)}
+                          onChange={(e) => updateField("phone_number", e.target.value, e.target)}
                           placeholder="054-000-0000"
                           autoComplete="tel"
                           aria-invalid={Boolean(fieldErrors.phone_number)}
@@ -542,7 +976,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
                               id="auth-license"
                               className="ppa-input"
                               value={formData.license_number}
-                              onChange={(e) => updateField("license_number", e.target.value)}
+                              onChange={(e) => updateField("license_number", e.target.value, e.target)}
                               placeholder="VET-IL-8842"
                               aria-invalid={Boolean(fieldErrors.license_number)}
                               aria-describedby={
@@ -561,7 +995,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
                               id="auth-clinic"
                               className="ppa-input"
                               value={formData.clinic_name}
-                              onChange={(e) => updateField("clinic_name", e.target.value)}
+                              onChange={(e) => updateField("clinic_name", e.target.value, e.target)}
                               placeholder="Central Vet Clinic"
                               autoComplete="organization"
                               aria-invalid={Boolean(fieldErrors.clinic_name)}
@@ -585,7 +1019,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
                     id="auth-username"
                     className="ppa-input"
                     value={formData.username}
-                    onChange={(e) => updateField("username", e.target.value)}
+                    onChange={(e) => updateField("username", e.target.value, e.target)}
                     placeholder={mode === "login" ? "Enter your username or email" : "Choose a username"}
                     autoComplete="username"
                     aria-invalid={Boolean(fieldErrors.username)}
@@ -615,7 +1049,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
                         type={showPassword ? "text" : "password"}
                         className="ppa-input ppa-input-has-btn"
                         value={formData.password}
-                        onChange={(e) => updateField("password", e.target.value)}
+                        onChange={(e) => updateField("password", e.target.value, e.target)}
                         placeholder="Enter your password"
                         autoComplete="current-password"
                         aria-invalid={Boolean(fieldErrors.password)}
@@ -646,7 +1080,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
                           type={showPassword ? "text" : "password"}
                           className="ppa-input ppa-input-has-btn"
                           value={formData.password}
-                          onChange={(e) => updateField("password", e.target.value)}
+                          onChange={(e) => updateField("password", e.target.value, e.target)}
                           placeholder="Create a password"
                           autoComplete="new-password"
                           aria-invalid={Boolean(fieldErrors.password)}
@@ -675,7 +1109,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
                         type={showPassword ? "text" : "password"}
                         className="ppa-input"
                         value={formData.password_confirm}
-                        onChange={(e) => updateField("password_confirm", e.target.value)}
+                        onChange={(e) => updateField("password_confirm", e.target.value, e.target)}
                         placeholder="Repeat password"
                         autoComplete="new-password"
                         aria-invalid={Boolean(fieldErrors.password_confirm) || passwordsMatch === false}
@@ -712,25 +1146,32 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login", notice 
                 </button>
               </form>
 
-              <p className="ppa-foot-switch">
-                {mode === "login" ? (
-                  <>
-                    New to PetPulse?{" "}
-                    <button type="button" onClick={() => switchMode("register")}>
-                      Create a free account
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    Already have an account?{" "}
-                    <button type="button" onClick={() => switchMode("login")}>
-                      Sign in
-                    </button>
-                  </>
-                )}
-              </p>
+                <p className="ppa-foot-switch">
+                  {mode === "login" ? (
+                    <>
+                      New to PetPulse?{" "}
+                      <button type="button" onClick={() => switchMode("register")}>
+                        Create a free account
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      Already have an account?{" "}
+                      <button type="button" onClick={() => switchMode("login")}>
+                        Sign in
+                      </button>
+                    </>
+                  )}
+                </p>
+              </div>
+            )}
             </div>
-          )}
+          </div>
+
+          <footer className="ppa-studio-foot">
+            <span>PetPulse · Smart Pet Health</span>
+            <span className="ppa-mono">SCE 2026</span>
+          </footer>
         </section>
       </main>
     </div>

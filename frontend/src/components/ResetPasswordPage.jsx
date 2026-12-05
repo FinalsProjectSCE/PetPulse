@@ -73,9 +73,9 @@ export default function ResetPasswordPage({ uid, token, onDone, onRequestNewLink
     );
 
   return (
-    <div className="ppa">
+    <div className="ppa ppa-centered">
       <div className="ppa-ambient" aria-hidden="true" />
-      <main className="ppa-frame ppa-frame-compact">
+      <main className="ppa-frame">
         <section className="ppa-sheet">
           <div className="ppa-sheet-top">
             <span className="ppa-brand ppa-brand-light">

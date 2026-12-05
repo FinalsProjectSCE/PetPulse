@@ -3,6 +3,7 @@ Django settings for PetPulse project (Step 0 — Base Skeleton & Production Depl
 """
 
 import os
+import sys
 from datetime import timedelta
 from pathlib import Path
 import dj_database_url
@@ -30,10 +31,27 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+# Render sets this to the service's own hostname (e.g. petpulse-api.onrender.com).
+RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME")
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+# Extra browser origins (comma-separated), e.g. the Cloudflare Pages site
+# https://petpulse.pages.dev, which forwards /api/* to Django.
+EXTRA_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("DJANGO_EXTRA_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    *EXTRA_ORIGINS,
 ]
+
+# Behind Render's (and Cloudflare's) HTTPS proxy, trust its header so Django knows the request was HTTPS.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # Application definition
 INSTALLED_APPS = [
@@ -98,8 +116,11 @@ WSGI_APPLICATION = "petpulse_core.wsgi.application"
 # 1. Uses DATABASE_URL when it is set (any PostgreSQL connection string).
 # 2. Otherwise uses SQLite (backend/db.sqlite3) by default for local dev & CI,
 #    or can be switched via DB_ENGINE=postgres / DB_ENGINE=mssql in .env.
-DATABASE_URL = os.getenv("DATABASE_URL")
-DB_ENGINE = os.getenv("DB_ENGINE", "sqlite").lower()
+# 3. `manage.py test` always uses SQLite (an in-memory test database), so tests never touch
+#    a hosted database such as Supabase, whatever .env says.
+RUNNING_TESTS = sys.argv[1:2] == ["test"]
+DATABASE_URL = None if RUNNING_TESTS else os.getenv("DATABASE_URL")
+DB_ENGINE = "sqlite" if RUNNING_TESTS else os.getenv("DB_ENGINE", "sqlite").lower()
 
 if DATABASE_URL:
     DATABASES = {
@@ -192,6 +213,7 @@ PASSWORD_RESET_TIMEOUT = 60 * 60  # reset links expire after 1 hour
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    *EXTRA_ORIGINS,
 ]
 
 LANGUAGE_CODE = "en-us"

@@ -8,17 +8,21 @@ import PetProfile from "./PetProfile";
 import SharedPatients from "./SharedPatients";
 import { PulseMark } from "./ThreeLayerShell";
 import UserProfileMenu from "./UserProfileMenu";
+import VetConsultations from "./VetConsultations";
+import useConsultationInbox from "../hooks/useConsultationInbox";
 import { AccountSettingsHeader } from "../ui/AccountCards";
-import { IconClinic, IconSettings } from "../ui/Icons";
+import { IconChat, IconClinic, IconSettings } from "../ui/Icons";
 import { VetClinicHeader } from "../ui/VetClinicCards";
 import "../styles/vet-dashboard.css";
 
 export default function VetDashboard({ user, onLogout, onUserChanged }) {
-  const [activeTab, setActiveTab] = useState("home"); // "home" | "settings"
+  const [activeTab, setActiveTab] = useState("home"); // "home" | "consults" | "settings"
   const [patients, setPatients] = useState(null); // null while loading
   const [loadError, setLoadError] = useState("");
   const [patient, setPatient] = useState(null); // PET-10: the shared pet being viewed, or null for the list
   const [notice, setNotice] = useState("");
+  const [patientSection, setPatientSection] = useState("file"); // the tab a patient's chart opens on
+  const inbox = useConsultationInbox(); // PET-14: one poll for the inbox and the sidebar count
 
   useEffect(() => {
     apiFetch("/pets/")
@@ -35,10 +39,17 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
     setNotice("");
   }
 
-  function openPatient(pet) {
+  function openPatient(pet, section = "file") {
     setActiveTab("home");
     setNotice("");
+    setPatientSection(section);
     setPatient(pet);
+  }
+
+  /** PET-14: from a consultation to the patient's chart, on its Consultations tab. */
+  function openPatientConsults(petId) {
+    const pet = patients?.find((p) => p.id === petId);
+    if (pet) openPatient(pet, "consults");
   }
 
   /** Sync updates made inside a patient's chart (e.g. a new weight) back to the sidebar & roster. */
@@ -80,6 +91,19 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
             <span>Patients</span>
             {patients && patients.length > 0 && (
               <span className="ppv-nav-count">{patients.length}</span>
+            )}
+          </button>
+          <button
+            type="button"
+            className={`ppv-nav-item ${activeTab === "consults" ? "is-active" : ""}`}
+            onClick={() => setActiveTab("consults")}
+          >
+            <IconChat />
+            <span>Consultations</span>
+            {inbox.waitingCount > 0 && (
+              <span className="ppv-nav-count" aria-label={`${inbox.waitingCount} waiting for your reply`}>
+                {inbox.waitingCount}
+              </span>
             )}
           </button>
           <button
@@ -144,6 +168,8 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
                 </>
               ) : activeTab === "settings" ? (
                 <strong>Account settings</strong>
+              ) : activeTab === "consults" ? (
+                <strong>Clinic · Consultations</strong>
               ) : (
                 <strong>Clinic · Shared patients</strong>
               )}
@@ -160,6 +186,8 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
             <PetProfile
               pet={patient}
               backLabel="Back to patients"
+              initialSection={patientSection}
+              viewerIsVet
               onBack={() => setPatient(null)}
               onPetChanged={handlePatientChanged}
             >
@@ -176,6 +204,8 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
               <SharedPatients pets={patients} error={loadError} onOpen={openPatient} />
             </>
           )}
+
+          {activeTab === "consults" && <VetConsultations inbox={inbox} onOpenPatient={openPatientConsults} />}
 
           {activeTab === "settings" && (
             <div className="ppu-stack">
@@ -196,6 +226,14 @@ export default function VetDashboard({ user, onLogout, onUserChanged }) {
         >
           <IconClinic />
           <span>Clinic</span>
+        </button>
+        <button
+          type="button"
+          className={`ppv-mobile-tab ${activeTab === "consults" ? "is-active" : ""}`}
+          onClick={() => setActiveTab("consults")}
+        >
+          <IconChat />
+          <span>Consults{inbox.waitingCount > 0 ? ` (${inbox.waitingCount})` : ""}</span>
         </button>
         <button
           type="button"

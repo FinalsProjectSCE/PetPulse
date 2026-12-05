@@ -274,7 +274,7 @@ class US16EnforcementTests(SharingTestCase):
         return [
             f"{b}/", f"{b}/care/", f"{b}/care/{self.care.pk}/", f"{b}/medications/", f"{b}/symptoms/",
             f"{b}/symptoms/{self.symptom.pk}/attachments/{self.file.pk}/", f"{b}/reminders/",
-            f"{b}/weights/", f"{b}/medical-file/", f"{b}/documents/", f"{b}/documents/{self.document.pk}/file/",
+            f"{b}/weights/", f"{b}/medical-file/", f"{b}/documents/", f"{b}/documents/{self.document.pk}/file/", f"{b}/consultations/",
         ]
 
     def writes(self) -> list[tuple[str, str, dict]]:

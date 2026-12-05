@@ -1647,6 +1647,273 @@
   }
 }
 
+/* ---------- 2c. Consultations (PET-14) — Private Owner ↔ Vet Threads ---------- */
+.ppp-consult-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.ppp-consult-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--pp-radius-md);
+  border: 1px solid var(--pp-rule);
+  border-left: 4px solid var(--pp-teal);
+  background: var(--pp-card-solid);
+  font: inherit;
+  color: var(--pp-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.16s ease;
+}
+
+.ppp-consult-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--pp-rule-strong);
+  border-left-color: var(--pp-teal);
+  box-shadow: 0 18px 34px -24px rgba(22, 32, 28, 0.32);
+}
+
+.ppp-consult-card:focus-visible,
+.ppp-consult-doc:focus-visible {
+  outline: 3px solid var(--pp-teal);
+  outline-offset: 3px;
+}
+
+.ppp-consult-card.is-waiting {
+  border-left-color: var(--pp-terra);
+  background: #fffaf6;
+}
+
+.ppp-consult-card-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ppp-consult-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ppp-consult-pill,
+.ppp-consult-flag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.6rem;
+  border-radius: 999px;
+  font-family: var(--pp-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ppp-consult-pill.tone-soon { background: var(--pp-soon-bg); color: var(--pp-soon); }
+.ppp-consult-pill.tone-ok { background: var(--pp-ok-bg); color: var(--pp-ok); }
+.ppp-consult-pill.tone-neutral { background: var(--pp-oat); color: var(--pp-ink-2); }
+
+.ppp-consult-flag {
+  background: var(--pp-terra-soft);
+  color: var(--pp-terra-hover);
+}
+
+.ppp-consult-subject {
+  font-family: var(--pp-display);
+  font-size: 1.1rem;
+  font-weight: 400;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.ppp-consult-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--pp-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.ppp-consult-arrow {
+  color: var(--pp-ink-2);
+}
+
+.ppp-consult-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ppp-consult-thread-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.ppp-consult-thread-title {
+  margin: 0.4rem 0 0.2rem;
+  font-family: var(--pp-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: var(--pp-ink);
+}
+
+.ppp-consult-msgs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ppp-consult-msg {
+  max-width: min(88%, 640px);
+  padding: 0.8rem 1rem;
+  border-radius: var(--pp-radius-md);
+  border: 1px solid var(--pp-rule);
+}
+
+.ppp-consult-msg.side-owner {
+  background: var(--pp-terra-soft);
+  border-color: rgba(181, 70, 31, 0.22);
+}
+
+.ppp-consult-msg.side-vet {
+  background: var(--pp-teal-soft);
+  border-color: rgba(15, 118, 110, 0.22);
+}
+
+.ppp-consult-msg.is-mine {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+
+.ppp-consult-msg:not(.is-mine) {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+
+.ppp-consult-msg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--pp-ink-2);
+}
+
+.ppp-consult-msg-head strong {
+  color: var(--pp-ink);
+}
+
+.ppp-consult-msg-body {
+  margin: 0.35rem 0 0;
+  color: var(--pp-ink);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ppp-consult-docs {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ppp-consult-doc {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--pp-rule-strong);
+  background: var(--pp-card-solid);
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--pp-ink);
+  cursor: pointer;
+}
+
+.ppp-consult-doc-type {
+  font-family: var(--pp-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pp-ink-2);
+}
+
+.ppp-consult-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--pp-rule);
+}
+
+.ppp-consult-reply .btn-3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ppp-consult-picker {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--pp-rule);
+  border-radius: var(--pp-radius-sm);
+}
+
+.ppp-consult-picker legend {
+  padding: 0 0.3rem;
+  font-size: 0.85rem;
+  color: var(--pp-ink-2);
+}
+
+.ppp-consult-picker ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.ppp-consult-picker label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.ppp-consult-closed,
+.ppp-consult-novet p {
+  margin: 0;
+  color: var(--pp-ink-2);
+}
+
+.ppp-consult-closed {
+  padding: 0.8rem 1rem;
+  border-radius: var(--pp-radius-sm);
+  background: var(--pp-oat);
+}
+
 /* ---------- 3. Weight — 3-Stat Bento Strip + Chart + Compact Ledger ---------- */
 .ppp-kpi-strip {
   display: grid;

@@ -8,6 +8,7 @@ from django.urls import include, path, re_path
 from django.utils import timezone
 
 from medications.views import DueDosesView
+from consultations.views import ConsultationInboxView
 from reminders.views import AllRemindersView
 
 
@@ -84,6 +85,7 @@ urlpatterns = [
     path("api/pets/<int:pet_id>/symptoms/", include("symptoms.urls")),
     path("api/pets/<int:pet_id>/reminders/", include("reminders.urls")),
     path("api/reminders/", AllRemindersView.as_view(), name="all-reminders"),
+    path("api/consultations/", ConsultationInboxView.as_view(), name="consultation-inbox"),
     path("api/medications/due-doses/", DueDosesView.as_view(), name="due-doses"),
     path("api/pets/<int:pet_id>/care/", include("care.urls")),
     path("api/pets/<int:pet_id>/medical-file/", include("medical_file.urls")),
@@ -92,6 +94,7 @@ urlpatterns = [
     path("api/pets/<int:pet_id>/summary/", include("summary.urls")),
     path("api/pets/<int:pet_id>/visits/", include("visits.urls")),
     path("api/pets/<int:pet_id>/documents/", include("documents.urls")),
+    path("api/pets/<int:pet_id>/consultations/", include("consultations.urls")),
 
     #anything starting with api/pets/ -> chop that part off and continue looking in pets/urls.py.
     path("api/pets/", include("pets.urls")),

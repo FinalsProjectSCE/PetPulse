@@ -4,6 +4,7 @@ import { petTag } from "../lib/fx3d";
 import { petAge, showDate } from "../lib/petAge";
 import { isOwner, levelLabel, sharedBy } from "../lib/sharing";
 import CarePanel from "./CarePanel";
+import ConsultationsPanel from "./ConsultationsPanel";
 import DocumentsPanel from "./DocumentsPanel";
 import MedicalFilePanel from "./MedicalFilePanel";
 import VisitsPanel from "./VisitsPanel";
@@ -31,8 +32,11 @@ function facts(pet) {
   ].filter(Boolean);
 }
 
-/** `backLabel` names where Back goes; `children` (e.g. the vet's At a glance, PET-10) sit between the hero and the folder. */
-export default function PetProfile({ pet, initialSection = "file", onBack, onEdit, onDeleted, onPetChanged, backLabel = "Back to my pets", children }) {
+/**
+ * `backLabel` names where Back goes; `children` (e.g. the vet's At a glance, PET-10) sit between the hero and the folder.
+ * `viewerIsVet` (the vet portal) shows the Consultations tab, which only the owner and vets see (PET-14).
+ */
+export default function PetProfile({ pet, initialSection = "file", onBack, onEdit, onDeleted, onPetChanged, backLabel = "Back to my pets", viewerIsVet = false, children }) {
   // Rebuilt only when what's engraved changes; a new object every render would make the tag spin.
   const tag = useMemo(() => petTag(pet), [pet.id, pet.name, pet.species]);
   const [activeSection, setActiveSection] = useState(initialSection);
@@ -70,6 +74,7 @@ export default function PetProfile({ pet, initialSection = "file", onBack, onEdi
   );
 
   const owner = isOwner(pet);
+  const showConsults = owner || viewerIsVet;
 
   return (
     <div className="ppp">
@@ -123,13 +128,14 @@ export default function PetProfile({ pet, initialSection = "file", onBack, onEdi
 
       {children}
 
-      <PetProfileNav activeId={activeSection} onSelect={setActiveSection} showSharing={owner} />
+      <PetProfileNav activeId={activeSection} onSelect={setActiveSection} showSharing={owner} showConsults={showConsults} />
 
       <PetSectionContext.Provider value={sectionCtx}>
         <div className="ppp-sheets">
           <MedicalFilePanel pet={pet} />
           <VisitsPanel pet={pet} />
           <DocumentsPanel pet={pet} />
+          {showConsults && <ConsultationsPanel pet={pet} />}
           <WeightPanel pet={pet} onWeightChanged={(weight_kg) => onPetChanged({ ...pet, weight_kg })} />
           <CarePanel pet={pet} />
           <MedicationsPanel pet={pet} />

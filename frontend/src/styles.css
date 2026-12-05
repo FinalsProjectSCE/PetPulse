@@ -906,23 +906,10 @@ select.layer-3-input {
   background: var(--due-tint);
   color: var(--due);
 }
-/* PET-5: reminders (reuses the .med-* cards and .sym-* filter and badges) */
+/* PET-5: reminders notice (reused inside ReminderPanel) */
 .rem-kind {
   background: var(--cobalt-tint);
   color: var(--cobalt-ink);
-}
-.rem-due {
-  border-left: 4px solid var(--due);
-}
-.rem-row {
-  width: 100%;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.rem-row:hover {
-  border-color: var(--ink);
 }
 .rem-notice {
   margin: 0 0 0.75rem;

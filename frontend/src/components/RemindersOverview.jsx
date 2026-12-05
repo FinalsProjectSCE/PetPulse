@@ -1,47 +1,28 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { apiFetch } from "../api";
-import { showDateTime } from "../petAge";
-import { KINDS, REPEATS } from "../reminders";
+import {
+  DoseDueCard,
+  NotificationControl,
+  ReminderOverviewCard,
+  RemindersEmptyState,
+  RemindersSummaryStrip,
+} from "../ui/RemindersOverviewCards";
+import "../styles/reminders-overview.css";
 
-/** One reminder in the all-pets list; the whole row opens the pet's page. */
-function ReminderRow({ reminder: r, onOpenPet }) {
-  return (
-    <li>
-      <button type="button" className={r.is_due ? "med-card rem-row rem-due" : "med-card rem-row"} onClick={() => onOpenPet(r.pet)}>
-        <span className="med-card-main">
-          <span className="sym-tags">
-            <span className="sym-badge rem-kind">{KINDS[r.kind]}</span>
-            <span className="sym-status">{r.pet_name}</span>
-          </span>
-          <strong>{r.title}</strong>
-          <span>
-            <time dateTime={r.due_at}>{showDateTime(r.due_at)}</time>
-            {r.repeat !== "NONE" && ` · ${REPEATS[r.repeat]}`}
-          </span>
-          {r.medication_name && <small>Linked to {r.medication_name}</small>}
-        </span>
-      </button>
-    </li>
-  );
-}
+const SCOPES = [
+  ["all", "All"],
+  ["doses", "Doses due"],
+  ["overdue", "Overdue"],
+  ["upcoming", "Upcoming"],
+];
 
-/** AC3: lets the owner turn on browser notifications, or says why they can't. */
-function NotificationSetting({ permission, enableNotifications }) {
-  if (permission === "granted") return <p className="field-hint">Browser notifications are on while PetPulse is open.</p>;
-  if (permission === "denied") return <p className="field-hint">Notifications are blocked for this site. Allow them in your browser’s site settings.</p>;
-  if (permission === "unsupported") return <p className="field-hint">This browser can’t show notifications. The bell still counts what’s due.</p>;
-  return (
-    <button type="button" className="btn-line btn-small" onClick={enableNotifications}>
-      Enable notifications
-    </button>
-  );
-}
-
-/** PET-5 (AC5): the Reminders tab — open reminders of every pet, overdue first, then upcoming. */
+/** PET-5 (AC5): the Reminders tab — due medication doses, overdue items, and upcoming reminders across all pets. */
 export default function RemindersOverview({ onOpenPet, notifications }) {
   const [reminders, setReminders] = useState(null); // null while loading
   const [doses, setDoses] = useState([]); // US-4 AC3: today's doses that are due and not given
   const [loadError, setLoadError] = useState("");
+  const [petFilter, setPetFilter] = useState("all");
+  const [scope, setScope] = useState("all"); // "all" | "doses" | "overdue" | "upcoming"
 
   useEffect(() => {
     Promise.all([apiFetch("/reminders/"), apiFetch("/medications/due-doses/")])
@@ -52,50 +33,158 @@ export default function RemindersOverview({ onOpenPet, notifications }) {
       .catch((err) => setLoadError(err.message));
   }, []);
 
-  const overdue = (reminders || []).filter((r) => r.is_due);
-  const upcoming = (reminders || []).filter((r) => !r.is_due);
-  const group = (title, items) => items.length > 0 && (
-    <>
-      <h3 className="pet-records-title">{title}</h3>
-      <ul className="med-list">
-        {items.map((r) => <ReminderRow key={r.id} reminder={r} onOpenPet={onOpenPet} />)}
-      </ul>
-    </>
-  );
+  // Build unique pet filter pills from the currently loaded doses + reminders.
+  const petOptions = useMemo(() => {
+    const map = new Map();
+    for (const d of doses) map.set(d.pet, d.pet_name);
+    for (const r of reminders ?? []) map.set(r.pet, r.pet_name);
+    return [...map.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  }, [doses, reminders]);
+
+  const byPet = (item) => petFilter === "all" || item.pet === petFilter;
+  const filteredDoses = useMemo(() => doses.filter(byPet), [doses, petFilter]);
+  const filteredOverdue = useMemo(() => (reminders ?? []).filter((r) => r.is_due && byPet(r)), [reminders, petFilter]);
+  const filteredUpcoming = useMemo(() => (reminders ?? []).filter((r) => !r.is_due && byPet(r)), [reminders, petFilter]);
+
+  const showDoses = (scope === "all" || scope === "doses") && filteredDoses.length > 0;
+  const showOverdue = (scope === "all" || scope === "overdue") && filteredOverdue.length > 0;
+  const showUpcoming = (scope === "all" || scope === "upcoming") && filteredUpcoming.length > 0;
+  const hasVisibleItems = showDoses || showOverdue || showUpcoming;
+  const hasFilter = petFilter !== "all" || scope !== "all";
 
   return (
-    <div className="layer-3-card">
-      <h2 className="welcome-heading">Reminders</h2>
-      <p className="welcome-body">Everything coming up for your pets. Open one to mark it done or change it.</p>
-      <NotificationSetting {...notifications} />
-      {loadError && <div className="error-alert" role="alert">Couldn't load your reminders: {loadError}</div>}
-      {reminders === null && !loadError && <p className="welcome-body">Loading your reminders…</p>}
-      {doses.length > 0 && (
+    <div className="ppr">
+      <header className="ppr-header">
+        <div>
+          <span className="ppr-eyebrow">CARE SCHEDULE</span>
+          <h1 className="ppr-title">Reminders</h1>
+          <p className="ppr-subtitle">
+            Everything due or coming up across your pets. Select any card to jump straight to that pet’s passport.
+          </p>
+        </div>
+        <NotificationControl {...notifications} />
+      </header>
+
+      {loadError && (
+        <div className="error-alert" role="alert">
+          Couldn't load your reminders: {loadError}
+        </div>
+      )}
+
+      {reminders === null && !loadError ? (
+        <div className="ppr-loading" aria-label="Loading reminders">
+          <div className="ppr-skeleton" />
+          <div className="ppr-skeleton" />
+          <div className="ppr-skeleton" />
+        </div>
+      ) : (
         <>
-          <h3 className="pet-records-title">Doses due</h3>
-          <ul className="med-list">
-            {doses.map((d) => (
-              <li key={`${d.medication}-${d.time}`}>
-                <button type="button" className="med-card rem-row rem-due" onClick={() => onOpenPet(d.pet)}>
-                  <span className="med-card-main">
-                    <span className="sym-tags">
-                      <span className="sym-badge rem-kind">Medication dose</span>
-                      <span className="sym-status">{d.pet_name}</span>
-                    </span>
-                    <strong>{d.name} at {d.time}</strong>
-                    <span>{d.dosage} · open {d.pet_name}’s page to mark it given</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <RemindersSummaryStrip
+            doseCount={filteredDoses.length}
+            overdueCount={filteredOverdue.length}
+            upcomingCount={filteredUpcoming.length}
+            nextUpcoming={filteredUpcoming[0] ?? null}
+            activeScope={scope}
+            onSelectScope={setScope}
+          />
+
+          {(doses.length > 0 || (reminders?.length ?? 0) > 0) && (
+            <div className="ppr-filters">
+              <div className="ppr-filter-group" role="group" aria-label="Filter by status">
+                <span className="ppr-filter-label">View</span>
+                {SCOPES.map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className="ppr-pill"
+                    aria-pressed={scope === value}
+                    onClick={() => setScope(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {petOptions.length > 1 && (
+                <div className="ppr-filter-group" role="group" aria-label="Filter by pet">
+                  <span className="ppr-filter-label">Pet</span>
+                  <button
+                    type="button"
+                    className="ppr-pill"
+                    aria-pressed={petFilter === "all"}
+                    onClick={() => setPetFilter("all")}
+                  >
+                    All pets
+                  </button>
+                  {petOptions.map(([id, name]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className="ppr-pill"
+                      aria-pressed={petFilter === id}
+                      onClick={() => setPetFilter(id)}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {!hasVisibleItems && (
+            <RemindersEmptyState
+              hasFilter={hasFilter}
+              onResetFilter={() => {
+                setPetFilter("all");
+                setScope("all");
+              }}
+            />
+          )}
+
+          {showDoses && (
+            <section className="ppr-group is-doses" aria-labelledby="ppr-doses-heading">
+              <div className="ppr-group-head">
+                <h2 id="ppr-doses-heading" className="ppr-group-title">Doses due today</h2>
+                <span className="ppr-group-count">{filteredDoses.length}</span>
+              </div>
+              <ul className="ppr-dose-grid">
+                {filteredDoses.map((d) => (
+                  <DoseDueCard key={`${d.medication}-${d.time}`} dose={d} onOpenPet={onOpenPet} />
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {showOverdue && (
+            <section className="ppr-group is-overdue" aria-labelledby="ppr-overdue-heading">
+              <div className="ppr-group-head">
+                <h2 id="ppr-overdue-heading" className="ppr-group-title">Overdue</h2>
+                <span className="ppr-group-count">{filteredOverdue.length}</span>
+              </div>
+              <ul className="ppr-card-grid">
+                {filteredOverdue.map((r) => (
+                  <ReminderOverviewCard key={r.id} reminder={r} onOpenPet={onOpenPet} />
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {showUpcoming && (
+            <section className="ppr-group is-upcoming" aria-labelledby="ppr-upcoming-heading">
+              <div className="ppr-group-head">
+                <h2 id="ppr-upcoming-heading" className="ppr-group-title">Upcoming</h2>
+                <span className="ppr-group-count">{filteredUpcoming.length}</span>
+              </div>
+              <ul className="ppr-card-grid">
+                {filteredUpcoming.map((r) => (
+                  <ReminderOverviewCard key={r.id} reminder={r} onOpenPet={onOpenPet} />
+                ))}
+              </ul>
+            </section>
+          )}
         </>
       )}
-      {reminders?.length === 0 && doses.length === 0 && (
-        <p className="med-empty">No upcoming reminders. Add one from a pet’s page, under Reminders.</p>
-      )}
-      {group("Overdue", overdue)}
-      {group("Upcoming", upcoming)}
     </div>
   );
 }

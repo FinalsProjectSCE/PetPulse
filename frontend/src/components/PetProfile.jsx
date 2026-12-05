@@ -31,19 +31,19 @@ function facts(pet) {
 }
 
 /** `backLabel` names where Back goes; `children` (e.g. the vet's At a glance, PET-10) sit between the hero and the folder. */
-export default function PetProfile({ pet, onBack, onEdit, onDeleted, onPetChanged, backLabel = "Back to my pets", children }) {
+export default function PetProfile({ pet, initialSection = "file", onBack, onEdit, onDeleted, onPetChanged, backLabel = "Back to my pets", children }) {
   // Rebuilt only when what's engraved changes; a new object every render would make the tag spin.
   const tag = useMemo(() => petTag(pet), [pet.id, pet.name, pet.species]);
-  const [activeSection, setActiveSection] = useState("file");
+  const [activeSection, setActiveSection] = useState(initialSection);
   const dialogRef = useRef(null);
   const cancelRef = useRef(null);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
 
-  // Reset to Medical file when switching between pets (or if a shared pet shouldn't show Sharing).
+  // Sync active tab when switching pets or jumping directly to a section (e.g. from Reminders).
   useEffect(() => {
-    setActiveSection("file");
-  }, [pet.id]);
+    setActiveSection(initialSection);
+  }, [pet.id, initialSection]);
 
   function askToDelete() {
     dialogRef.current.showModal();

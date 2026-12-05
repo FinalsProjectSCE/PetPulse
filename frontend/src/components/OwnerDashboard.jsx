@@ -21,6 +21,7 @@ export default function OwnerDashboard({ user, onLogout, onUserChanged }) {
   const [activeTab, setActiveTab] = useState("pets"); // "pets" | "reminders" | "settings"
   const [view, setView] = useState("list"); // "list" | "add" | "pet" | "edit"
   const [petId, setPetId] = useState(null);
+  const [petSection, setPetSection] = useState("file");
   const [pets, setPets] = useState(null); // null while loading
   const [loadError, setLoadError] = useState("");
   const dueAlerts = useDueAlerts(); // PET-5 (AC3): bell count + browser notifications
@@ -41,9 +42,10 @@ export default function OwnerDashboard({ user, onLogout, onUserChanged }) {
   const currentPet = pets?.find((p) => p.id === petId);
   const { mine: myPets, shared: sharedPets } = splitPets(pets); // PET-21: shared pets get their own group
 
-  function openPet(id) {
+  function openPet(id, section = "file") {
     setActiveTab("pets");
     setPetId(id);
+    setPetSection(section);
     setView("pet");
   }
 
@@ -203,6 +205,7 @@ export default function OwnerDashboard({ user, onLogout, onUserChanged }) {
           {activeTab === "pets" && view === "pet" && currentPet && (
             <PetProfile
               pet={currentPet}
+              initialSection={petSection}
               onBack={() => setView("list")}
               onEdit={() => setView("edit")}
               onDeleted={handleDeleted}

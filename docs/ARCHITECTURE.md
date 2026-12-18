@@ -5,6 +5,9 @@ Update this file when you add, rename or change the role of a file.
 
 ```yaml
 repository_structure:
+  docs/:
+    פרוייקט גמר.docx: Course requirements document (Hebrew), the source of truth for US-1..US-23, FR01–FR22, NFR01–NFR07 and the milestones
+    PET-<n>-<slug>/: spec.md, plan.md and todo.md per user story
   render.yaml: Render Blueprint for the Django API (free plan; migrate + Gunicorn on start; DATABASE_URL, DJANGO_EXTRA_ORIGINS, FRONTEND_URL set in the Render dashboard)
   backend/:
     manage.py: Django CLI entry point
